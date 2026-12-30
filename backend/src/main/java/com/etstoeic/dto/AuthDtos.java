@@ -46,12 +46,42 @@ public final class AuthDtos {
             Integer targetScore
     ) {}
 
+    public record ChangePasswordRequest(
+            @NotBlank(message = "Vui lòng nhập mật khẩu hiện tại")
+            String currentPassword,
+
+            @NotBlank(message = "Vui lòng nhập mật khẩu mới")
+            @Size(min = 6, max = 100, message = "Mật khẩu mới phải từ 6 ký tự trở lên")
+            String newPassword
+    ) {}
+
+    public record ForgotPasswordRequest(
+            @NotBlank(message = "Email không được để trống")
+            @Email(message = "Email không đúng định dạng")
+            String email
+    ) {}
+
+    public record ResetPasswordRequest(
+            @NotBlank(message = "Email không được để trống")
+            @Email(message = "Email không đúng định dạng")
+            String email,
+
+            @NotBlank(message = "Vui lòng nhập mã xác nhận")
+            @Pattern(regexp = "^\\d{6}$", message = "Mã xác nhận gồm đúng 6 chữ số")
+            String code,
+
+            @NotBlank(message = "Vui lòng nhập mật khẩu mới")
+            @Size(min = 6, max = 100, message = "Mật khẩu mới phải từ 6 ký tự trở lên")
+            String newPassword
+    ) {}
+
     public record UserDto(
             Long id,
             String email,
             String fullName,
             String role,
             Integer targetScore,
+            String avatarUrl,
             boolean enabled,
             Instant createdAt
     ) {}

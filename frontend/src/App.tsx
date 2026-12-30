@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'motion/react';
 import { Navbar } from '@/components/Navbar';
@@ -10,7 +10,7 @@ import { GrammarPage } from '@/pages/GrammarPage';
 import { ExamPage } from '@/pages/ExamPage';
 import { ReviewPage } from '@/pages/ReviewPage';
 import { VocabularyPage } from '@/pages/VocabularyPage';
-import { AnalyticsPage } from '@/pages/AnalyticsPage';
+import { ProfilePage } from '@/pages/ProfilePage';
 import { AdminPage } from '@/pages/AdminPage';
 import { AuthPage } from '@/pages/AuthPage';
 
@@ -45,7 +45,8 @@ function AppShell() {
           <Route path="/exam/:attemptId" element={<ExamPage />} />
           <Route path="/review/:attemptId" element={<ReviewPage />} />
           <Route path="/vocabulary" element={<VocabularyPage />} />
-          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/analytics" element={<Navigate to="/profile" replace />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/auth" element={<AuthPage />} />
         </Routes>

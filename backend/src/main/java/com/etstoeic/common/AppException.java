@@ -33,4 +33,8 @@ public class AppException extends RuntimeException {
     public static AppException conflict(String msg) {
         return new AppException(HttpStatus.CONFLICT, msg);
     }
+
+    public static AppException serviceUnavailable(String msg) {
+        return new AppException(HttpStatus.SERVICE_UNAVAILABLE, msg);
+    }
 }

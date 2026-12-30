@@ -19,7 +19,7 @@ import { getPartMeta } from '@/config/shared';
 import { DigitRoll, PhationButton, SpotlightCard, StaggerItem } from '@/motion/PhationPrimitives';
 import { PaginationBar } from '@/components/PaginationBar';
 
-export function AnalyticsPage() {
+export function AnalyticsContent() {
   const navigate = useNavigate();
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPageSize, setHistoryPageSize] = useState(10);
@@ -30,7 +30,7 @@ export function AnalyticsPage() {
   });
 
   if (isLoading) {
-    return <div className="max-w-7xl mx-auto px-4 py-16 text-center text-slate-600">Đang phân tích dữ liệu học tập...</div>;
+    return <div className="py-16 text-center text-slate-600">Đang phân tích dữ liệu học tập...</div>;
   }
 
   const trendData = (overview?.scoreTrend || []).map((p, i) => ({
@@ -51,14 +51,7 @@ export function AnalyticsPage() {
   }));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 sm:space-y-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Thống kê</h1>
-        <PhationButton size="sm" onClick={() => navigate('/tests')}>
-          <span>Làm đề mới</span>
-          <ArrowRight className="w-4 h-4" />
-        </PhationButton>
-      </div>
+    <div className="space-y-5 sm:space-y-6">
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -194,7 +187,7 @@ export function AnalyticsPage() {
       </div>
 
       {/* Attempt History — Mobile Cards + Desktop Table */}
-      <div className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-2xs">
+      <div className="bg-white border border-[#e6e7eb] rounded-2xl shadow-2xs">
         <div className="px-4 sm:px-6 py-4 border-b border-[#f0f1f4] flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-bold text-[#14161a]">Lịch sử làm bài gần đây</h2>
           <span className="text-xs text-[#6e7687] font-medium tabular-nums">

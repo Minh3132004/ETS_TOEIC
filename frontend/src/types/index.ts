@@ -11,6 +11,7 @@ export interface UserDto {
   fullName: string;
   role: 'USER' | 'ADMIN';
   targetScore: number;
+  avatarUrl?: string | null;
   enabled: boolean;
   createdAt: string;
 }

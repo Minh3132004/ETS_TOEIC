@@ -64,7 +64,7 @@ export function HomePage() {
       {/* Real User Progress Strip — only shown if user has actually taken a test */}
       {hasHistory && analytics && (
         <Link
-          to="/analytics"
+          to="/profile"
           className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white border border-[#e6e7eb] hover:border-[#cfd4de] transition-colors"
         >
           <div className="flex flex-wrap items-center gap-4 text-sm">

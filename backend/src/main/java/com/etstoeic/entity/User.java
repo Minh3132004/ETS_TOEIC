@@ -25,6 +25,9 @@ public class User {
     @Column(name = "target_score", nullable = false)
     private Integer targetScore = 750;
 
+    @Column(name = "avatar_url", length = 500)
+    private String avatarUrl;
+
     @Column(nullable = false)
     private boolean enabled = true;
 
@@ -49,6 +52,8 @@ public class User {
     public void setRole(String role) { this.role = role; }
     public Integer getTargetScore() { return targetScore; }
     public void setTargetScore(Integer targetScore) { this.targetScore = targetScore; }
+    public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public Instant getCreatedAt() { return createdAt; }

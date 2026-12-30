@@ -1,7 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  BarChart3,
   BookMarked,
   BookOpen,
   GraduationCap,
@@ -16,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
-import { SHARED_CONSTANTS } from '@/config/shared';
+import { resolveMediaUrl, SHARED_CONSTANTS } from '@/config/shared';
 import { MOTION } from '@/motion/tokens';
 import { CommandItem, CommandPalette, PhationButton } from '@/motion/PhationPrimitives';
 
@@ -26,7 +25,6 @@ const NAV_ITEMS = [
   { to: '/dictation', label: 'Nghe chép', icon: Headphones },
   { to: '/grammar', label: 'Ngữ pháp', icon: BookMarked },
   { to: '/vocabulary', label: 'Từ vựng', icon: BookOpen },
-  { to: '/analytics', label: 'Thống kê', icon: BarChart3 },
 ];
 
 export function Navbar() {
@@ -105,12 +103,12 @@ export function Navbar() {
         action: () => navigate('/vocabulary'),
       },
       {
-        id: 'nav-analytics',
-        label: 'Biểu đồ tiến bộ & Phân tích Part yếu',
-        group: 'Thống kê',
-        hint: 'Xu hướng thang 990',
-        keywords: 'thong ke bieu do diem yeu analytics',
-        action: () => navigate('/analytics'),
+        id: 'nav-profile',
+        label: 'Hồ sơ & Thống kê học tập',
+        group: 'Tài khoản',
+        hint: 'Biểu đồ điểm 990 · Đổi avatar · Đổi mật khẩu',
+        keywords: 'ho so profile thong ke bieu do diem yeu analytics avatar mat khau',
+        action: () => navigate('/profile'),
       },
     ];
 
@@ -196,9 +194,27 @@ export function Navbar() {
 
             {user ? (
               <>
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#e6e7eb] text-sm">
-                  <UserIcon className="w-3.5 h-3.5 text-[#1849a9]" />
-                  <span className="font-semibold text-[#14161a] max-w-[130px] truncate text-xs">
+                <Link
+                  to="/profile"
+                  title="Hồ sơ & Thống kê học tập"
+                  className={`flex items-center gap-2 pl-2 pr-3 py-1 rounded-lg border text-sm transition-colors ${
+                    pathname === '/profile' || pathname === '/analytics'
+                      ? 'bg-[#eef4ff] border-[#c7d7fe] text-[#1849a9]'
+                      : 'bg-white border-[#e6e7eb] hover:border-[#cfd4de] text-[#14161a]'
+                  }`}
+                >
+                  {resolveMediaUrl(user.avatarUrl) ? (
+                    <img
+                      src={resolveMediaUrl(user.avatarUrl)!}
+                      alt={user.fullName}
+                      className="w-6 h-6 rounded-full object-cover shrink-0 border border-[#e6e7eb]"
+                    />
+                  ) : (
+                    <span className="w-6 h-6 rounded-full bg-[#eef4ff] text-[#1849a9] flex items-center justify-center shrink-0">
+                      <UserIcon className="w-3.5 h-3.5" />
+                    </span>
+                  )}
+                  <span className="font-semibold max-w-[130px] truncate text-xs">
                     {user.fullName}
                   </span>
                   {user.role === 'ADMIN' && (
@@ -206,7 +222,7 @@ export function Navbar() {
                       ADMIN
                     </span>
                   )}
-                </div>
+                </Link>
                 <PhationButton
                   variant="ghost"
                   size="sm"
@@ -246,7 +262,17 @@ export function Navbar() {
                 aria-label={mobileOpen ? 'Đóng menu tài khoản' : 'Mở menu tài khoản'}
                 aria-expanded={mobileOpen}
               >
-                {mobileOpen ? <X className="w-5 h-5" /> : <UserIcon className="w-[18px] h-[18px] text-[#1849a9]" />}
+                {mobileOpen ? (
+                  <X className="w-5 h-5" />
+                ) : resolveMediaUrl(user.avatarUrl) ? (
+                  <img
+                    src={resolveMediaUrl(user.avatarUrl)!}
+                    alt={user.fullName}
+                    className="w-7 h-7 rounded-full object-cover border border-[#e6e7eb]"
+                  />
+                ) : (
+                  <UserIcon className="w-[18px] h-[18px] text-[#1849a9]" />
+                )}
               </button>
             ) : (
               <Link
@@ -294,20 +320,34 @@ export function Navbar() {
                   </Link>
                 );
               })}
-              <div className="pt-2 mt-2 border-t border-[#f0f1f4]">
+              <div className="pt-2 mt-2 border-t border-[#f0f1f4] space-y-1">
                 {user ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      logout();
-                      setMobileOpen(false);
-                      navigate('/');
-                    }}
-                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#c4332b] hover:bg-[#fdecec] cursor-pointer"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    <span>Đăng xuất ({user.fullName})</span>
-                  </button>
+                  <>
+                    <Link
+                      to="/profile"
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
+                        pathname === '/profile'
+                          ? 'bg-[#eef4ff] text-[#1849a9]'
+                          : 'text-[#14161a] hover:bg-[#fafafa]'
+                      }`}
+                    >
+                      <UserIcon className="w-4 h-4 text-[#1849a9]" />
+                      <span>Hồ sơ &amp; Thống kê ({user.fullName})</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout();
+                        setMobileOpen(false);
+                        navigate('/');
+                      }}
+                      className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#c4332b] hover:bg-[#fdecec] cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Đăng xuất</span>
+                    </button>
+                  </>
                 ) : (
                   <Link
                     to="/auth"

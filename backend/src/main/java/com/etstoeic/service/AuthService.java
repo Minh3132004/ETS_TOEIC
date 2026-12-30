@@ -2,24 +2,54 @@ package com.etstoeic.service;
 
 import com.etstoeic.common.AppException;
 import com.etstoeic.dto.AuthDtos.*;
+import com.etstoeic.entity.PasswordResetToken;
 import com.etstoeic.entity.User;
+import com.etstoeic.repository.PasswordResetTokenRepository;
 import com.etstoeic.repository.UserRepository;
 import com.etstoeic.security.JwtService;
 import io.jsonwebtoken.Claims;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AuthService {
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final int OTP_EXPIRY_MINUTES = 15;
+    private static final int OTP_COOLDOWN_SECONDS = 60;
+    private static final int OTP_MAX_ATTEMPTS = 5;
+
     private final UserRepository userRepository;
+    private final PasswordResetTokenRepository resetTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final MediaStorageService mediaStorageService;
+    private final EmailService emailService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordResetTokenRepository resetTokenRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            MediaStorageService mediaStorageService,
+            EmailService emailService
+    ) {
         this.userRepository = userRepository;
+        this.resetTokenRepository = resetTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.mediaStorageService = mediaStorageService;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -86,6 +116,117 @@ public class AuthService {
         return toDto(userRepository.save(user));
     }
 
+    @Transactional
+    public UserDto updateAvatar(Long userId, MultipartFile file) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
+        String url = mediaStorageService.storeAvatar(userId, file);
+        user.setAvatarUrl(url);
+        return toDto(userRepository.save(user));
+    }
+
+    @Transactional
+    public UserDto removeAvatar(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
+        user.setAvatarUrl(null);
+        return toDto(userRepository.save(user));
+    }
+
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest req) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
+        if (!passwordEncoder.matches(req.currentPassword(), user.getPasswordHash())) {
+            throw AppException.badRequest("Mật khẩu hiện tại không chính xác");
+        }
+        if (passwordEncoder.matches(req.newPassword(), user.getPasswordHash())) {
+            throw AppException.badRequest("Mật khẩu mới phải khác mật khẩu hiện tại");
+        }
+        user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void requestPasswordReset(ForgotPasswordRequest req) {
+        if (!emailService.isConfigured()) {
+            throw AppException.serviceUnavailable(
+                    "Chức năng gửi email đặt lại mật khẩu chưa được cấu hình SMTP trên máy chủ."
+            );
+        }
+
+        String email = req.email().trim().toLowerCase();
+        Optional<User> optUser = userRepository.findByEmailIgnoreCase(email);
+        if (optUser.isEmpty() || !optUser.get().isEnabled()) {
+            // Silent return to prevent email enumeration
+            return;
+        }
+
+        User user = optUser.get();
+        Instant now = Instant.now();
+
+        Optional<PasswordResetToken> latest = resetTokenRepository.findTopByUserIdOrderByCreatedAtDesc(user.getId());
+        if (latest.isPresent() && latest.get().getCreatedAt().isAfter(now.minusSeconds(OTP_COOLDOWN_SECONDS))) {
+            throw AppException.badRequest("Vui lòng chờ 60 giây trước khi yêu cầu gửi lại mã mới");
+        }
+
+        // Invalidate previous unused tokens
+        List<PasswordResetToken> active = resetTokenRepository.findByUserIdAndUsedAtIsNull(user.getId());
+        for (PasswordResetToken old : active) {
+            old.setUsedAt(now);
+        }
+        if (!active.isEmpty()) {
+            resetTokenRepository.saveAll(active);
+        }
+
+        String otp = String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
+        PasswordResetToken token = new PasswordResetToken();
+        token.setUserId(user.getId());
+        token.setCodeHash(sha256Hex(otp));
+        token.setExpiresAt(now.plus(OTP_EXPIRY_MINUTES, ChronoUnit.MINUTES));
+        token.setAttempts(0);
+        resetTokenRepository.save(token);
+
+        emailService.sendPasswordResetOtp(user.getEmail(), user.getFullName(), otp);
+    }
+
+    @Transactional
+    public void resetPassword(ResetPasswordRequest req) {
+        String email = req.email().trim().toLowerCase();
+        User user = userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> AppException.badRequest("Mã xác nhận không hợp lệ hoặc đã hết hạn"));
+
+        PasswordResetToken token = resetTokenRepository.findTopByUserIdOrderByCreatedAtDesc(user.getId())
+                .orElseThrow(() -> AppException.badRequest("Mã xác nhận không hợp lệ hoặc đã hết hạn"));
+
+        Instant now = Instant.now();
+        if (token.getUsedAt() != null || token.getExpiresAt().isBefore(now)) {
+            throw AppException.badRequest("Mã xác nhận đã hết hạn hoặc đã được sử dụng");
+        }
+        if (token.getAttempts() >= OTP_MAX_ATTEMPTS) {
+            token.setUsedAt(now);
+            resetTokenRepository.save(token);
+            throw AppException.badRequest("Bạn đã nhập sai mã quá nhiều lần. Vui lòng yêu cầu mã mới.");
+        }
+
+        String expectedHash = token.getCodeHash();
+        String providedHash = sha256Hex(req.code().trim());
+        if (!MessageDigest.isEqual(
+                expectedHash.getBytes(StandardCharsets.UTF_8),
+                providedHash.getBytes(StandardCharsets.UTF_8))) {
+            token.setAttempts(token.getAttempts() + 1);
+            resetTokenRepository.save(token);
+            int left = Math.max(0, OTP_MAX_ATTEMPTS - token.getAttempts());
+            throw AppException.badRequest("Mã xác nhận không đúng" + (left > 0 ? " (còn " + left + " lần thử)" : ""));
+        }
+
+        token.setUsedAt(now);
+        resetTokenRepository.save(token);
+
+        user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        userRepository.save(user);
+    }
+
     private AuthResponse issueTokens(User user) {
         return new AuthResponse(
                 jwtService.generateAccessToken(user),
@@ -94,10 +235,19 @@ public class AuthService {
         );
     }
 
+    private static String sha256Hex(String raw) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(md.digest(raw.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
+    }
+
     public static UserDto toDto(User u) {
         return new UserDto(
                 u.getId(), u.getEmail(), u.getFullName(),
-                u.getRole(), u.getTargetScore(), u.isEnabled(), u.getCreatedAt()
+                u.getRole(), u.getTargetScore(), u.getAvatarUrl(), u.isEnabled(), u.getCreatedAt()
         );
     }
 }

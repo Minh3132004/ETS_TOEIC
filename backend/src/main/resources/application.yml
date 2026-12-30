@@ -66,4 +66,11 @@ app:
       secret-access-key: ${R2_SECRET_ACCESS_KEY:}
       bucket-name: ${R2_BUCKET_NAME:}
       public-url: ${R2_PUBLIC_URL:}
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:}
+    from-name: ${MAIL_FROM_NAME:TOEIC}
   shared-config-dir: ${APP_SHARED_CONFIG_DIR:../shared/config}

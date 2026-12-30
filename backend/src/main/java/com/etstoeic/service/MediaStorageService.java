@@ -163,6 +163,61 @@ public class MediaStorageService {
         }
     }
 
+    public String storeAvatar(Long userId, MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw AppException.badRequest("Vui lòng chọn ảnh đại diện");
+        }
+        if (file.getSize() > 5L * 1024 * 1024) {
+            throw AppException.badRequest("Ảnh đại diện tối đa 5 MB");
+        }
+
+        String ct = file.getContentType() != null ? file.getContentType().toLowerCase() : "";
+        String original = file.getOriginalFilename() != null ? file.getOriginalFilename().toLowerCase() : "";
+        String ext;
+        String contentType;
+        if (ct.contains("png") || original.endsWith(".png")) {
+            ext = ".png";
+            contentType = "image/png";
+        } else if (ct.contains("webp") || original.endsWith(".webp")) {
+            ext = ".webp";
+            contentType = "image/webp";
+        } else if (ct.contains("gif") || original.endsWith(".gif")) {
+            ext = ".gif";
+            contentType = "image/gif";
+        } else if (ct.contains("jpeg") || ct.contains("jpg") || original.endsWith(".jpg") || original.endsWith(".jpeg")) {
+            ext = ".jpg";
+            contentType = "image/jpeg";
+        } else {
+            throw AppException.badRequest("Chỉ hỗ trợ ảnh định dạng JPG, PNG, WebP hoặc GIF");
+        }
+
+        String filename = "user_" + userId + "_" + System.currentTimeMillis() + ext;
+        String objectKey = "avatars/" + filename;
+
+        if (isR2UploadEnabled() && isR2PublicEnabled()) {
+            try {
+                uploadToR2(objectKey, file.getBytes(), contentType);
+                log.info("Uploaded user avatar to Cloudflare R2: {}", objectKey);
+                return r2PublicUrl + "/" + objectKey;
+            } catch (Exception e) {
+                log.warn("R2 avatar upload failed, falling back to local disk: {}", e.getMessage());
+            }
+        }
+
+        Path targetDir = mediaRoot.resolve("avatars").normalize();
+        if (!targetDir.startsWith(mediaRoot)) {
+            throw AppException.badRequest("Đường dẫn lưu trữ không hợp lệ");
+        }
+        try {
+            Files.createDirectories(targetDir);
+            Path target = targetDir.resolve(filename);
+            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+            return "/media/" + objectKey;
+        } catch (IOException e) {
+            throw new RuntimeException("Không thể lưu ảnh đại diện", e);
+        }
+    }
+
     private void uploadToR2(String objectKey, byte[] payload, String contentType) throws Exception {
         URI endpointUri = URI.create(r2Endpoint);
         String host = endpointUri.getHost();

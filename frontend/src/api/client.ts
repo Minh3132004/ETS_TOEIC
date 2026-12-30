@@ -94,6 +94,18 @@ export const api = {
   me: () => apiRequest<UserDto>('/auth/me'),
   updateProfile: (body: { fullName: string; targetScore: number }) =>
     apiRequest<UserDto>('/auth/me', { method: 'PUT', body: JSON.stringify(body) }),
+  uploadAvatar: (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return apiRequest<UserDto>('/auth/me/avatar', { method: 'POST', body: fd });
+  },
+  deleteAvatar: () => apiRequest<UserDto>('/auth/me/avatar', { method: 'DELETE' }),
+  changePassword: (body: { currentPassword: string; newPassword: string }) =>
+    apiRequest<void>('/auth/me/password', { method: 'PUT', body: JSON.stringify(body) }),
+  forgotPassword: (body: { email: string }) =>
+    apiRequest<void>('/auth/forgot-password', { method: 'POST', body: JSON.stringify(body) }),
+  resetPassword: (body: { email: string; code: string; newPassword: string }) =>
+    apiRequest<void>('/auth/reset-password', { method: 'POST', body: JSON.stringify(body) }),
 
   // Catalog
   getCollections: () => apiRequest<CollectionDto[]>('/collections'),
