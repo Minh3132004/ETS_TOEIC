@@ -1,28 +1,36 @@
-name: Build & Deploy ETS TOEIC Studio to VPS
+name: Deploy Production
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths-ignore:
       - 'README.md'
       - '**/*.md'
   pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
+# Không chạy hai lần deploy song song
 concurrency:
-  group: ets-toeic-production-deploy
+  group: ets-toeic-deploy-production
   cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DEPLOY_HOST: 180.93.113.222
+  DEPLOY_USER: root
+  DEPLOY_PATH: /opt/ets-toeic
+  SITE_URL: https://toeic.adora.io.vn
 
 jobs:
   build-and-test:
     name: Build & Test (Backend + Frontend)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Set up JDK 21 (Temurin)
         uses: actions/setup-java@v4
@@ -42,21 +50,22 @@ jobs:
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install frontend dependencies & build Vite bundle
+      - name: Build React TypeScript frontend
         working-directory: frontend
         run: |
           npm ci --no-audit --no-fund
           npm run build
 
-      - name: Package prebuilt artifacts for low-RAM VPS
+      - name: Package prebuilt artifacts for VPS
         run: |
+          set -euo pipefail
           mkdir -p prebuilt_out
           cp backend/target/ets-toeic-backend-1.0.0.jar prebuilt_out/app.jar
           tar -czf prebuilt_out/frontend_dist.tar.gz -C frontend/dist .
           ls -lh prebuilt_out
 
       - name: Upload prebuilt artifacts
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
           name: ets-toeic-prebuilt
@@ -64,99 +73,114 @@ jobs:
           retention-days: 1
 
   deploy:
-    name: Deploy to VPS (Docker Prebuilt)
+    name: Deploy to VPS via SSH
     needs: build-and-test
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Verify required VPS secrets
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
-        run: |
-          missing=""
-          [ -z "$VPS_HOST" ] && missing="$missing VPS_HOST"
-          [ -z "$VPS_USER" ] && missing="$missing VPS_USER"
-          [ -z "$VPS_PASSWORD" ] && missing="$missing VPS_PASSWORD"
-          if [ -n "$missing" ]; then
-            echo "::error::Missing required GitHub Actions secrets:$missing. Please add them under Settings -> Secrets and variables -> Actions."
-            exit 1
-          fi
-
       - name: Download prebuilt artifacts
         uses: actions/download-artifact@v4
         with:
           name: ets-toeic-prebuilt
           path: prebuilt_out/
 
-      - name: Install sshpass
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
-
-      - name: Upload prebuilt bundles & deploy on VPS
+      - name: Deploy to VPS via SSH
         env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          SSHPASS: ${{ secrets.VPS_PASSWORD }}
-          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
-          APP_DIR: /opt/ets-toeic
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
-          SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 -p $VPS_PORT"
+          set -euo pipefail
+          if [ -z "$VPS_SSH_KEY" ]; then
+            echo "::error::Missing secret VPS_SSH_KEY. Add it under Settings -> Secrets and variables -> Actions (same SSH key used in badminton-game)."
+            exit 1
+          fi
 
-          echo "==> 1. Syncing Git repository on VPS (preserving .env and data/)"
-          sshpass -e ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "
-            set -e
-            cd $APP_DIR
-            git fetch origin main
-            git reset --hard origin/main
-            mkdir -p $APP_DIR/prebuilt/dist
-            rm -rf $APP_DIR/prebuilt/dist/*
-          "
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
 
-          echo "==> 2. Uploading prebuilt app.jar & frontend_dist.tar.gz"
-          sshpass -e scp -P "$VPS_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-            prebuilt_out/app.jar prebuilt_out/frontend_dist.tar.gz \
-            "$VPS_USER@$VPS_HOST:$APP_DIR/prebuilt/"
-
-          echo "==> 3. Rebuilding & restarting lightweight Docker containers on VPS"
-          sshpass -e ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "
-            set -e
-            trap 'rm -rf $APP_DIR/prebuilt' EXIT
-            cd $APP_DIR
-            tar -xzf prebuilt/frontend_dist.tar.gz -C prebuilt/dist
-            rm -f prebuilt/frontend_dist.tar.gz
-
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.prebuilt.yml up -d --build
-
-            # Sync shared host Caddy config if deploy/ets-toeic.caddy changed
-            if [ -f /opt/alumnect/conf.d/ets-toeic.caddy ] && ! cmp -s deploy/ets-toeic.caddy /opt/alumnect/conf.d/ets-toeic.caddy; then
-              echo '==> Updating shared alumnect-caddy config'
-              cp deploy/ets-toeic.caddy /opt/alumnect/conf.d/ets-toeic.caddy
-              docker exec alumnect-caddy caddy validate --config /etc/caddy/Caddyfile
-              docker exec alumnect-caddy caddy reload --config /etc/caddy/Caddyfile
+          SSH_OPTS="-i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=25 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -o TCPKeepAlive=yes"
+          SSH_READY=0
+          for attempt in 1 2 3 4 5; do
+            if ssh $SSH_OPTS "${DEPLOY_USER}@${DEPLOY_HOST}" "echo SSH_READY_OK"; then
+              SSH_READY=1
+              break
             fi
-
-            # Reclaim prebuilt staging & dangling build layers so 20GB VPS disk stays healthy
-            rm -rf prebuilt
-            docker builder prune -f >/dev/null || true
-            docker image prune -f >/dev/null || true
-
-            echo '==> Container status:'
-            docker ps --filter 'name=ets-toeic' --format 'table {{.Names}}\t{{.Status}}'
-            df -h /
-          "
-
-      - name: Smoke test live production URL
-        run: |
-          echo "==> Waiting for https://toeic.adora.io.vn/api/v1/health ..."
-          for i in $(seq 1 12); do
-            if curl -fsS https://toeic.adora.io.vn/api/v1/health | grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"'; then
-              echo "Backend health OK!"
-              curl -fsSI https://toeic.adora.io.vn/ | head -n 5
-              exit 0
-            fi
-            echo "Attempt $i/12 not ready yet, waiting 5s..."
+            echo "SSH attempt $attempt failed, retrying in 5s..."
             sleep 5
           done
-          echo "::error::Health check failed after 60s!"
+          if [ "$SSH_READY" -ne 1 ]; then
+            echo "ERROR: Cannot reach ${DEPLOY_HOST}:22 after 5 attempts."
+            exit 1
+          fi
+
+          echo "==> 1. Syncing Git repository on VPS (preserving .env and data/)"
+          ssh $SSH_OPTS "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "${DEPLOY_PATH}" <<'EOF'
+          set -euo pipefail
+          DEPLOY_PATH="$1"
+          cd "${DEPLOY_PATH}"
+          git fetch origin main
+          git reset --hard origin/main
+          mkdir -p "${DEPLOY_PATH}/prebuilt/dist"
+          rm -rf "${DEPLOY_PATH}/prebuilt/dist/"*
+          EOF
+
+          echo "==> 2. Uploading prebuilt app.jar & frontend_dist.tar.gz (with retry)"
+          for attempt in 1 2 3 4 5; do
+            if rsync -rz --partial --timeout=180 -e "ssh $SSH_OPTS" \
+              prebuilt_out/app.jar prebuilt_out/frontend_dist.tar.gz \
+              "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/prebuilt/"; then
+              break
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "ERROR: Failed to upload prebuilt artifacts after 5 attempts."
+              exit 1
+            fi
+            echo "Upload attempt $attempt interrupted; retrying in 5s..."
+            sleep 5
+          done
+
+          echo "==> 3. Rebuilding & restarting Docker containers on VPS"
+          ssh $SSH_OPTS "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "${DEPLOY_PATH}" <<'EOF'
+          set -euo pipefail
+          DEPLOY_PATH="$1"
+          trap 'rm -rf "${DEPLOY_PATH}/prebuilt"' EXIT
+          cd "${DEPLOY_PATH}"
+
+          tar -xzf prebuilt/frontend_dist.tar.gz -C prebuilt/dist
+          rm -f prebuilt/frontend_dist.tar.gz
+
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.prebuilt.yml up -d --build
+
+          # Sync shared host Caddy config if deploy/ets-toeic.caddy changed
+          if [ -f /opt/alumnect/conf.d/ets-toeic.caddy ] && ! cmp -s deploy/ets-toeic.caddy /opt/alumnect/conf.d/ets-toeic.caddy; then
+            echo "==> Updating shared alumnect-caddy config"
+            cp deploy/ets-toeic.caddy /opt/alumnect/conf.d/ets-toeic.caddy
+            docker exec alumnect-caddy caddy validate --config /etc/caddy/Caddyfile
+            docker exec alumnect-caddy caddy reload --config /etc/caddy/Caddyfile
+          fi
+
+          # Reclaim staging & dangling build layers so 20GB VPS disk stays healthy
+          rm -rf prebuilt
+          docker builder prune -f >/dev/null 2>&1 || true
+          docker image prune -f >/dev/null 2>&1 || true
+
+          docker ps --filter 'name=ets-toeic' --format 'table {{.Names}}\t{{.Status}}'
+          df -h /
+          EOF
+
+      - name: Verify Production
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 12); do
+            health=$(curl -fsS -m 10 "${SITE_URL}/api/v1/health" || true)
+            front=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "${SITE_URL}/" || true)
+            if echo "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"' && [ "$front" = "200" ]; then
+              echo "Verified Production OK: $health (Frontend HTTP $front)"
+              exit 0
+            fi
+            echo "Attempt $i/12 not ready yet (front=$front), waiting 5s..."
+            sleep 5
+          done
+          echo "::error::Production verification failed after 60s!"
           exit 1

@@ -84,7 +84,5 @@ Workflow `.github/workflows/deploy.yml` tự động chạy mỗi khi `push` lê
 1. Build & chạy unit test Spring Boot (`mvn clean package`) + build Frontend (`tsc -b && vite build`) trên runner GitHub (không tốn CPU/RAM của VPS).
 2. Upload file build sẵn (`app.jar`, `frontend_dist.tar.gz`) sang `/opt/ets-toeic/prebuilt/` trên VPS, khởi động lại stack bằng `docker-compose.prebuilt.yml`, tự đồng bộ `deploy/ets-toeic.caddy` nếu thay đổi, dọn dangling Docker layers và chạy smoke test `https://toeic.adora.io.vn/api/v1/health`.
 
-Cấu hình 3 Repository Secrets tại **GitHub → Settings → Secrets and variables → Actions**:
-- `VPS_HOST`: `180.93.113.222`
-- `VPS_USER`: `root`
-- `VPS_PASSWORD`: mật khẩu SSH của VPS (tùy chọn `VPS_PORT`, mặc định `22`)
+Cấu hình **duy nhất 1 Repository Secret** tại **GitHub → Settings → Secrets and variables → Actions** (giống dự án `badminton-game`):
+- `VPS_SSH_KEY`: nội dung private SSH key đã được cấp quyền trong `/root/.ssh/authorized_keys` trên VPS `180.93.113.222` *(không cần thêm IP, user hay mật khẩu root)*.
