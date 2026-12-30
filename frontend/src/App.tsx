@@ -5,6 +5,8 @@ import { Navbar } from '@/components/Navbar';
 import { ToastStack } from '@/motion/PhationPrimitives';
 import { HomePage } from '@/pages/HomePage';
 import { TestsPage } from '@/pages/TestsPage';
+import { DictationPage } from '@/pages/DictationPage';
+import { GrammarPage } from '@/pages/GrammarPage';
 import { ExamPage } from '@/pages/ExamPage';
 import { ReviewPage } from '@/pages/ReviewPage';
 import { VocabularyPage } from '@/pages/VocabularyPage';
@@ -36,6 +38,10 @@ function AppShell() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/tests" element={<TestsPage />} />
+          <Route path="/dictation" element={<DictationPage />} />
+          <Route path="/dictation/:slug" element={<DictationPage />} />
+          <Route path="/grammar" element={<GrammarPage />} />
+          <Route path="/grammar/:slug" element={<GrammarPage />} />
           <Route path="/exam/:attemptId" element={<ExamPage />} />
           <Route path="/review/:attemptId" element={<ReviewPage />} />
           <Route path="/vocabulary" element={<VocabularyPage />} />

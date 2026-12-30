@@ -22,19 +22,22 @@ public class TestCatalogService {
     private final QuestionGroupRepository groupRepository;
     private final QuestionRepository questionRepository;
     private final ExamAttemptRepository attemptRepository;
+    private final MediaStorageService mediaStorageService;
 
     public TestCatalogService(
             TestCollectionRepository collectionRepository,
             ExamTestRepository testRepository,
             QuestionGroupRepository groupRepository,
             QuestionRepository questionRepository,
-            ExamAttemptRepository attemptRepository
+            ExamAttemptRepository attemptRepository,
+            MediaStorageService mediaStorageService
     ) {
         this.collectionRepository = collectionRepository;
         this.testRepository = testRepository;
         this.groupRepository = groupRepository;
         this.questionRepository = questionRepository;
         this.attemptRepository = attemptRepository;
+        this.mediaStorageService = mediaStorageService;
     }
 
     public List<CollectionDto> listCollections() {
@@ -88,7 +91,8 @@ public class TestCatalogService {
                         g.getQuestionEnd(),
                         g.getInstruction(),
                         g.getPartNumber() >= 6 ? g.getPassageEn() : null,
-                        g.getImageUrl()
+                        g.getImageUrl(),
+                        mediaStorageService.resolveAudioUrl(g.getAudioUrl())
                 ))
                 .toList();
 
@@ -100,7 +104,8 @@ public class TestCatalogService {
                         q.getPartNumber(),
                         q.getPartNumber() <= 2 ? "" : q.getQuestionText(),
                         q.getPartNumber() <= 2 ? Map.of() : q.getOptions(),
-                        q.getImageUrl()
+                        q.getImageUrl(),
+                        mediaStorageService.resolveAudioUrl(q.getAudioUrl())
                 ))
                 .toList();
 
@@ -126,7 +131,11 @@ public class TestCatalogService {
         return list.stream().collect(Collectors.groupingBy(ExamAttempt::getTestId));
     }
 
-    public static TestSummaryDto toSummary(ExamTest t, List<ExamAttempt> attempts) {
+    public TestSummaryDto toSummary(ExamTest t, List<ExamAttempt> attempts) {
+        return toSummary(t, attempts, mediaStorageService);
+    }
+
+    public static TestSummaryDto toSummary(ExamTest t, List<ExamAttempt> attempts, MediaStorageService media) {
         Integer bestScore = attempts.stream()
                 .filter(a -> "SUBMITTED".equals(a.getStatus()))
                 .map(ExamAttempt::getTotalScore)
@@ -135,9 +144,14 @@ public class TestCatalogService {
                 .orElse(null);
         long count = attempts.stream().filter(a -> "SUBMITTED".equals(a.getStatus())).count();
 
+        String fullUrl = media != null ? media.resolveAudioUrl(t.getAudioFullUrl()) : t.getAudioFullUrl();
+        Map<String, String> partUrls = media != null ? media.resolveAudioMap(t.getAudioPartUrls()) : t.getAudioPartUrls();
+
         return new TestSummaryDto(
                 t.getId(), t.getYear(), t.getTestNumber(), t.getSlug(), t.getTitle(),
-                t.getAudioFullUrl(), t.getAudioPartUrls(), t.isHasAudio(),
+                fullUrl, partUrls, t.isHasAudio(),
+                t.isHasQuestionAudio(), t.isHasDictation(),
+                t.getDictationSegmentCount() != null ? t.getDictationSegmentCount() : 0,
                 t.getTotalQuestions(), t.getDurationMinutes(), t.isPublished(),
                 bestScore, count
         );

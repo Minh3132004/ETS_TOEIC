@@ -825,7 +825,7 @@ export function CommandPalette({
               <span className="inline-flex items-center gap-1.5">
                 <Command className="w-3 h-3" /> Dùng ↑ ↓ để chọn · Enter để mở
               </span>
-              <span className="font-mono">ETS TOEIC Studio</span>
+              <span className="font-mono">TOEIC</span>
             </div>
           </motion.div>
         </div>

@@ -22,6 +22,7 @@ public class AdminService {
     private final QuestionRepository questionRepository;
     private final VocabEntryRepository vocabRepository;
     private final ExamAttemptRepository attemptRepository;
+    private final DictationSegmentRepository dictationSegmentRepository;
     private final MediaStorageService mediaStorageService;
 
     public AdminService(
@@ -30,6 +31,7 @@ public class AdminService {
             QuestionRepository questionRepository,
             VocabEntryRepository vocabRepository,
             ExamAttemptRepository attemptRepository,
+            DictationSegmentRepository dictationSegmentRepository,
             MediaStorageService mediaStorageService
     ) {
         this.userRepository = userRepository;
@@ -37,6 +39,7 @@ public class AdminService {
         this.questionRepository = questionRepository;
         this.vocabRepository = vocabRepository;
         this.attemptRepository = attemptRepository;
+        this.dictationSegmentRepository = dictationSegmentRepository;
         this.mediaStorageService = mediaStorageService;
     }
 
@@ -54,10 +57,18 @@ public class AdminService {
                 ))
                 .toList();
 
+        long withQuestionAudio = tests.stream().filter(ExamTest::isHasQuestionAudio).count();
+        long withDictation = tests.stream().filter(ExamTest::isHasDictation).count();
+
         return new AdminOverviewDto(
                 userRepository.count(),
                 tests.size(),
                 testRepository.countByHasAudioTrue(),
+                withQuestionAudio,
+                withDictation,
+                dictationSegmentRepository.count(),
+                mediaStorageService.isR2PublicEnabled(),
+                mediaStorageService.getR2PublicUrl(),
                 questionRepository.count(),
                 vocabRepository.count(),
                 attemptRepository.countByStatus("SUBMITTED"),
@@ -68,7 +79,7 @@ public class AdminService {
     @Transactional(readOnly = true)
     public List<TestSummaryDto> listAllTests() {
         return testRepository.findAllByOrderByYearDescTestNumberAsc().stream()
-                .map(t -> TestCatalogService.toSummary(t, List.of()))
+                .map(t -> TestCatalogService.toSummary(t, List.of(), mediaStorageService))
                 .toList();
     }
 
@@ -79,7 +90,7 @@ public class AdminService {
         if (req.title() != null && !req.title().isBlank()) test.setTitle(req.title().trim());
         if (req.durationMinutes() != null && req.durationMinutes() > 0) test.setDurationMinutes(req.durationMinutes());
         if (req.published() != null) test.setPublished(req.published());
-        return TestCatalogService.toSummary(testRepository.save(test), List.of());
+        return TestCatalogService.toSummary(testRepository.save(test), List.of(), mediaStorageService);
     }
 
     @Transactional
@@ -95,7 +106,7 @@ public class AdminService {
             test.setAudioFullUrl(publicUrl);
         }
         test.setHasAudio(true);
-        return TestCatalogService.toSummary(testRepository.save(test), List.of());
+        return TestCatalogService.toSummary(testRepository.save(test), List.of(), mediaStorageService);
     }
 
     @Transactional

@@ -33,6 +33,9 @@ public class QuestionGroup {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    @Column(name = "audio_url", length = 500)
+    private String audioUrl;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Long getTestId() { return testId; }
@@ -51,4 +54,6 @@ public class QuestionGroup {
     public void setPassageVi(String passageVi) { this.passageVi = passageVi; }
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public String getAudioUrl() { return audioUrl; }
+    public void setAudioUrl(String audioUrl) { this.audioUrl = audioUrl; }
 }

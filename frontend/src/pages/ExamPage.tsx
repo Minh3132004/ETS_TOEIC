@@ -19,6 +19,7 @@ import { api } from '@/api/client';
 import { getPartMeta, resolveMediaUrl, SHARED_CONSTANTS } from '@/config/shared';
 import { GroupExamDto, HighlightRange, QuestionExamDto } from '@/types';
 import { AudioPlayer } from '@/components/AudioPlayer';
+import { InlineAudioPlayer } from '@/components/InlineAudioPlayer';
 import { MOTION } from '@/motion/tokens';
 import { DigitRoll, PhationButton, SegmentedPill, SheetModal } from '@/motion/PhationPrimitives';
 import { useToastStore } from '@/store/useToastStore';
@@ -172,7 +173,7 @@ export function ExamPage() {
     setSubmitting(true);
     try {
       await api.submitAttempt(id, buildPayload());
-      pushToast('Đã nộp bài & chấm điểm chuẩn ETS 990!', 'success');
+      pushToast('Đã nộp bài & chấm điểm thang 990!', 'success');
       navigate(`/review/${id}`, { replace: true });
     } catch (e: any) {
       pushToast(e.message || 'Nộp bài thất bại', 'error');
@@ -344,6 +345,12 @@ export function ExamPage() {
           </div>
         </div>
 
+        {q.partNumber <= 2 && q.audioUrl && (
+          <div className="mt-3">
+            <InlineAudioPlayer audioUrl={q.audioUrl} label={`Nghe câu ${q.questionNumber}`} compact />
+          </div>
+        )}
+
         {imgUrl && (
           <div className="mt-3 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex justify-center">
             <img
@@ -479,6 +486,7 @@ export function ExamPage() {
           <AudioPlayer
             audioFullUrl={session.paper.test.audioFullUrl}
             audioPartUrls={session.paper.test.audioPartUrls}
+            hasQuestionAudio={session.paper.test.hasQuestionAudio}
             activePart={activePart}
             allowSeek={true}
           />
@@ -541,12 +549,18 @@ export function ExamPage() {
                   const gImg = resolveMediaUrl(g.imageUrl);
                   return (
                     <div key={g.id} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-xs">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                         <span className="text-sm font-extrabold text-blue-700">
                           Questions {g.questionStart}–{g.questionEnd}
                         </span>
                         <span className="text-xs text-slate-500">{g.instruction}</span>
                       </div>
+                      {g.audioUrl && (
+                        <InlineAudioPlayer
+                          audioUrl={g.audioUrl}
+                          label={`Nghe đoạn ${g.questionStart}–${g.questionEnd}`}
+                        />
+                      )}
                       {gImg && (
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex justify-center">
                           <img src={gImg} alt={`Graphic ${g.questionStart}-${g.questionEnd}`} className="max-h-80 object-contain" />
@@ -818,7 +832,7 @@ export function ExamPage() {
         open={submitModalOpen}
         onClose={() => setSubmitModalOpen(false)}
         title="Xác nhận nộp bài"
-        subtitle="Hệ thống sẽ chấm điểm chuẩn ETS 990 và mở khóa lời giải chi tiết song ngữ"
+        subtitle="Hệ thống sẽ chấm điểm thang 990 và mở khóa lời giải chi tiết song ngữ"
       >
         <div className="space-y-5">
           <div className="grid grid-cols-3 gap-3 text-center">

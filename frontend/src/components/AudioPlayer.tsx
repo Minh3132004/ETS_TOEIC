@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { AlertCircle, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { resolveMediaUrl } from '@/config/shared';
 import { MOTION } from '@/motion/tokens';
 import { SegmentedPill } from '@/motion/PhationPrimitives';
+import { broadcastAudioPlay, GLOBAL_AUDIO_EVENT } from '@/components/InlineAudioPlayer';
 
 interface AudioPlayerProps {
   audioFullUrl?: string | null;
   audioPartUrls?: Record<string, string>;
+  hasQuestionAudio?: boolean;
   activePart?: number;
   allowSeek?: boolean;
 }
@@ -24,9 +26,11 @@ function fmtTime(sec: number): string {
 export function AudioPlayer({
   audioFullUrl,
   audioPartUrls = {},
+  hasQuestionAudio = false,
   activePart,
   allowSeek = true,
 }: AudioPlayerProps) {
+  const playerId = useId();
   const audioRef = useRef<HTMLAudioElement>(null);
   const reduce = useReducedMotion();
   const [selectedSource, setSelectedSource] = useState<'full' | string>('full');
@@ -37,6 +41,17 @@ export function AudioPlayer({
   const [muted, setMuted] = useState(false);
 
   const partKeys = Object.keys(audioPartUrls || {}).sort();
+
+  useEffect(() => {
+    const onOtherPlay = (e: Event) => {
+      const detail = (e as CustomEvent<{ playerId: string }>).detail;
+      if (detail?.playerId !== playerId && audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+      }
+    };
+    window.addEventListener(GLOBAL_AUDIO_EVENT, onOtherPlay);
+    return () => window.removeEventListener(GLOBAL_AUDIO_EVENT, onOtherPlay);
+  }, [playerId]);
 
   useEffect(() => {
     if (!audioFullUrl && partKeys.length > 0) {
@@ -61,6 +76,7 @@ export function AudioPlayer({
     const el = audioRef.current;
     if (!el || !srcUrl) return;
     if (el.paused) {
+      broadcastAudioPlay(playerId);
       el.play().catch(() => {});
     } else {
       el.pause();
@@ -228,22 +244,33 @@ export function AudioPlayer({
       </div>
 
       {/* Track selector with Phation SegmentedPill if per-part audio exists */}
-      {partKeys.length > 0 && (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-[#f0f1f4]">
-          <span className="text-xs text-[#6e7687] font-medium shrink-0">Nguồn nghe:</span>
-          <SegmentedPill
-            layoutId="audio-track-source"
-            scrollable
-            value={selectedSource}
-            onChange={(val) => {
-              setSelectedSource(val);
-              setPlaying(false);
-            }}
-            options={[
-              ...(audioFullUrl ? [{ value: 'full', label: 'Full Listening' }] : []),
-              ...partKeys.map((pk) => ({ value: pk, label: `Part ${pk}` })),
-            ]}
-          />
+      {(partKeys.length > 0 || hasQuestionAudio) && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[#f0f1f4]">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+            {partKeys.length > 0 && (
+              <>
+                <span className="text-xs text-[#6e7687] font-medium shrink-0">Nguồn nghe:</span>
+                <SegmentedPill
+                  layoutId="audio-track-source"
+                  scrollable
+                  value={selectedSource}
+                  onChange={(val) => {
+                    setSelectedSource(val);
+                    setPlaying(false);
+                  }}
+                  options={[
+                    ...(audioFullUrl ? [{ value: 'full', label: 'Full Listening' }] : []),
+                    ...partKeys.map((pk) => ({ value: pk, label: `Part ${pk}` })),
+                  ]}
+                />
+              </>
+            )}
+          </div>
+          {hasQuestionAudio && (
+            <span className="text-[11.5px] text-[#1849a9] font-medium shrink-0">
+              Hoặc bấm nút phát ngay trên từng câu / nhóm câu bên dưới
+            </span>
+          )}
         </div>
       )}
     </div>

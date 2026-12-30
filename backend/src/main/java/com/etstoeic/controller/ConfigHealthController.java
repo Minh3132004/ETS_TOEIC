@@ -2,6 +2,7 @@ package com.etstoeic.controller;
 
 import com.etstoeic.common.ApiResponse;
 import com.etstoeic.config.SharedConfigLoader;
+import com.etstoeic.service.MediaStorageService;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,9 +15,11 @@ import java.util.Map;
 @RequestMapping("/api/v1")
 public class ConfigHealthController {
     private final SharedConfigLoader sharedConfigLoader;
+    private final MediaStorageService mediaStorageService;
 
-    public ConfigHealthController(SharedConfigLoader sharedConfigLoader) {
+    public ConfigHealthController(SharedConfigLoader sharedConfigLoader, MediaStorageService mediaStorageService) {
         this.sharedConfigLoader = sharedConfigLoader;
+        this.mediaStorageService = mediaStorageService;
     }
 
     @GetMapping("/health")
@@ -24,6 +27,7 @@ public class ConfigHealthController {
         return ApiResponse.ok(Map.of(
                 "status", "UP",
                 "service", "ets-toeic-backend",
+                "r2Enabled", mediaStorageService.isR2PublicEnabled(),
                 "time", Instant.now().toString()
         ));
     }

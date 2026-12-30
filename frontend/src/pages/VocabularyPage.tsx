@@ -21,6 +21,8 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { speakWord } from '@/components/VocabCardTable';
 import { CommonVocab1000Panel } from '@/components/CommonVocab1000Panel';
+import { PhationSelect } from '@/components/PhationSelect';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   DigitRoll,
   Flashcard3D,
@@ -29,6 +31,15 @@ import {
   SheetModal,
   StaggerItem,
 } from '@/motion/PhationPrimitives';
+
+const CEFR_LABELS: Record<string, string> = {
+  A1: 'A1 — Cơ bản (~120–225)',
+  A2: 'A2 — Sơ cấp (~225–550)',
+  B1: 'B1 — Trung cấp (~550–785)',
+  B2: 'B2 — Trung cao cấp (~785–945)',
+  C1: 'C1 — Cao cấp (945+)',
+  C2: 'C2 — Thành thạo',
+};
 
 export function VocabularyPage() {
   const { user } = useAuthStore();
@@ -43,6 +54,8 @@ export function VocabularyPage() {
   const [dictCefr, setDictCefr] = useState('');
   const [dictPart, setDictPart] = useState<number>(0);
   const [dictPage, setDictPage] = useState(0);
+  const [notebookPage, setNotebookPage] = useState(1);
+  const [notebookPageSize, setNotebookPageSize] = useState(12);
 
   // Flashcard state
   const [cardIdx, setCardIdx] = useState(0);
@@ -234,24 +247,24 @@ export function VocabularyPage() {
         onChange={setTab}
         options={[
           { value: 'common1000', label: '1000 Từ', badge: 20 },
-          { value: 'flashcards', label: 'Flashcard', badge: user ? dueCards.length : undefined },
-          { value: 'notebook', label: 'Sổ từ', badge: user ? notebook.length : undefined },
-          { value: 'dictionary', label: 'Từ điển ETS' },
+          { value: 'flashcards', label: 'Ôn thẻ ghi nhớ', badge: user ? dueCards.length : undefined },
+          { value: 'notebook', label: 'Sổ từ của tôi', badge: user ? notebook.length : undefined },
+          { value: 'dictionary', label: 'Từ điển TOEIC' },
         ]}
       />
 
       {/* TAB 0: 1000 Common TOEIC Words (20 Units + 3D Flashcards + Mini Quiz) */}
       {tab === 'common1000' && <CommonVocab1000Panel />}
 
-      {/* TAB 1: SM-2 Flashcards */}
+      {/* TAB 1: Smart Flashcards */}
       {tab === 'flashcards' && (
         <div className="max-w-2xl mx-auto py-4 space-y-6">
           {!user ? (
             <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center space-y-4">
               <Sparkles className="w-10 h-10 text-blue-600 mx-auto" />
-              <h2 className="text-xl font-bold text-slate-900">Đăng nhập để học Flashcard SM-2</h2>
+              <h2 className="text-xl font-bold text-slate-900">Đăng nhập để ôn thẻ ghi nhớ</h2>
               <p className="text-sm text-slate-600">
-                Thuật toán Spaced Repetition (SM-2) tự động lên lịch nhắc lại từ khó đúng thời điểm trước khi bạn quên.
+                Hệ thống tự động nhắc bạn ôn lại những từ hay quên vào đúng thời điểm, giúp nhớ từ lâu hơn mà không cần học vẹt.
               </p>
               <PhationButton onClick={() => navigate('/auth')}>Đăng nhập ngay</PhationButton>
             </div>
@@ -266,12 +279,12 @@ export function VocabularyPage() {
               <p className="text-sm text-slate-600">
                 {reviewedCount > 0
                   ? `Bạn vừa hoàn thành ${reviewedCount} lượt ôn tập trong phiên này.`
-                  : 'Hãy lưu thêm từ từ kho Từ điển ETS hoặc từ trang Review sau mỗi bài thi.'}
+                  : 'Hãy lưu thêm từ từ kho Từ điển TOEIC hoặc từ trang Review sau mỗi bài thi.'}
               </p>
               <div className="flex justify-center gap-3">
                 <PhationButton variant="secondary" onClick={() => setTab('dictionary')}>
                   <BookOpen className="w-4 h-4" />
-                  <span>Khám phá kho từ ETS</span>
+                  <span>Khám phá kho từ vựng</span>
                 </PhationButton>
                 <PhationButton onClick={() => setAddOpen(true)}>
                   <Plus className="w-4 h-4" />
@@ -411,11 +424,12 @@ export function VocabularyPage() {
             </div>
           ) : notebook.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500">
-              Bạn chưa lưu từ vựng nào. Hãy chuyển sang tab <strong>Kho từ điển ETS</strong> để thêm từ!
+              Bạn chưa lưu từ vựng nào. Hãy chuyển sang tab <strong>Từ điển TOEIC</strong> để thêm từ!
             </div>
           ) : (
+            <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {notebook.map((item, idx) => {
+              {notebook.slice((notebookPage - 1) * notebookPageSize, notebookPage * notebookPageSize).map((item, idx) => {
                 const isDue = new Date(item.nextReviewAt) <= new Date();
                 return (
                   <StaggerItem key={item.id} index={Math.min(idx, 10)}>
@@ -478,6 +492,20 @@ export function VocabularyPage() {
                 );
               })}
             </div>
+            <PaginationBar
+              page={notebookPage}
+              totalPages={Math.max(1, Math.ceil(notebook.length / notebookPageSize))}
+              totalItems={notebook.length}
+              pageSize={notebookPageSize}
+              onPageChange={setNotebookPage}
+              pageSizeOptions={[12, 24, 48]}
+              onPageSizeChange={(n) => {
+                setNotebookPageSize(n);
+                setNotebookPage(1);
+              }}
+              itemLabel="từ đã lưu"
+            />
+            </div>
           )}
         </div>
       )}
@@ -495,43 +523,43 @@ export function VocabularyPage() {
                   setDictQuery(e.target.value);
                   setDictPage(0);
                 }}
-                placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..."
-                className="w-full pl-10 pr-4 py-2.5 sm:py-2 text-sm border border-[#e6e7eb] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1849a9]"
+                placeholder="Tìm từ..."
+                className="w-full pl-10 pr-4 py-2 text-sm border border-[#e6e7eb] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1849a9]"
               />
             </div>
 
             <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
-              <select
+              <PhationSelect
                 value={dictCefr}
-                onChange={(e) => {
-                  setDictCefr(e.target.value);
+                onChange={(val) => {
+                  setDictCefr(String(val));
                   setDictPage(0);
                 }}
-                className="text-sm font-medium bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl px-3 py-2.5 sm:py-2 cursor-pointer"
-              >
-                <option value="">Mọi CEFR</option>
-                {SHARED_CONSTANTS.cefrLevels.map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    CEFR {lvl}
-                  </option>
-                ))}
-              </select>
+                ariaLabel="Lọc theo cấp độ CEFR"
+                className="w-full sm:w-52"
+                options={[
+                  { value: '', label: 'Mọi cấp độ (A1–C2)' },
+                  ...SHARED_CONSTANTS.cefrLevels.map((lvl) => ({
+                    value: lvl,
+                    label: CEFR_LABELS[lvl] || lvl,
+                  })),
+                ]}
+              />
 
-              <select
+              <PhationSelect
                 value={dictPart}
-                onChange={(e) => {
-                  setDictPart(Number(e.target.value));
+                onChange={(val) => {
+                  setDictPart(Number(val));
                   setDictPage(0);
                 }}
-                className="text-sm font-medium bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl px-3 py-2.5 sm:py-2 cursor-pointer"
-              >
-                <option value={0}>Mọi Part (1–7)</option>
-                {[1, 2, 3, 4, 5, 6, 7].map((p) => (
-                  <option key={p} value={p}>
-                    Part {p}
-                  </option>
-                ))}
-              </select>
+                ariaLabel="Lọc theo Part"
+                align="right"
+                className="w-full sm:w-36"
+                options={[
+                  { value: 0, label: 'Mọi Part (1–7)' },
+                  ...[1, 2, 3, 4, 5, 6, 7].map((p) => ({ value: p, label: `Part ${p}` })),
+                ]}
+              />
             </div>
           </div>
 
@@ -543,8 +571,13 @@ export function VocabularyPage() {
             </div>
           ) : (
             <>
-              <div className="text-xs text-slate-500 font-medium">
-                Tìm thấy <strong>{dictData?.totalElements.toLocaleString('vi-VN') || 0}</strong> mục từ vựng trong bộ ETS 2019–2027
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#525866]">
+                <span>
+                  Tìm thấy <strong className="text-[#14161a]">{dictData?.totalElements.toLocaleString('vi-VN') || 0}</strong> từ vựng duy nhất từ 85 đề TOEIC
+                </span>
+                <span className="text-[11px] text-[#6e7687]">
+                  Cấp độ theo khung chuẩn châu Âu (CEFR): A1–A2 Cơ bản · B1–B2 Trung cấp · C1–C2 Cao cấp
+                </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -599,35 +632,22 @@ export function VocabularyPage() {
                         }`}
                       >
                         {v.savedByUser ? <BookmarkCheck className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
-                        <span>{v.savedByUser ? 'Đã lưu' : 'Lưu Flashcard'}</span>
+                        <span>{v.savedByUser ? 'Đã lưu' : 'Lưu thẻ'}</span>
                       </button>
                     </div>
                   </div>
                 ))}
               </div>
 
-              {dictData && dictData.totalPages > 1 && (
-                <div className="flex items-center justify-center gap-3 pt-2">
-                  <PhationButton
-                    variant="secondary"
-                    size="sm"
-                    disabled={dictPage <= 0}
-                    onClick={() => setDictPage((p) => Math.max(0, p - 1))}
-                  >
-                    ← Trang trước
-                  </PhationButton>
-                  <span className="text-xs font-bold text-slate-600 tabular-nums">
-                    Trang {dictPage + 1} / {dictData.totalPages}
-                  </span>
-                  <PhationButton
-                    variant="secondary"
-                    size="sm"
-                    disabled={dictPage + 1 >= dictData.totalPages}
-                    onClick={() => setDictPage((p) => p + 1)}
-                  >
-                    Trang sau →
-                  </PhationButton>
-                </div>
+              {dictData && (
+                <PaginationBar
+                  page={dictPage + 1}
+                  totalPages={dictData.totalPages}
+                  totalItems={dictData.totalElements}
+                  pageSize={dictData.size || 24}
+                  onPageChange={(p) => setDictPage(p - 1)}
+                  itemLabel="từ vựng"
+                />
               )}
             </>
           )}
@@ -635,7 +655,7 @@ export function VocabularyPage() {
       )}
 
       {/* Add Custom Word Modal */}
-      <SheetModal open={addOpen} onClose={() => setAddOpen(false)} title="Thêm từ vựng vào Sổ Flashcard">
+      <SheetModal open={addOpen} onClose={() => setAddOpen(false)} title="Thêm từ vào Sổ từ của tôi">
         <form onSubmit={handleAddCustom} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -671,17 +691,13 @@ export function VocabularyPage() {
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Trình độ CEFR</label>
-              <select
+              <PhationSelect
                 value={newCefr}
-                onChange={(e) => setNewCefr(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white"
-              >
-                {SHARED_CONSTANTS.cefrLevels.map((l) => (
-                  <option key={l} value={l}>
-                    {l}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setNewCefr(String(val))}
+                ariaLabel="Trình độ CEFR"
+                className="w-full"
+                options={SHARED_CONSTANTS.cefrLevels.map((l) => ({ value: l, label: CEFR_LABELS[l] || l }))}
+              />
             </div>
           </div>
           <div>
@@ -699,7 +715,7 @@ export function VocabularyPage() {
               Hủy
             </PhationButton>
             <PhationButton type="submit" loading={savingCustom}>
-              Lưu vào Flashcard
+              Lưu vào Sổ từ
             </PhationButton>
           </div>
         </form>

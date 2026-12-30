@@ -39,6 +39,9 @@ export interface TestSummaryDto {
   audioFullUrl?: string | null;
   audioPartUrls: Record<string, string>;
   hasAudio: boolean;
+  hasQuestionAudio: boolean;
+  hasDictation: boolean;
+  dictationSegmentCount: number;
   totalQuestions: number;
   durationMinutes: number;
   published: boolean;
@@ -54,6 +57,7 @@ export interface GroupExamDto {
   instruction: string;
   passageEn?: string | null;
   imageUrl?: string | null;
+  audioUrl?: string | null;
 }
 
 export interface QuestionExamDto {
@@ -64,6 +68,7 @@ export interface QuestionExamDto {
   questionText: string;
   options: Record<string, string>;
   imageUrl?: string | null;
+  audioUrl?: string | null;
 }
 
 export interface TestPaperDto {
@@ -220,6 +225,7 @@ export interface QuestionReviewDto {
   note?: string | null;
   explanationVi: string;
   imageUrl?: string | null;
+  audioUrl?: string | null;
   vocab: VocabEntryDto[];
 }
 
@@ -269,8 +275,157 @@ export interface AdminOverviewDto {
   totalUsers: number;
   totalTests: number;
   testsWithAudio: number;
+  testsWithQuestionAudio: number;
+  testsWithDictation: number;
+  totalDictationSegments: number;
+  r2Enabled: boolean;
+  r2PublicUrl?: string | null;
   totalQuestions: number;
   totalVocabEntries: number;
   totalSubmittedAttempts: number;
   coverageByYear: { year: number; totalTests: number; testsWithAudio: number }[];
+}
+
+export interface DictationBlank {
+  word: string;
+  start: number;
+  end: number;
+}
+
+export interface DictationVocabItem {
+  word: string;
+  pos?: string;
+  ipa?: string;
+  meaningVi?: string;
+}
+
+export interface DictationTestSummaryDto {
+  testId: number;
+  year: number;
+  testNumber: number;
+  slug: string;
+  title: string;
+  totalSegments: number;
+  completedFillBlank: number;
+  completedFullTyping: number;
+}
+
+export interface DictationSegmentDto {
+  id: number;
+  partNumber: number;
+  questionStart: number;
+  questionEnd: number;
+  segmentIndex: number;
+  label?: string | null;
+  textEn: string;
+  textVi?: string | null;
+  blanks: DictationBlank[];
+  vocab: DictationVocabItem[];
+  audioUrl?: string | null;
+  imageUrl?: string | null;
+  completedFillBlank: boolean;
+  accuracyFillBlank: number;
+  completedFullTyping: boolean;
+  accuracyFullTyping: number;
+}
+
+export interface DictationTestDetailDto {
+  testId: number;
+  year: number;
+  testNumber: number;
+  slug: string;
+  title: string;
+  partSegmentCounts: Record<string, number>;
+  segments: DictationSegmentDto[];
+}
+
+export interface DictationProgressResultDto {
+  segmentId: number;
+  mode: string;
+  completed: boolean;
+  accuracyPercent: number;
+  attempts: number;
+}
+
+export interface GrammarCategoryDto {
+  slug: string;
+  title: string;
+  order: number;
+  totalLessons: number;
+  completedLessons: number;
+}
+
+export interface GrammarLessonSummaryDto {
+  id: number;
+  slug: string;
+  categorySlug: string;
+  categoryTitle: string;
+  categoryOrder: number;
+  lessonOrder: number;
+  globalOrder: number;
+  titleVi: string;
+  titleEn?: string | null;
+  cefrLevel: string;
+  summary?: string | null;
+  quizCount: number;
+  completed: boolean;
+  bestQuizScore: number;
+}
+
+export interface GrammarOverviewDto {
+  totalLessons: number;
+  completedCount: number;
+  categories: GrammarCategoryDto[];
+  cefrCounts: Record<string, number>;
+  lessons: GrammarLessonSummaryDto[];
+}
+
+export interface GrammarSectionToc {
+  id: string;
+  num: string;
+  title: string;
+}
+
+export interface GrammarQuizItem {
+  index: number;
+  questionHtml: string;
+  options: string[];
+  correctIndex: number;
+  explanationHtml?: string;
+}
+
+export interface GrammarNavLinkDto {
+  slug: string;
+  titleVi: string;
+  cefrLevel: string;
+  lessonOrder: number;
+}
+
+export interface GrammarLessonDetailDto {
+  id: number;
+  slug: string;
+  categorySlug: string;
+  categoryTitle: string;
+  lessonOrder: number;
+  categoryTotal: number;
+  globalOrder: number;
+  titleVi: string;
+  titleEn?: string | null;
+  cefrLevel: string;
+  summary?: string | null;
+  sections: GrammarSectionToc[];
+  contentHtml: string;
+  quizzes: GrammarQuizItem[];
+  completed: boolean;
+  bestQuizScore: number;
+  quizTotal: number;
+  prevLesson?: GrammarNavLinkDto | null;
+  nextLesson?: GrammarNavLinkDto | null;
+}
+
+export interface GrammarProgressResultDto {
+  lessonId: number;
+  completed: boolean;
+  bestQuizScore: number;
+  quizTotal: number;
 }

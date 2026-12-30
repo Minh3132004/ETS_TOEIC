@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BookOpen, Headphones, Trophy } from 'lucide-react';
+import { ArrowRight, BookMarked, BookOpen, Headphones, Trophy } from 'lucide-react';
 import { api } from '@/api/client';
 import {
   DigitRoll,
@@ -8,6 +8,14 @@ import {
   SpotlightCard,
   StaggerItem,
 } from '@/motion/PhationPrimitives';
+
+const CEFR_TOEIC_ROWS = [
+  { level: 'C1', total: 945, listening: 490, reading: 455, badge: 'bg-[#f5f3ff] text-[#6d28d9] border-[#ddd6fe]' },
+  { level: 'B2', total: 785, listening: 400, reading: 385, badge: 'bg-[#eef2ff] text-[#4338ca] border-[#c7d2fe]' },
+  { level: 'B1', total: 550, listening: 275, reading: 275, badge: 'bg-[#eef4ff] text-[#1849a9] border-[#c7d7fe]' },
+  { level: 'A2', total: 225, listening: 110, reading: 115, badge: 'bg-[#ecfdf5] text-[#0f766e] border-[#a7f3d0]' },
+  { level: 'A1', total: 120, listening: 60, reading: 60, badge: 'bg-[#e9f7ee] text-[#147a4c] border-[#bfe8cd]' },
+];
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -30,13 +38,21 @@ export function HomePage() {
       {/* Direct Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">
-          Luyện thi ETS TOEIC
+          Luyện thi TOEIC
         </h1>
 
-        <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex flex-wrap items-center gap-2.5">
           <PhationButton variant="primary" onClick={() => navigate('/tests')}>
             <span>Kho {totalTests || 85} đề</span>
             <ArrowRight className="w-4 h-4" />
+          </PhationButton>
+          <PhationButton variant="secondary" onClick={() => navigate('/dictation')}>
+            <Headphones className="w-4 h-4 text-[#1849a9]" />
+            <span>Nghe chép</span>
+          </PhationButton>
+          <PhationButton variant="secondary" onClick={() => navigate('/grammar')}>
+            <BookMarked className="w-4 h-4 text-[#1849a9]" />
+            <span>Ngữ pháp</span>
           </PhationButton>
           <PhationButton variant="secondary" onClick={() => navigate('/vocabulary')}>
             <BookOpen className="w-4 h-4 text-[#525866]" />
@@ -85,7 +101,7 @@ export function HomePage() {
 
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
               <div key={i} className="h-24 rounded-2xl bg-[#eceef2] animate-pulse" />
             ))}
           </div>
@@ -104,15 +120,10 @@ export function HomePage() {
                       </div>
                       <div className="min-w-0">
                         <h3 className="font-bold text-[#14161a] text-[15px] leading-snug truncate">
-                          {col.title}
+                          {col.title.replace(/^ETS\s+/i, '')}
                         </h3>
-                        <div className="flex items-center gap-2.5 text-xs text-[#6e7687] mt-1 tabular-nums">
-                          <span>{col.testCount} đề</span>
-                          <span>·</span>
-                          <span className="inline-flex items-center gap-1 text-[#147a4c] font-medium">
-                            <Headphones className="w-3 h-3" />
-                            {col.audioReadyCount}/{col.testCount}
-                          </span>
+                        <div className="text-xs text-[#6e7687] mt-1 tabular-nums">
+                          {col.testCount} đề
                         </div>
                       </div>
                     </div>
@@ -123,6 +134,44 @@ export function HomePage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* TOEIC ↔ CEFR Score Conversion Table (Listening & Reading) */}
+      <section className="space-y-3.5">
+        <h2 className="text-base sm:text-lg font-bold text-[#14161a]">
+          Bảng quy đổi điểm TOEIC sang CEFR
+        </h2>
+
+        <div className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-[0_12px_32px_-24px_rgba(16,24,40,0.16)]">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr className="bg-[#f5f7fb] border-b border-[#e6e7eb] text-xs font-bold text-[#14161a]">
+                  <th className="px-5 py-3.5">CEFR</th>
+                  <th className="px-5 py-3.5">Nghe + Đọc</th>
+                  <th className="px-5 py-3.5">Nghe</th>
+                  <th className="px-5 py-3.5">Đọc</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#f0f1f4] tabular-nums">
+                {CEFR_TOEIC_ROWS.map((row) => (
+                  <tr key={row.level} className="hover:bg-[#fafafa] transition-colors">
+                    <td className="px-5 py-3.5">
+                      <span
+                        className={`inline-flex items-center justify-center min-w-[34px] text-xs font-mono font-bold px-2 py-0.5 rounded-md border ${row.badge}`}
+                      >
+                        {row.level}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 font-semibold text-[#14161a]">{row.total}</td>
+                    <td className="px-5 py-3.5 text-[#525866]">{row.listening}</td>
+                    <td className="px-5 py-3.5 text-[#525866]">{row.reading}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
     </div>
   );

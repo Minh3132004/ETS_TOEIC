@@ -10,6 +10,12 @@ import {
   AuthResponse,
   CollectionDto,
   CommonVocabOverviewDto,
+  DictationProgressResultDto,
+  DictationTestDetailDto,
+  DictationTestSummaryDto,
+  GrammarLessonDetailDto,
+  GrammarOverviewDto,
+  GrammarProgressResultDto,
   TestSummaryDto,
   UserDto,
   UserVocabDto,
@@ -168,6 +174,49 @@ export const api = {
     apiRequest<{ id: number; mastered: boolean }>(`/vocab/common1000/${id}/toggle-mastered`, { method: 'POST' }),
   addCommonUnitToFlashcards: (unit: number) =>
     apiRequest<{ unit: number; addedCount: number }>(`/vocab/common1000/unit/${unit}/add-flashcards`, { method: 'POST' }),
+
+  // Dictation Studio (Nghe chép chính tả)
+  getDictationTests: (year?: number) => {
+    const qs = year ? `?year=${year}` : '';
+    return apiRequest<DictationTestSummaryDto[]>(`/dictation/tests${qs}`);
+  },
+  getDictationTest: (slugOrId: string, part?: number) => {
+    const qs = part ? `?part=${part}` : '';
+    return apiRequest<DictationTestDetailDto>(`/dictation/tests/${slugOrId}${qs}`);
+  },
+  saveDictationProgress: (body: {
+    segmentId: number;
+    mode: 'FILL_BLANK' | 'FULL_TYPING';
+    completed: boolean;
+    accuracyPercent: number;
+    lastAnswer?: string;
+  }) =>
+    apiRequest<DictationProgressResultDto>('/dictation/progress', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  // Grammar Hub (131 lessons + interactive quizzes)
+  getGrammarLessons: (params?: { category?: string; cefr?: string; q?: string; uncompletedOnly?: boolean }) => {
+    const sp = new URLSearchParams();
+    if (params?.category) sp.set('category', params.category);
+    if (params?.cefr) sp.set('cefr', params.cefr);
+    if (params?.q) sp.set('q', params.q);
+    if (params?.uncompletedOnly) sp.set('uncompletedOnly', 'true');
+    const qs = sp.toString();
+    return apiRequest<GrammarOverviewDto>(`/grammar/lessons${qs ? `?${qs}` : ''}`);
+  },
+  getGrammarLesson: (slug: string) => apiRequest<GrammarLessonDetailDto>(`/grammar/lessons/${slug}`),
+  saveGrammarProgress: (body: {
+    lessonId: number;
+    completed?: boolean;
+    quizScore?: number;
+    quizTotal?: number;
+  }) =>
+    apiRequest<GrammarProgressResultDto>('/grammar/progress', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
 
   // Analytics
   getAnalytics: () => apiRequest<AnalyticsOverviewDto>('/analytics/overview'),

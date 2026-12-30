@@ -41,6 +41,15 @@ public class ExamTest {
     @Column(name = "has_audio", nullable = false)
     private boolean hasAudio = false;
 
+    @Column(name = "has_question_audio", nullable = false)
+    private boolean hasQuestionAudio = false;
+
+    @Column(name = "has_dictation", nullable = false)
+    private boolean hasDictation = false;
+
+    @Column(name = "dictation_segment_count", nullable = false)
+    private Integer dictationSegmentCount = 0;
+
     @Column(name = "total_questions", nullable = false)
     private Integer totalQuestions = 200;
 
@@ -77,6 +86,12 @@ public class ExamTest {
     public void setAudioPartUrls(Map<String, String> audioPartUrls) { this.audioPartUrls = audioPartUrls != null ? audioPartUrls : new HashMap<>(); }
     public boolean isHasAudio() { return hasAudio; }
     public void setHasAudio(boolean hasAudio) { this.hasAudio = hasAudio; }
+    public boolean isHasQuestionAudio() { return hasQuestionAudio; }
+    public void setHasQuestionAudio(boolean hasQuestionAudio) { this.hasQuestionAudio = hasQuestionAudio; }
+    public boolean isHasDictation() { return hasDictation; }
+    public void setHasDictation(boolean hasDictation) { this.hasDictation = hasDictation; }
+    public Integer getDictationSegmentCount() { return dictationSegmentCount; }
+    public void setDictationSegmentCount(Integer dictationSegmentCount) { this.dictationSegmentCount = dictationSegmentCount; }
     public Integer getTotalQuestions() { return totalQuestions; }
     public void setTotalQuestions(Integer totalQuestions) { this.totalQuestions = totalQuestions; }
     public Integer getDurationMinutes() { return durationMinutes; }

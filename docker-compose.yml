@@ -50,6 +50,11 @@ services:
       APP_ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-ETS TOEIC Administrator}
       APP_MEDIA_STORAGE_PATH: ${MEDIA_STORAGE_PATH:-/app/media}
       APP_SHARED_CONFIG_DIR: ${SHARED_CONFIG_DIR:-/app/shared/config}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET_NAME: ${R2_BUCKET_NAME:-}
+      R2_PUBLIC_URL: ${R2_PUBLIC_URL:-}
     volumes:
       - ${MEDIA_HOST_DIR:-./data/media}:/app/media
       - ./shared/config:/app/shared/config:ro

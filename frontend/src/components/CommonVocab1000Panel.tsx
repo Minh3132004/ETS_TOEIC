@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -21,6 +21,8 @@ import { CommonVocabItemDto } from '@/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { speakWord } from '@/components/VocabCardTable';
+import { PhationSelect } from '@/components/PhationSelect';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   DigitRoll,
   Flashcard3D,
@@ -69,6 +71,8 @@ export function CommonVocab1000Panel() {
   const [search, setSearch] = useState('');
   const [posFilter, setPosFilter] = useState('');
   const [unlearnedOnly, setUnlearnedOnly] = useState(false);
+  const [listPage, setListPage] = useState(1);
+  const [listPageSize, setListPageSize] = useState(20);
   const [guestMastered, setGuestMastered] = useState<Set<number>>(loadGuestMastered);
   const [addingUnit, setAddingUnit] = useState(false);
 
@@ -141,7 +145,7 @@ export function CommonVocab1000Panel() {
 
   const handleSaveSingleToSm2 = async (item: CommonVocabItemDto) => {
     if (!user) {
-      pushToast('Đăng nhập để đồng bộ từ này vào Flashcard SM-2', 'info');
+      pushToast('Đăng nhập để lưu từ này vào Thẻ ghi nhớ', 'info');
       navigate('/auth');
       return;
     }
@@ -154,7 +158,7 @@ export function CommonVocab1000Panel() {
         meaningVi: item.meaningVi,
         toeicTip: `1000 từ TOEIC thông dụng nhất · Bài ${item.unit} (#${item.rank})`,
       });
-      pushToast(`Đã lưu "${item.word}" vào Flashcard SM-2`, 'success');
+      pushToast(`Đã lưu "${item.word}" vào Thẻ ghi nhớ`, 'success');
       queryClient.invalidateQueries({ queryKey: ['common-1000'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-due'] });
@@ -166,7 +170,7 @@ export function CommonVocab1000Panel() {
 
   const handleBulkAddUnit = async () => {
     if (!user) {
-      pushToast('Đăng nhập để nạp trọn bộ 50 từ vào hệ thống ôn tập SM-2', 'info');
+      pushToast('Đăng nhập để lưu trọn bộ 50 từ vào Thẻ ghi nhớ', 'info');
       navigate('/auth');
       return;
     }
@@ -174,17 +178,21 @@ export function CommonVocab1000Panel() {
     setAddingUnit(true);
     try {
       const res = await api.addCommonUnitToFlashcards(selectedUnit);
-      pushToast(`Đã nạp ${res.addedCount} từ mới của Bài ${selectedUnit} vào Sổ Flashcard SM-2!`, 'success');
+      pushToast(`Đã thêm ${res.addedCount} từ mới của Bài ${selectedUnit} vào Thẻ ghi nhớ!`, 'success');
       queryClient.invalidateQueries({ queryKey: ['common-1000'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-due'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-stats'] });
     } catch (e: any) {
-      pushToast(e.message || 'Không thể nạp bài vào Flashcard', 'error');
+      pushToast(e.message || 'Không thể thêm bài vào Thẻ ghi nhớ', 'error');
     } finally {
       setAddingUnit(false);
     }
   };
+
+  useEffect(() => {
+    setListPage(1);
+  }, [selectedUnit, search, posFilter, unlearnedOnly, listPageSize]);
 
   const startQuiz = (sourcePool?: CommonVocabItemDto[]) => {
     const pool = sourcePool && sourcePool.length >= 4 ? sourcePool : items;
@@ -289,15 +297,15 @@ export function CommonVocab1000Panel() {
           }}
           options={[
             { value: 'list', label: 'Danh sách từ', badge: items.length },
-            { value: 'flashcard', label: 'Flashcard 3D' },
-            { value: 'quiz', label: 'Mini Quiz 4 đáp án' },
+            { value: 'flashcard', label: 'Thẻ lật 3D' },
+            { value: 'quiz', label: 'Trắc nghiệm nhanh' },
           ]}
         />
 
         {selectedUnit > 0 && (
           <PhationButton size="sm" variant="secondary" className="w-full sm:w-auto" loading={addingUnit} onClick={handleBulkAddUnit}>
             <BookmarkPlus className="w-4 h-4 text-[#1849a9]" />
-            <span>Nạp cả Bài {selectedUnit} vào Flashcard SM-2</span>
+            <span>Lưu cả Bài {selectedUnit} vào Thẻ ghi nhớ</span>
           </PhationButton>
         )}
       </div>
@@ -312,29 +320,31 @@ export function CommonVocab1000Panel() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..."
-                className="w-full pl-10 pr-4 py-2.5 sm:py-2 text-sm border border-[#e6e7eb] rounded-xl focus:ring-2 focus:ring-[#1849a9] outline-none"
+                placeholder="Tìm từ..."
+                className="w-full pl-10 pr-4 py-2 text-sm border border-[#e6e7eb] rounded-xl focus:ring-2 focus:ring-[#1849a9] outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
-              <select
+              <PhationSelect
                 value={posFilter}
-                onChange={(e) => setPosFilter(e.target.value)}
-                className="text-sm font-medium bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl px-3 py-2.5 sm:py-2 cursor-pointer"
-              >
-                <option value="">Tất cả loại từ</option>
-                <option value="n">Danh từ (n)</option>
-                <option value="v">Động từ (v)</option>
-                <option value="adj">Tính từ (adj)</option>
-                <option value="adv">Trạng từ (adv)</option>
-                <option value="prep">Giới từ (prep)</option>
-              </select>
+                onChange={(val) => setPosFilter(String(val))}
+                ariaLabel="Lọc theo loại từ"
+                className="w-full sm:w-44"
+                options={[
+                  { value: '', label: 'Tất cả loại từ' },
+                  { value: 'n', label: 'Danh từ (n)' },
+                  { value: 'v', label: 'Động từ (v)' },
+                  { value: 'adj', label: 'Tính từ (adj)' },
+                  { value: 'adv', label: 'Trạng từ (adv)' },
+                  { value: 'prep', label: 'Giới từ (prep)' },
+                ]}
+              />
 
               <button
                 type="button"
                 onClick={() => setUnlearnedOnly((v) => !v)}
-                className={`px-3 py-2.5 sm:py-2 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
+                className={`px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
                   unlearnedOnly
                     ? 'bg-[#fef7e6] border-[#f5d896] text-[#92400e]'
                     : 'bg-white border-[#e6e7eb] text-[#525866] hover:bg-[#fafafa]'
@@ -348,10 +358,11 @@ export function CommonVocab1000Panel() {
           {isLoading ? (
             <div className="p-10 text-center text-[#525866]">Đang tải danh sách từ vựng...</div>
           ) : (
+            <div className="space-y-4">
             <div className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-2xs">
               {/* Mobile Card List (Zero horizontal scroll on phones) */}
               <div className="md:hidden divide-y divide-[#f0f1f4]">
-                {items.map((it) => (
+                {items.slice((listPage - 1) * listPageSize, listPage * listPageSize).map((it) => (
                   <div
                     key={it.id}
                     className={`p-4 space-y-2.5 transition-colors ${
@@ -395,7 +406,7 @@ export function CommonVocab1000Panel() {
                         <button
                           type="button"
                           onClick={() => handleSaveSingleToSm2(it)}
-                          aria-label="Lưu vào Flashcard SM-2"
+                          aria-label="Lưu vào Thẻ ghi nhớ"
                           className={`w-[38px] h-[38px] rounded-xl border flex items-center justify-center cursor-pointer ${
                             it.savedToFlashcards
                               ? 'bg-[#eef4ff] border-[#c7d7fe] text-[#1849a9]'
@@ -428,7 +439,7 @@ export function CommonVocab1000Panel() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {items.map((it) => (
+                    {items.slice((listPage - 1) * listPageSize, listPage * listPageSize).map((it) => (
                       <tr
                         key={it.id}
                         className={`transition-colors ${
@@ -473,7 +484,7 @@ export function CommonVocab1000Panel() {
                             <button
                               type="button"
                               onClick={() => handleSaveSingleToSm2(it)}
-                              title="Lưu vào Sổ Flashcard SM-2"
+                              title="Lưu vào Thẻ ghi nhớ"
                               className={`p-1.5 rounded-lg border cursor-pointer ${
                                 it.savedToFlashcards
                                   ? 'bg-blue-50 border-blue-200 text-blue-700'
@@ -496,6 +507,17 @@ export function CommonVocab1000Panel() {
               {items.length === 0 && (
                 <div className="p-10 text-center text-sm text-slate-500">Không có từ nào khớp bộ lọc.</div>
               )}
+            </div>
+            <PaginationBar
+              page={listPage}
+              totalPages={Math.max(1, Math.ceil(items.length / listPageSize))}
+              totalItems={items.length}
+              pageSize={listPageSize}
+              onPageChange={setListPage}
+              pageSizeOptions={[10, 20, 50]}
+              onPageSizeChange={setListPageSize}
+              itemLabel="từ"
+            />
             </div>
           )}
         </div>

@@ -2,8 +2,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   BarChart3,
+  BookMarked,
   BookOpen,
   GraduationCap,
+  Headphones,
   Layers,
   LogIn,
   LogOut,
@@ -21,6 +23,8 @@ import { CommandItem, CommandPalette, PhationButton } from '@/motion/PhationPrim
 const NAV_ITEMS = [
   { to: '/', label: 'Tổng quan', icon: GraduationCap },
   { to: '/tests', label: 'Kho đề', icon: Layers },
+  { to: '/dictation', label: 'Nghe chép', icon: Headphones },
+  { to: '/grammar', label: 'Ngữ pháp', icon: BookMarked },
   { to: '/vocabulary', label: 'Từ vựng', icon: BookOpen },
   { to: '/analytics', label: 'Thống kê', icon: BarChart3 },
 ];
@@ -63,25 +67,41 @@ export function Navbar() {
     const base: CommandItem[] = [
       {
         id: 'nav-home',
-        label: 'Trang chủ ETS TOEIC Studio',
+        label: 'Trang chủ TOEIC',
         group: 'Điều hướng',
-        hint: 'Tổng quan & đề mẫu',
+        hint: 'Tổng quan & bộ đề theo năm',
         action: () => navigate('/'),
       },
       {
         id: 'nav-tests',
-        label: 'Tất cả 85 bộ đề ETS (2019–2027)',
+        label: 'Kho 85 bộ đề TOEIC',
         group: 'Kho đề thi',
         hint: 'Full Test 120 phút & Practice theo Part',
         keywords: 'test de thi full practice listening reading',
         action: () => navigate('/tests'),
       },
       {
+        id: 'nav-dictation',
+        label: 'Nghe chép chính tả (Part 1–4)',
+        group: 'Luyện nghe chuyên sâu',
+        hint: 'Bản thường (điền từ) · Bản khó (chép cả câu)',
+        keywords: 'nghe chep chinh ta dictation dien tu audio',
+        action: () => navigate('/dictation'),
+      },
+      {
+        id: 'nav-grammar',
+        label: '131 Chuyên đề Ngữ pháp TOEIC (A1–C1)',
+        group: 'Ngữ pháp',
+        hint: 'Cơ bản · Các thì · Nâng cao · Từ hay nhầm lẫn · Kiểm tra nhanh',
+        keywords: 'ngu phap grammar thi cau dieu kien bi dong mao tu quiz',
+        action: () => navigate('/grammar'),
+      },
+      {
         id: 'nav-vocab',
-        label: '1.000 Từ vựng thông dụng & Flashcard SM-2',
+        label: '1.000 Từ vựng thông dụng & Thẻ ghi nhớ',
         group: 'Từ vựng',
-        hint: '20 bài · Flashcard 3D · Mini Quiz',
-        keywords: 'tu vung flashcard sm2 1000 dictionary',
+        hint: '20 bài · Thẻ lật thông minh · Mini Quiz',
+        keywords: 'tu vung flashcard the ghi nho 1000 dictionary',
         action: () => navigate('/vocabulary'),
       },
       {
@@ -96,10 +116,10 @@ export function Navbar() {
 
     const years: CommandItem[] = [...SHARED_CONSTANTS.years].reverse().map((y) => ({
       id: `year-${y}`,
-      label: `Bộ đề ETS TOEIC ${y}`,
+      label: `Bộ đề TOEIC ${y}`,
       group: 'Lọc nhanh theo năm',
       hint: 'Mở kho đề năm ' + y,
-      keywords: `ets ${y} toeic`,
+      keywords: `toeic ${y}`,
       action: () => navigate(`/tests?year=${y}`),
     }));
 
@@ -120,13 +140,15 @@ export function Navbar() {
             scrolled ? 'h-14' : 'h-14 md:h-16'
           }`}
         >
-          {/* Minimal architectural brand mark (Taste Skill: clean, no generic blob box) */}
+          {/* Minimal architectural brand mark */}
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] rounded-lg">
-            <span className="w-8 h-8 rounded-lg bg-[#14161a] text-white flex items-center justify-center font-mono font-semibold text-xs tracking-tight transition-transform duration-200 group-hover:scale-[0.96]">
-              990
-            </span>
-            <span className="font-bold text-[#14161a] text-[15px] tracking-tight">
-              ETS TOEIC <span className="text-[#525866] font-medium">Studio</span>
+            <img
+              src="/icon-192.png"
+              alt="TOEIC"
+              className="w-8 h-8 rounded-lg object-cover shadow-xs transition-transform duration-200 group-hover:scale-[0.96]"
+            />
+            <span className="font-extrabold text-[#14161a] text-[16px] tracking-tight">
+              TOEIC
             </span>
           </Link>
 

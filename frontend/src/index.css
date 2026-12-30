@@ -124,3 +124,330 @@
     scroll-behavior: auto;
   }
 }
+
+/* ============================================================================
+   Grammar Hub — Editorial Lesson Typography & Components
+   ============================================================================ */
+.grammar-article {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.grammar-article section {
+  margin-top: 2rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.grammar-article section:first-child {
+  margin-top: 0;
+}
+
+.grammar-article h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.85rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.grammar-article h2 .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex: none;
+}
+
+.grammar-article h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+
+.grammar-article p {
+  margin: 0.45rem 0;
+  color: #2c313c;
+}
+
+.grammar-article .lead {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.grammar-article .muted {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.grammar-article mark {
+  background: #fef08a;
+  color: #14161a;
+  border-radius: 4px;
+  padding: 0.05rem 0.28rem;
+  font-weight: 600;
+}
+
+.grammar-article .blank,
+.grammar-quiz-q .blank {
+  display: inline-block;
+  min-width: 3.4em;
+  border-bottom: 2px solid var(--accent);
+  margin: 0 0.15rem;
+  vertical-align: baseline;
+}
+
+.grammar-article ul {
+  margin: 0.55rem 0;
+  padding-left: 1.35rem;
+  list-style: disc;
+}
+
+.grammar-article ul.keys li {
+  margin: 0.35rem 0;
+}
+
+.grammar-article ul.keys li::marker {
+  color: var(--accent);
+}
+
+.grammar-article .card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 0.75rem 0;
+  padding: 1rem 1.15rem;
+}
+
+.grammar-article .u-idx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  margin-right: 0.5rem;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.grammar-article .formula {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.grammar-article .f-row {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+}
+
+.grammar-article .f-label {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.grammar-article .f-pattern {
+  color: var(--accent);
+  margin: 0.2rem 0 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.grammar-article .ex {
+  border-left: 3px solid #dbe6fe;
+  margin: 0.55rem 0;
+  padding: 0.25rem 0 0.25rem 0.8rem;
+}
+
+.grammar-article .ex.compact {
+  border-left: 0;
+  margin: 0.3rem 0 0;
+  padding: 0;
+}
+
+.grammar-article .ex-en {
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 160ms ease;
+}
+
+.grammar-article .ex-en:hover {
+  color: var(--accent);
+}
+
+.grammar-article .ex-en::before {
+  content: "▸ ";
+  color: var(--accent);
+}
+
+.grammar-article .ex-tr {
+  color: var(--ink-2);
+  font-size: 0.88rem;
+  font-style: italic;
+  margin-top: 0.1rem;
+}
+
+.grammar-article .tbl-wrap {
+  margin: 0.85rem 0;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.grammar-article table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.89rem;
+}
+
+.grammar-article caption {
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: #fafafa;
+  border-bottom: 1px solid var(--line);
+}
+
+.grammar-article th,
+.grammar-article td {
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid #f0f1f4;
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.75rem;
+}
+
+.grammar-article th:last-child,
+.grammar-article td:last-child {
+  border-right: 0;
+}
+
+.grammar-article tr:last-child td {
+  border-bottom: 0;
+}
+
+.grammar-article th {
+  background: #f5f7fb;
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.grammar-article .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.5rem 0;
+}
+
+.grammar-article .chip {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid #dbe6fe;
+  border-radius: 9999px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.grammar-article .cmp {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .grammar-article .cmp {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.grammar-article .cmp .card {
+  margin: 0;
+}
+
+.grammar-article .m-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin: 0.25rem 0;
+}
+
+.grammar-article .m-row .tag {
+  border-radius: 6px;
+  flex: none;
+  padding: 1px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.grammar-article .bad .tag {
+  color: #c4332b;
+  background: #fdecec;
+  border: 1px solid #f5b4b0;
+}
+
+.grammar-article .bad .m-txt {
+  text-decoration: line-through;
+  text-decoration-color: #c4332b;
+  color: #7f1d1d;
+  opacity: 0.88;
+}
+
+.grammar-article .good .tag {
+  color: #147a4c;
+  background: #e9f7ee;
+  border: 1px solid #9fd7b5;
+}
+
+.grammar-article .good .m-txt {
+  font-weight: 600;
+  color: #14161a;
+}
+
+.grammar-article .tip {
+  background: var(--accent-soft);
+  border: 1px solid #c7d7fe;
+  border-radius: 16px;
+  padding: 0.85rem 1.1rem;
+}
+
+.grammar-article .tip p {
+  margin: 0.45rem 0;
+  color: #1e3a8a;
+}
+
+.grammar-article .notes {
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}

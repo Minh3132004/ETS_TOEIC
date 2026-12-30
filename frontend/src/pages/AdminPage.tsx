@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -22,6 +22,8 @@ import {
   SheetModal,
   StaggerItem,
 } from '@/motion/PhationPrimitives';
+import { PhationSelect } from '@/components/PhationSelect';
+import { PaginationBar } from '@/components/PaginationBar';
 
 export function AdminPage() {
   const { user } = useAuthStore();
@@ -32,6 +34,10 @@ export function AdminPage() {
   const [tab, setTab] = useState<'tests' | 'users'>('tests');
   const [missingAudioOnly, setMissingAudioOnly] = useState(false);
   const [yearFilter, setYearFilter] = useState<number>(0);
+  const [testPage, setTestPage] = useState(1);
+  const [testPageSize, setTestPageSize] = useState(15);
+  const [userPage, setUserPage] = useState(1);
+  const [userPageSize, setUserPageSize] = useState(15);
 
   // Audio upload modal state
   const [uploadTarget, setUploadTarget] = useState<TestSummaryDto | null>(null);
@@ -66,6 +72,20 @@ export function AdminPage() {
       return true;
     });
   }, [tests, yearFilter, missingAudioOnly]);
+
+  useEffect(() => {
+    setTestPage(1);
+  }, [yearFilter, missingAudioOnly, testPageSize]);
+
+  const pagedTests = useMemo(
+    () => filteredTests.slice((testPage - 1) * testPageSize, testPage * testPageSize),
+    [filteredTests, testPage, testPageSize]
+  );
+
+  const pagedUsers = useMemo(
+    () => users.slice((userPage - 1) * userPageSize, userPage * userPageSize),
+    [users, userPage, userPageSize]
+  );
 
   if (!isAdmin) {
     return (
@@ -124,37 +144,48 @@ export function AdminPage() {
       <div>
         <h1 className="text-3xl font-extrabold text-slate-900">Bảng điều khiển Quản trị (Admin)</h1>
         <p className="text-sm text-slate-600 mt-1">
-          Quản lý trọn bộ 85 đề ETS 2019–2027, tải lên bù Audio MP3 còn thiếu và quản lý người dùng.
+          Quản lý kho 85 bộ đề TOEIC, kho Audio Cloudflare R2, Nghe chép chính tả và người dùng.
         </p>
       </div>
 
       {/* KPI Strip */}
       {overview && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-          {[
-            { label: 'Tổng bộ đề', val: overview.totalTests },
-            { label: 'Đã có Audio', val: overview.testsWithAudio },
-            { label: 'Tổng câu hỏi', val: overview.totalQuestions },
-            { label: 'Mục từ vựng', val: overview.totalVocabEntries },
-            { label: 'Người dùng', val: overview.totalUsers },
-            { label: 'Bài đã nộp', val: overview.totalSubmittedAttempts },
-          ].map((k, idx) => (
-            <StaggerItem key={k.label} index={idx}>
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-                <div className="text-[11px] font-bold uppercase text-slate-500">{k.label}</div>
-                <div className="text-2xl font-extrabold text-slate-900 mt-1">
-                  <DigitRoll value={k.val} />
+        <div className="space-y-3">
+          {overview.r2Enabled && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#e9f7ee] border border-[#9fd7b5] text-xs text-[#147a4c]">
+              <span className="font-bold">
+                Cloudflare R2 Audio CDN đang hoạt động · {overview.testsWithQuestionAudio}/{overview.totalTests} đề có Audio từng câu ·{' '}
+                {overview.testsWithDictation}/{overview.totalTests} đề Nghe chép ({overview.totalDictationSegments.toLocaleString()} câu thoại)
+              </span>
+              {overview.r2PublicUrl && <span className="font-mono text-[11px]">{overview.r2PublicUrl}</span>}
+            </div>
+          )}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            {[
+              { label: 'Tổng bộ đề', val: overview.totalTests },
+              { label: 'Đã có Audio', val: overview.testsWithAudio },
+              { label: 'Nghe chép (đề)', val: overview.testsWithDictation },
+              { label: 'Tổng câu hỏi', val: overview.totalQuestions },
+              { label: 'Mục từ vựng', val: overview.totalVocabEntries },
+              { label: 'Người dùng', val: overview.totalUsers },
+            ].map((k, idx) => (
+              <StaggerItem key={k.label} index={idx}>
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+                  <div className="text-[11px] font-bold uppercase text-slate-500">{k.label}</div>
+                  <div className="text-2xl font-extrabold text-slate-900 mt-1">
+                    <DigitRoll value={k.val} />
+                  </div>
                 </div>
-              </div>
-            </StaggerItem>
-          ))}
+              </StaggerItem>
+            ))}
+          </div>
         </div>
       )}
 
       {/* Year Audio Coverage Overview */}
       {overview && (
         <div className="bg-white border border-slate-200 rounded-2xl p-5">
-          <h2 className="text-sm font-bold text-slate-800 mb-3">Độ phủ Audio MP3 theo từng năm (2019–2027)</h2>
+          <h2 className="text-sm font-bold text-slate-800 mb-3">Độ phủ Audio MP3 theo từng năm</h2>
           <div className="flex overflow-x-auto no-scrollbar gap-2.5 pb-1 sm:grid sm:grid-cols-5 lg:grid-cols-9 sm:overflow-visible">
             {overview.coverageByYear.map((c) => {
               const pct = c.totalTests > 0 ? Math.round((c.testsWithAudio / c.totalTests) * 100) : 0;
@@ -220,12 +251,12 @@ export function AdminPage() {
                 </button>
               )}
             </div>
-            <span className="text-xs text-slate-500 font-semibold">Hiển thị {filteredTests.length} bộ đề</span>
+            <span className="text-xs text-slate-500 font-semibold">{filteredTests.length} bộ đề</span>
           </div>
 
           {/* Mobile Card List for Admin Tests */}
           <div className="md:hidden divide-y divide-[#f0f1f4]">
-            {filteredTests.map((t) => (
+            {pagedTests.map((t) => (
               <div key={t.id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -282,7 +313,7 @@ export function AdminPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredTests.map((t) => (
+                {pagedTests.map((t) => (
                   <tr key={t.id} className="hover:bg-slate-50/50">
                     <td className="px-5 py-3 font-bold text-slate-900">
                       {t.title}
@@ -332,6 +363,18 @@ export function AdminPage() {
               </tbody>
             </table>
           </div>
+          <div className="px-5 py-3.5 border-t border-slate-100">
+            <PaginationBar
+              page={testPage}
+              totalPages={Math.max(1, Math.ceil(filteredTests.length / testPageSize))}
+              totalItems={filteredTests.length}
+              pageSize={testPageSize}
+              onPageChange={setTestPage}
+              pageSizeOptions={[15, 30, 50]}
+              onPageSizeChange={setTestPageSize}
+              itemLabel="bộ đề"
+            />
+          </div>
         </div>
       )}
 
@@ -339,7 +382,7 @@ export function AdminPage() {
         <div className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-2xs">
           {/* Mobile Card List for Admin Users */}
           <div className="md:hidden divide-y divide-[#f0f1f4]">
-            {users.map((u) => (
+            {pagedUsers.map((u) => (
               <div key={u.id} className="p-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -394,7 +437,7 @@ export function AdminPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {users.map((u) => (
+                {pagedUsers.map((u) => (
                   <tr key={u.id}>
                     <td className="px-5 py-3">
                       <div className="font-bold text-slate-900">{u.fullName}</div>
@@ -440,6 +483,21 @@ export function AdminPage() {
               </tbody>
             </table>
           </div>
+          <div className="px-5 py-3.5 border-t border-slate-100">
+            <PaginationBar
+              page={userPage}
+              totalPages={Math.max(1, Math.ceil(users.length / userPageSize))}
+              totalItems={users.length}
+              pageSize={userPageSize}
+              onPageChange={setUserPage}
+              pageSizeOptions={[15, 30, 50]}
+              onPageSizeChange={(n) => {
+                setUserPageSize(n);
+                setUserPage(1);
+              }}
+              itemLabel="người dùng"
+            />
+          </div>
         </div>
       )}
 
@@ -448,22 +506,24 @@ export function AdminPage() {
         open={!!uploadTarget}
         onClose={() => setUploadTarget(null)}
         title={`Upload Audio MP3 · ${uploadTarget?.title || ''}`}
-        subtitle="File âm thanh sẽ được lưu trực tiếp vào ổ đĩa media Docker và phát ngay qua Caddy"
+        subtitle="File âm thanh sẽ được lưu trực tiếp lên Cloudflare R2 CDN (hoặc đĩa cục bộ nếu chưa cấu hình R2)"
       >
         <form onSubmit={handleAudioUpload} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">Loại Audio</label>
-            <select
+            <PhationSelect
               value={uploadPart}
-              onChange={(e) => setUploadPart(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white"
-            >
-              <option value="full">Full Listening Audio (Part 1–4)</option>
-              <option value="1">Riêng Part 1</option>
-              <option value="2">Riêng Part 2</option>
-              <option value="3">Riêng Part 3</option>
-              <option value="4">Riêng Part 4</option>
-            </select>
+              onChange={(v) => setUploadPart(String(v))}
+              ariaLabel="Loại Audio"
+              className="w-full"
+              options={[
+                { value: 'full', label: 'Full Listening Audio (Part 1–4)' },
+                { value: '1', label: 'Riêng Part 1' },
+                { value: '2', label: 'Riêng Part 2' },
+                { value: '3', label: 'Riêng Part 3' },
+                { value: '4', label: 'Riêng Part 4' },
+              ]}
+            />
           </div>
 
           <div>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -16,9 +17,12 @@ import { AlertTriangle, ArrowRight, Award, BarChart3, CheckCircle2, Clock, Targe
 import { api } from '@/api/client';
 import { getPartMeta } from '@/config/shared';
 import { DigitRoll, PhationButton, SpotlightCard, StaggerItem } from '@/motion/PhationPrimitives';
+import { PaginationBar } from '@/components/PaginationBar';
 
 export function AnalyticsPage() {
   const navigate = useNavigate();
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyPageSize, setHistoryPageSize] = useState(10);
 
   const { data: overview, isLoading } = useQuery({
     queryKey: ['analytics'],
@@ -202,7 +206,7 @@ export function AnalyticsPage() {
           <div className="p-10 text-center text-sm text-[#525866]">
             Bạn chưa thực hiện bài thi nào. Hãy bắt đầu ngay tại{' '}
             <Link to="/tests" className="text-[#1849a9] font-semibold hover:underline">
-              Kho đề ETS 2019–2027
+              Kho đề TOEIC
             </Link>
             !
           </div>
@@ -210,7 +214,9 @@ export function AnalyticsPage() {
           <>
             {/* Mobile Card List */}
             <div className="md:hidden divide-y divide-[#f0f1f4]">
-              {overview.recentAttempts.map((a) => (
+              {overview.recentAttempts
+                .slice((historyPage - 1) * historyPageSize, historyPage * historyPageSize)
+                .map((a) => (
                 <div key={a.id} className="p-4 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -267,7 +273,9 @@ export function AnalyticsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {overview.recentAttempts.map((a) => (
+                {overview.recentAttempts
+                  .slice((historyPage - 1) * historyPageSize, historyPage * historyPageSize)
+                  .map((a) => (
                   <tr key={a.id} className="hover:bg-slate-50/60">
                     <td className="px-5 py-3.5">
                       <div className="font-bold text-slate-900">{a.testTitle}</div>
@@ -319,6 +327,22 @@ export function AnalyticsPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="px-4 sm:px-6 py-3.5 border-t border-[#f0f1f4]">
+            <PaginationBar
+              page={historyPage}
+              totalPages={Math.max(1, Math.ceil(overview.recentAttempts.length / historyPageSize))}
+              totalItems={overview.recentAttempts.length}
+              pageSize={historyPageSize}
+              onPageChange={setHistoryPage}
+              pageSizeOptions={[10, 20, 50]}
+              onPageSizeChange={(n) => {
+                setHistoryPageSize(n);
+                setHistoryPage(1);
+              }}
+              itemLabel="lần làm bài"
+              scrollToTop={false}
+            />
           </div>
           </>
         )}

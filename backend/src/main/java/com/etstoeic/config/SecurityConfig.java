@@ -46,6 +46,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/tests/**", "/api/v1/collections/**", "/api/v1/vocab/dictionary/**", "/api/v1/vocab/common1000/**", "/api/v1/analytics/overview").permitAll()
                         .requestMatchers("/api/v1/attempts/**").permitAll()
+                        .requestMatchers("/api/v1/dictation/**").permitAll()
+                        .requestMatchers("/api/v1/grammar/**").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

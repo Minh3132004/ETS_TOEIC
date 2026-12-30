@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -17,6 +17,9 @@ import { api } from '@/api/client';
 import { getPartMeta, getScoreBand, resolveMediaUrl } from '@/config/shared';
 import { GroupReviewDto, QuestionReviewDto } from '@/types';
 import { AudioPlayer } from '@/components/AudioPlayer';
+import { InlineAudioPlayer } from '@/components/InlineAudioPlayer';
+import { PhationSelect } from '@/components/PhationSelect';
+import { PaginationBar } from '@/components/PaginationBar';
 import { VocabCardTable } from '@/components/VocabCardTable';
 import { DigitRoll, MilestoneRing, PhationButton, SegmentedPill, StaggerItem } from '@/motion/PhationPrimitives';
 
@@ -32,6 +35,8 @@ export function ReviewPage() {
 
   const [statusFilter, setStatusFilter] = useState<'all' | 'wrong' | 'correct' | 'blank' | 'flagged'>('all');
   const [partFilter, setPartFilter] = useState<number>(0);
+  const [page, setPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(10);
   const [showVi, setShowVi] = useState(true);
   const [openVocab, setOpenVocab] = useState<Set<number>>(new Set());
 
@@ -58,6 +63,16 @@ export function ReviewPage() {
       return true;
     });
   }, [review, partFilter, statusFilter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [statusFilter, partFilter, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));
+  const pagedQuestions = useMemo(
+    () => filteredQuestions.slice((page - 1) * pageSize, page * pageSize),
+    [filteredQuestions, page, pageSize]
+  );
 
   const toggleVocab = (qn: number) => {
     setOpenVocab((prev) => {
@@ -216,7 +231,12 @@ export function ReviewPage() {
 
       {/* Audio Replay */}
       {attempt.selectedParts.some((p) => p <= 4) && (
-        <AudioPlayer audioFullUrl={test.audioFullUrl} audioPartUrls={test.audioPartUrls} allowSeek={true} />
+        <AudioPlayer
+          audioFullUrl={test.audioFullUrl}
+          audioPartUrls={test.audioPartUrls}
+          hasQuestionAudio={test.hasQuestionAudio}
+          allowSeek={true}
+        />
       )}
 
       {/* Filter Bar — swipeable pills + full-width Part select on mobile */}
@@ -235,23 +255,25 @@ export function ReviewPage() {
           ]}
         />
 
-        <select
+        <PhationSelect
           value={partFilter}
-          onChange={(e) => setPartFilter(Number(e.target.value))}
-          className="w-full sm:w-auto text-sm font-medium bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl px-3.5 py-2.5 sm:py-2 text-[#14161a] cursor-pointer shrink-0"
-        >
-          <option value={0}>Tất cả các Part</option>
-          {attempt.selectedParts.map((p) => (
-            <option key={p} value={p}>
-              {getPartMeta(p)?.titleVi || `Part ${p}`}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => setPartFilter(Number(v))}
+          ariaLabel="Lọc theo Part"
+          align="right"
+          className="w-full sm:w-56 shrink-0"
+          options={[
+            { value: 0, label: 'Tất cả các Part' },
+            ...attempt.selectedParts.map((p) => ({
+              value: p,
+              label: getPartMeta(p)?.titleVi || `Part ${p}`,
+            })),
+          ]}
+        />
       </div>
 
       {/* Question-by-Question Deep Review */}
       <div className="space-y-5">
-        {filteredQuestions.map((q: QuestionReviewDto) => {
+        {pagedQuestions.map((q: QuestionReviewDto) => {
           const group = q.groupId ? groupMap.get(q.groupId) : undefined;
           const showGroupHeader = group && !renderedGroups.has(group.id);
           if (group && showGroupHeader) renderedGroups.add(group.id);
@@ -278,6 +300,14 @@ export function ReviewPage() {
                       {group.partNumber <= 4 ? 'Transcript hội thoại / bài nói song ngữ' : 'Bài đọc song ngữ'}
                     </span>
                   </div>
+
+                  {group.audioUrl && (
+                    <InlineAudioPlayer
+                      audioUrl={group.audioUrl}
+                      label={`Nghe lại đoạn ${group.questionStart}–${group.questionEnd}`}
+                      dark
+                    />
+                  )}
 
                   {gImg && (
                     <div className="bg-white rounded-xl p-3 flex justify-center">
@@ -357,6 +387,12 @@ export function ReviewPage() {
                     )}
                   </div>
                 </div>
+
+                {q.partNumber <= 2 && q.audioUrl && (
+                  <div className="mt-3">
+                    <InlineAudioPlayer audioUrl={q.audioUrl} label={`Nghe lại câu ${q.questionNumber}`} compact />
+                  </div>
+                )}
 
                 {qImg && (
                   <div className="mt-3 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex justify-center">
@@ -457,6 +493,17 @@ export function ReviewPage() {
             Không có câu hỏi nào khớp với bộ lọc hiện tại.
           </div>
         )}
+
+        <PaginationBar
+          page={page}
+          totalPages={totalPages}
+          totalItems={filteredQuestions.length}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          pageSizeOptions={[10, 20, 50]}
+          onPageSizeChange={setPageSize}
+          itemLabel="câu hỏi"
+        />
       </div>
     </div>
   );

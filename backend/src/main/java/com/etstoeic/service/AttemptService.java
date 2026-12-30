@@ -25,6 +25,7 @@ public class AttemptService {
     private final UserVocabRepository userVocabRepository;
     private final TestCatalogService catalogService;
     private final SharedConfigLoader sharedConfig;
+    private final MediaStorageService mediaStorageService;
 
     public AttemptService(
             ExamAttemptRepository attemptRepository,
@@ -35,7 +36,8 @@ public class AttemptService {
             VocabEntryRepository vocabRepository,
             UserVocabRepository userVocabRepository,
             TestCatalogService catalogService,
-            SharedConfigLoader sharedConfig
+            SharedConfigLoader sharedConfig,
+            MediaStorageService mediaStorageService
     ) {
         this.attemptRepository = attemptRepository;
         this.answerRepository = answerRepository;
@@ -46,6 +48,7 @@ public class AttemptService {
         this.userVocabRepository = userVocabRepository;
         this.catalogService = catalogService;
         this.sharedConfig = sharedConfig;
+        this.mediaStorageService = mediaStorageService;
     }
 
     @Transactional
@@ -270,7 +273,8 @@ public class AttemptService {
 
         List<GroupReviewDto> groupDtos = groups.stream().map(g -> new GroupReviewDto(
                 g.getId(), g.getPartNumber(), g.getQuestionStart(), g.getQuestionEnd(),
-                g.getInstruction(), g.getPassageEn(), g.getPassageVi(), g.getImageUrl()
+                g.getInstruction(), g.getPassageEn(), g.getPassageVi(), g.getImageUrl(),
+                mediaStorageService.resolveAudioUrl(g.getAudioUrl())
         )).toList();
 
         List<QuestionReviewDto> qDtos = questions.stream().map(q -> {
@@ -286,13 +290,14 @@ public class AttemptService {
                     ans != null ? ans.getNote() : null,
                     q.getExplanationVi(),
                     q.getImageUrl(),
+                    mediaStorageService.resolveAudioUrl(q.getAudioUrl()),
                     vocabByQ.getOrDefault(q.getQuestionNumber(), List.of())
             );
         }).toList();
 
         return new AttemptReviewDto(
                 toSummary(attempt, test),
-                TestCatalogService.toSummary(test, List.of()),
+                catalogService.toSummary(test, List.of()),
                 groupDtos,
                 qDtos
         );

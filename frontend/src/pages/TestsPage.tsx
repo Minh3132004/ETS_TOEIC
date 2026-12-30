@@ -1,18 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'motion/react';
 import {
-  Headphones,
+  Keyboard,
   Play,
   Search,
   Trophy,
-  VolumeX,
 } from 'lucide-react';
 import { api } from '@/api/client';
 import { SHARED_CONSTANTS, SHARED_SCORING } from '@/config/shared';
 import { TestSummaryDto } from '@/types';
 import { MOTION } from '@/motion/tokens';
+import { PaginationBar } from '@/components/PaginationBar';
 import {
   DigitRoll,
   PhationButton,
@@ -31,8 +31,9 @@ export function TestsPage() {
 
   const initialYear = searchParams.get('year') ? Number(searchParams.get('year')) : 0;
   const [year, setYear] = useState<number>(initialYear);
-  const [audioOnly, setAudioOnly] = useState(false);
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(12);
 
   // Launch modal state
   const [selectedTest, setSelectedTest] = useState<TestSummaryDto | null>(null);
@@ -42,11 +43,10 @@ export function TestsPage() {
   const [starting, setStarting] = useState(false);
 
   const { data: tests = [], isLoading } = useQuery({
-    queryKey: ['tests', year || 'all', audioOnly],
+    queryKey: ['tests', year || 'all'],
     queryFn: () =>
       api.getTests({
         year: year || undefined,
-        hasAudioOnly: audioOnly || undefined,
       }),
   });
 
@@ -57,6 +57,16 @@ export function TestsPage() {
       (t) => t.title.toLowerCase().includes(q) || String(t.year).includes(q) || `test ${t.testNumber}`.includes(q)
     );
   }, [tests, query]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [year, query, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const pagedTests = useMemo(
+    () => filtered.slice((page - 1) * pageSize, page * pageSize),
+    [filtered, page, pageSize]
+  );
 
   const yearOptions = [
     { value: 0, label: 'Tất cả' },
@@ -111,37 +121,23 @@ export function TestsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Kho đề ETS</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Kho đề</h1>
           <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-[#f2f3f5] text-[#525866]">
             <DigitRoll value={filtered.length} /> đề
           </span>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
-          <div className="relative flex-1 sm:flex-initial">
-            <Search className="w-4 h-4 text-[#6e7687] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm đề (VD: 2027, Test 05)..."
-              className="pl-9 pr-3.5 py-2.5 sm:py-2 text-sm bg-white border border-[#e6e7eb] rounded-xl w-full sm:w-64 text-[#14161a] placeholder:text-[#6e7687] focus:outline-none focus:ring-2 focus:ring-[#1849a9] focus:border-transparent"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => setAudioOnly((v) => !v)}
-            className={`px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-xl text-sm font-medium border inline-flex items-center justify-center gap-2 cursor-pointer transition-colors shrink-0 ${
-              audioOnly
-                ? 'bg-[#e9f7ee] border-[#9fd7b5] text-[#147a4c] font-semibold'
-                : 'bg-white border-[#e6e7eb] text-[#525866] hover:text-[#14161a] hover:bg-[#f6f7f9]'
-            }`}
-          >
-            <Headphones className="w-4 h-4" />
-            <span>Chỉ đề có Audio</span>
-          </button>
+        <div className="relative w-full sm:w-44">
+          <Search className="w-4 h-4 text-[#6e7687] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Tìm đề..."
+            className="pl-9 pr-3 py-2 text-sm bg-white border border-[#e6e7eb] rounded-xl w-full text-[#14161a] placeholder:text-[#6e7687] focus:outline-none focus:ring-2 focus:ring-[#1849a9] focus:border-transparent"
+          />
         </div>
       </div>
 
@@ -166,30 +162,25 @@ export function TestsPage() {
           <p className="text-[#525866] font-medium">Không tìm thấy bộ đề phù hợp với bộ lọc hiện tại.</p>
         </div>
       ) : (
+        <div className="space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((test, idx) => (
+          {pagedTests.map((test, idx) => (
             <StaggerItem key={test.id} index={Math.min(idx, 10)}>
               <SpotlightCard className="h-full">
                 <div className="h-full p-5 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-[#f2f3f5] text-[#14161a]">
-                        ETS {test.year}
+                        TOEIC {test.year}
                       </span>
-                      {test.hasAudio ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#147a4c]">
-                          <Headphones className="w-3.5 h-3.5" />
-                          {Object.keys(test.audioPartUrls || {}).length > 0 ? 'Full + Part Audio' : 'Đủ Audio'}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b45309]">
-                          <VolumeX className="w-3.5 h-3.5" />
-                          Chưa có Audio
-                        </span>
-                      )}
+                      <span className="text-xs font-mono text-[#6e7687] tabular-nums">
+                        {test.totalQuestions} câu
+                      </span>
                     </div>
 
-                    <h3 className="text-[16px] font-bold text-[#14161a] mt-3 leading-snug">{test.title}</h3>
+                    <h3 className="text-[16px] font-bold text-[#14161a] mt-3 leading-snug">
+                      {test.title.replace(/^ETS\s+/i, '')}
+                    </h3>
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-[#f0f1f4] flex items-center justify-between gap-2">
@@ -205,15 +196,39 @@ export function TestsPage() {
                         <span />
                       )}
                     </div>
-                    <PhationButton size="sm" variant="primary" onClick={() => openLauncher(test)}>
-                      <Play className="w-3.5 h-3.5" />
-                      <span>Làm bài</span>
-                    </PhationButton>
+                    <div className="flex items-center gap-1.5">
+                      {test.hasDictation && (
+                        <PhationButton
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => navigate(`/dictation/${test.slug}`)}
+                          title="Luyện nghe chép chính tả"
+                        >
+                          <Keyboard className="w-3.5 h-3.5 text-[#1849a9]" />
+                          <span className="hidden sm:inline">Nghe chép</span>
+                        </PhationButton>
+                      )}
+                      <PhationButton size="sm" variant="primary" onClick={() => openLauncher(test)}>
+                        <Play className="w-3.5 h-3.5" />
+                        <span>Làm bài</span>
+                      </PhationButton>
+                    </div>
                   </div>
                 </div>
               </SpotlightCard>
             </StaggerItem>
           ))}
+        </div>
+        <PaginationBar
+          page={page}
+          totalPages={totalPages}
+          totalItems={filtered.length}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          pageSizeOptions={[12, 24, 48]}
+          onPageSizeChange={setPageSize}
+          itemLabel="đề"
+        />
         </div>
       )}
 
@@ -221,7 +236,7 @@ export function TestsPage() {
       <SheetModal
         open={!!selectedTest}
         onClose={() => setSelectedTest(null)}
-        title={selectedTest?.title || ''}
+        title={selectedTest?.title.replace(/^ETS\s+/i, '') || ''}
         maxWidthClass="max-w-xl"
       >
         <div className="space-y-4">

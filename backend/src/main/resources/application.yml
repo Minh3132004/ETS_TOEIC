@@ -60,4 +60,10 @@ app:
     full-name: ${APP_ADMIN_FULL_NAME:ETS TOEIC Administrator}
   media:
     storage-path: ${APP_MEDIA_STORAGE_PATH:../data/media}
+    r2:
+      endpoint: ${R2_ENDPOINT:}
+      access-key-id: ${R2_ACCESS_KEY_ID:}
+      secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+      bucket-name: ${R2_BUCKET_NAME:}
+      public-url: ${R2_PUBLIC_URL:}
   shared-config-dir: ${APP_SHARED_CONFIG_DIR:../shared/config}

@@ -41,8 +41,11 @@ public class VocabService {
 
     @Transactional(readOnly = true)
     public Page<VocabEntryDto> searchDictionary(String q, String cefr, Integer part, int page, int size, Long userId) {
+        String safeQ = q != null ? q.trim() : "";
+        String safeCefr = cefr != null ? cefr.trim() : "";
+        int safePart = part != null && part > 0 ? part : 0;
         Page<VocabEntry> res = vocabEntryRepository.searchDictionary(
-                q, cefr, part, PageRequest.of(Math.max(0, page), Math.min(100, Math.max(1, size)))
+                safeQ, safeCefr, safePart, PageRequest.of(Math.max(0, page), Math.min(100, Math.max(1, size)))
         );
         Set<String> saved = userId != null
                 ? userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()

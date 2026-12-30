@@ -26,6 +26,9 @@ public final class ExamDtos {
             String audioFullUrl,
             Map<String, String> audioPartUrls,
             boolean hasAudio,
+            boolean hasQuestionAudio,
+            boolean hasDictation,
+            Integer dictationSegmentCount,
             Integer totalQuestions,
             Integer durationMinutes,
             boolean published,
@@ -40,7 +43,8 @@ public final class ExamDtos {
             Integer questionEnd,
             String instruction,
             String passageEn,
-            String imageUrl
+            String imageUrl,
+            String audioUrl
     ) {}
 
     public record QuestionExamDto(
@@ -50,7 +54,8 @@ public final class ExamDtos {
             Integer partNumber,
             String questionText,
             Map<String, String> options,
-            String imageUrl
+            String imageUrl,
+            String audioUrl
     ) {}
 
     public record TestPaperDto(
@@ -135,7 +140,8 @@ public final class ExamDtos {
             String instruction,
             String passageEn,
             String passageVi,
-            String imageUrl
+            String imageUrl,
+            String audioUrl
     ) {}
 
     public record QuestionReviewDto(
@@ -156,6 +162,7 @@ public final class ExamDtos {
             String note,
             String explanationVi,
             String imageUrl,
+            String audioUrl,
             List<VocabDtos.VocabEntryDto> vocab
     ) {}
 
