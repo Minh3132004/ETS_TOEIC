@@ -6,10 +6,10 @@
 {$APP_DOMAIN::80} {
 	encode zstd gzip
 
-	# Backend Spring Boot REST API
+	# Backend Spring Boot REST API (use unambiguous container name for shared-VPS networks)
 	@api path /api/* /actuator/health /v3/api-docs* /swagger-ui*
 	handle @api {
-		reverse_proxy backend:8080 {
+		reverse_proxy ets-toeic-backend:8080 {
 			header_up X-Real-IP {remote_host}
 			header_up X-Forwarded-For {remote_host}
 			header_up X-Forwarded-Proto {scheme}
