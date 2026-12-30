@@ -3,12 +3,11 @@
 # Leaves alumnect.online, badminton.adora.io.vn, and https://180.93.113.222 untouched.
 
 toeic.adora.io.vn {
+	header -Alt-Svc
 	reverse_proxy ets-toeic-caddy:80 {
 		flush_interval -1
 		header_up Host {host}
 		header_up X-Real-IP {remote_host}
-		header_up X-Forwarded-For {remote_host}
-		header_up X-Forwarded-Proto {scheme}
 	}
 }
 
@@ -17,7 +16,5 @@ http://180.93.113.222 {
 		flush_interval -1
 		header_up Host {host}
 		header_up X-Real-IP {remote_host}
-		header_up X-Forwarded-For {remote_host}
-		header_up X-Forwarded-Proto {scheme}
 	}
 }
