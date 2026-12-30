@@ -504,16 +504,12 @@ export function ExamPage() {
         {/* Main Workspace + Right Answer Sheet */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-9 space-y-5">
-            {/* Part Description Banner */}
-            <div className="bg-blue-50/70 border border-blue-100 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="font-bold text-blue-950 text-sm">{getPartMeta(activePart)?.titleVi}</div>
-                <div className="text-xs text-blue-900/80 mt-0.5">{getPartMeta(activePart)?.descriptionVi}</div>
-              </div>
+            {/* Compact Part Title + Highlighter toolbar (Part 6–7 only) */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <div className="font-bold text-[#14161a] text-sm">{getPartMeta(activePart)?.titleVi}</div>
               {activePart >= 6 && (
                 <div className="flex items-center gap-1.5 text-xs">
-                  <Highlighter className="w-3.5 h-3.5 text-blue-700" />
-                  <span className="text-slate-600 font-medium">Màu bút nhớ:</span>
+                  <Highlighter className="w-3.5 h-3.5 text-[#1849a9]" />
                   {SHARED_CONSTANTS.highlightColors.map((c) => (
                     <button
                       key={c.id}
@@ -522,7 +518,7 @@ export function ExamPage() {
                       style={{ backgroundColor: c.hex }}
                       aria-label={`Highlight ${c.label}`}
                       className={`w-5 h-5 rounded-full border cursor-pointer ${
-                        activeHighlightColor === c.hex ? 'border-slate-900 ring-2 ring-blue-600' : 'border-slate-300'
+                        activeHighlightColor === c.hex ? 'border-[#14161a] ring-2 ring-[#1849a9]' : 'border-[#d5d8df]'
                       }`}
                     />
                   ))}

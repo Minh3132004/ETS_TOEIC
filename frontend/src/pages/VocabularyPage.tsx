@@ -199,41 +199,30 @@ export function VocabularyPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 sm:space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Từ vựng TOEIC & Flashcard SM-2</h1>
-          <p className="text-sm text-[#525866] mt-1">
-            Tra cứu kho từ vựng ETS 2019–2027 (IPA, CEFR, đồng/trái nghĩa, mẹo thi) và ôn tập lặp lại ngắt quãng.
-          </p>
-        </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-4 sm:space-y-5">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Từ vựng</h1>
 
         {user && (
           <PhationButton size="sm" onClick={() => setAddOpen(true)}>
             <Plus className="w-4 h-4" />
-            <span>Thêm từ mới</span>
+            <span>Thêm từ</span>
           </PhationButton>
         )}
       </div>
 
-      {/* Stats Strip */}
+      {/* Slim 1-line summary when logged in (replaces 4 bulky stat cards) */}
       {user && stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-          {[
-            { label: 'Cần ôn hôm nay', val: stats.dueNow, accent: 'text-amber-700 bg-amber-50 border-amber-200' },
-            { label: 'Đã lưu trong sổ', val: stats.totalSaved, accent: 'text-blue-700 bg-blue-50 border-blue-200' },
-            { label: 'Đã thuộc vững', val: stats.mastered, accent: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-            { label: 'Kho từ ETS', val: stats.dictionaryTotal, accent: 'text-slate-800 bg-white border-slate-200' },
-          ].map((s, idx) => (
-            <StaggerItem key={s.label} index={idx}>
-              <div className={`rounded-2xl border p-4 ${s.accent}`}>
-                <div className="text-xs font-bold uppercase tracking-wider opacity-80">{s.label}</div>
-                <div className="text-2xl sm:text-3xl font-extrabold mt-1">
-                  <DigitRoll value={s.val} />
-                </div>
-              </div>
-            </StaggerItem>
-          ))}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#e6e7eb] text-xs text-[#525866] tabular-nums">
+          <span>
+            Cần ôn: <strong className="text-[#b45309]"><DigitRoll value={stats.dueNow} /></strong>
+          </span>
+          <span>
+            Đã lưu: <strong className="text-[#1849a9]"><DigitRoll value={stats.totalSaved} /></strong>
+          </span>
+          <span>
+            Đã thuộc: <strong className="text-[#147a4c]"><DigitRoll value={stats.mastered} /></strong>
+          </span>
         </div>
       )}
 
@@ -244,9 +233,9 @@ export function VocabularyPage() {
         value={tab}
         onChange={setTab}
         options={[
-          { value: 'common1000', label: '1000 Từ Thông Dụng', badge: '20 bài' },
-          { value: 'flashcards', label: 'Flashcard SM-2', badge: user ? dueCards.length : undefined },
-          { value: 'notebook', label: 'Sổ của tôi', badge: user ? notebook.length : undefined },
+          { value: 'common1000', label: '1000 Từ', badge: 20 },
+          { value: 'flashcards', label: 'Flashcard', badge: user ? dueCards.length : undefined },
+          { value: 'notebook', label: 'Sổ từ', badge: user ? notebook.length : undefined },
           { value: 'dictionary', label: 'Từ điển ETS' },
         ]}
       />

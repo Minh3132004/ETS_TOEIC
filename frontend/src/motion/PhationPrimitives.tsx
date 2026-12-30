@@ -129,6 +129,7 @@ interface SegmentedPillProps<T extends string | number> {
   layoutId: string;
   className?: string;
   scrollable?: boolean;
+  fullWidth?: boolean;
   values?: MotionOverrides;
 }
 
@@ -139,6 +140,7 @@ export function SegmentedPill<T extends string | number>({
   layoutId,
   className = '',
   scrollable = false,
+  fullWidth = false,
   values,
 }: SegmentedPillProps<T>) {
   const reduce = useReducedMotion();
@@ -147,10 +149,17 @@ export function SegmentedPill<T extends string | number>({
   return (
     <div
       role="tablist"
-      className={`p-1 bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl ${
-        scrollable
-          ? 'flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar max-w-full'
-          : 'inline-flex flex-wrap items-center gap-1'
+      style={
+        fullWidth
+          ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }
+          : undefined
+      }
+      className={`p-1 bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl gap-1 ${
+        fullWidth
+          ? 'grid w-full items-center'
+          : scrollable
+          ? 'flex flex-nowrap items-center overflow-x-auto no-scrollbar max-w-full'
+          : 'inline-flex flex-wrap items-center'
       } ${className}`}
     >
       {options.map((opt) => {
@@ -162,7 +171,9 @@ export function SegmentedPill<T extends string | number>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.value)}
-            className={`relative px-3.5 py-2 sm:py-1.5 text-[13.5px] font-medium rounded-lg cursor-pointer transition-colors min-h-[38px] sm:min-h-[34px] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] ${
+            className={`relative px-3.5 py-2 sm:py-1.5 text-[13.5px] font-medium rounded-lg cursor-pointer transition-colors min-h-[38px] sm:min-h-[34px] whitespace-nowrap ${
+              fullWidth ? 'w-full flex items-center justify-center' : 'shrink-0'
+            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] ${
               active ? 'text-[#14161a] font-semibold' : 'text-[#525866] hover:text-[#14161a]'
             }`}
           >

@@ -24,7 +24,6 @@ import { speakWord } from '@/components/VocabCardTable';
 import {
   DigitRoll,
   Flashcard3D,
-  MilestoneRing,
   PhationButton,
   SegmentedPill,
 } from '@/motion/PhationPrimitives';
@@ -199,48 +198,18 @@ export function CommonVocab1000Panel() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Editorial Mastery Header (replaces generic dark-blue gradient box) */}
-      <div className="bg-white border border-[#e6e7eb] rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-[0_12px_32px_-24px_rgba(16,24,40,0.16)]">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#1849a9]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#1849a9]" />
-            <span>1.000 từ TOEIC cốt lõi · 20 bài × 50 từ</span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#14161a]">
-            Lộ trình chinh phục 1.000 từ thông dụng (A → Z)
-          </h2>
-          <p className="text-sm text-[#525866] max-w-2xl leading-relaxed">
-            Học theo từng bài 50 từ kèm phát âm chuẩn, đánh dấu Đã thuộc, lật Flashcard 3D, làm Mini Quiz 4 đáp án hoặc nạp trực tiếp vào lịch ôn SM-2.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-4 bg-[#fafafa] border border-[#e6e7eb] rounded-2xl px-5 py-4 shrink-0">
-          <MilestoneRing
-            value={totalMastered}
-            max={totalCount}
-            size={84}
-            strokeWidth={7}
-            color="#147a4c"
-            label={`${progressPct}%`}
-          />
-          <div>
-            <div className="text-xs font-semibold text-[#525866]">Tiến độ đã thuộc</div>
-            <div className="text-lg font-extrabold text-[#14161a] mt-0.5 flex items-baseline gap-1 font-mono">
-              <DigitRoll value={totalMastered} />
-              <span className="text-xs font-normal text-[#6e7687]">/ {totalCount}</span>
-            </div>
-            <div className="text-[11px] text-[#6e7687] mt-0.5">Lưu tự động theo tài khoản</div>
-          </div>
-        </div>
-      </div>
-
-      {/* 20-Unit Selector Grid */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+    <div className="space-y-4">
+      {/* Compact Unit Selector + Inline Progress Bar (no giant intro banner) */}
+      <div className="bg-white border border-[#e6e7eb] rounded-2xl p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600 inline-flex items-center gap-1.5">
-            <Layers className="w-4 h-4 text-blue-700" /> Chọn Bài học (20 bài × 50 từ)
-          </span>
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="font-bold text-[#14161a] inline-flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[#1849a9]" /> 20 Bài học
+            </span>
+            <span className="text-[#6e7687] tabular-nums">
+              Đã thuộc <strong className="text-[#147a4c]"><DigitRoll value={totalMastered} />/{totalCount}</strong> ({progressPct}%)
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => {
@@ -248,14 +217,21 @@ export function CommonVocab1000Panel() {
               setDeckIndex(0);
               setDeckOrder(null);
             }}
-            className={`text-xs font-bold px-3 py-1 rounded-lg border cursor-pointer ${
+            className={`text-xs font-semibold px-2.5 py-1 rounded-lg border cursor-pointer transition-colors ${
               selectedUnit === 0
-                ? 'bg-blue-700 text-white border-blue-700'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                ? 'bg-[#14161a] text-white border-[#14161a]'
+                : 'bg-[#fafafa] text-[#525866] border-[#e6e7eb] hover:text-[#14161a]'
             }`}
           >
-            Xem tất cả 1000 từ
+            Tất cả
           </button>
+        </div>
+
+        <div className="h-1 rounded-full bg-[#f0f1f4] overflow-hidden">
+          <div
+            className="h-full origin-left bg-[#147a4c] rounded-full transition-transform duration-300"
+            style={{ transform: `scaleX(${Math.max(progressPct / 100, 0.01)})` }}
+          />
         </div>
 
         <div className="flex overflow-x-auto no-scrollbar snap-x gap-2 pb-1 sm:grid sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-10 sm:overflow-visible">

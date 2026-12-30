@@ -44,26 +44,6 @@ function AppShell() {
           <Route path="/auth" element={<AuthPage />} />
         </Routes>
       </main>
-      {!isExam && (
-        <footer className="border-t border-[#e6e7eb] bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-7 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-[#6e7687] text-center sm:text-left">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <span className="font-mono font-semibold text-[#14161a]">ETS TOEIC Studio</span>
-              <span>·</span>
-              <span>Trọn bộ ETS 2019–2027 chuẩn thang 990</span>
-            </div>
-            <div className="hidden sm:flex text-xs text-[#6e7687] items-center gap-1.5">
-              <span>Phation Standard v1.0</span>
-              <span>·</span>
-              <span>Nhấn</span>
-              <kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#f2f3f5] border border-[#e6e7eb] text-[#14161a]">
-                ⌘K
-              </kbd>
-              <span>để tìm nhanh</span>
-            </div>
-          </div>
-        </footer>
-      )}
     </div>
   );
 }

@@ -3,12 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'motion/react';
 import {
-  CheckCircle2,
-  Clock,
   Headphones,
   Play,
   Search,
-  SlidersHorizontal,
   Trophy,
   VolumeX,
 } from 'lucide-react';
@@ -114,16 +111,12 @@ export function TestsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Kho đề thi ETS TOEIC 2019–2027</h1>
-          <p className="text-sm text-[#525866] mt-1 leading-relaxed">
-            Hiển thị{' '}
-            <strong className="text-[#14161a] font-mono inline-flex align-baseline">
-              <DigitRoll value={filtered.length} />
-            </strong>{' '}
-            bộ đề · Full Test 120 phút hoặc luyện từng Part.
-          </p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+        <div className="flex items-baseline gap-2.5">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Kho đề ETS</h1>
+          <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-[#f2f3f5] text-[#525866]">
+            <DigitRoll value={filtered.length} /> đề
+          </span>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
@@ -196,33 +189,25 @@ export function TestsPage() {
                       )}
                     </div>
 
-                    <h3 className="text-[17px] font-bold text-[#14161a] mt-3.5 leading-snug">{test.title}</h3>
+                    <h3 className="text-[16px] font-bold text-[#14161a] mt-3 leading-snug">{test.title}</h3>
+                  </div>
 
-                    <div className="flex flex-wrap items-center gap-3.5 text-xs text-[#6e7687] mt-2.5 tabular-nums">
-                      <span className="inline-flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#9aa2b1]" />
-                        {test.totalQuestions} câu
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#9aa2b1]" />
-                        {test.durationMinutes}p
-                      </span>
-                      {test.bestScore != null && (
+                  <div className="mt-4 pt-3 border-t border-[#f0f1f4] flex items-center justify-between gap-2">
+                    <div className="text-xs text-[#6e7687] tabular-nums">
+                      {test.bestScore != null ? (
                         <span className="inline-flex items-center gap-1 font-semibold text-[#1849a9]">
                           <Trophy className="w-3.5 h-3.5" />
                           {test.bestScore}/990
                         </span>
+                      ) : test.attemptCount > 0 ? (
+                        <span>Đã làm {test.attemptCount} lần</span>
+                      ) : (
+                        <span />
                       )}
                     </div>
-                  </div>
-
-                  <div className="mt-5 pt-3.5 border-t border-[#f0f1f4] flex items-center justify-between gap-2">
-                    <span className="text-xs text-[#6e7687]">
-                      {test.attemptCount > 0 ? `Đã làm ${test.attemptCount} lần` : 'Chưa làm'}
-                    </span>
                     <PhationButton size="sm" variant="primary" onClick={() => openLauncher(test)}>
                       <Play className="w-3.5 h-3.5" />
-                      <span>Vào làm bài</span>
+                      <span>Làm bài</span>
                     </PhationButton>
                   </div>
                 </div>
@@ -237,57 +222,50 @@ export function TestsPage() {
         open={!!selectedTest}
         onClose={() => setSelectedTest(null)}
         title={selectedTest?.title || ''}
-        subtitle="Chọn chế độ làm bài phù hợp với mục tiêu của bạn"
         maxWidthClass="max-w-xl"
       >
-        <div className="space-y-5">
+        <div className="space-y-4">
           <SegmentedPill
             layoutId="exam-launch-mode"
+            fullWidth
             value={mode}
             onChange={setMode}
-            className="w-full grid grid-cols-2"
             options={[
-              { value: 'FULL_TEST', label: 'Full Test (120 phút)' },
-              { value: 'PRACTICE', label: 'Luyện tập theo Part' },
+              { value: 'FULL_TEST', label: 'Full Test (120p)' },
+              { value: 'PRACTICE', label: 'Luyện theo Part' },
             ]}
           />
 
           {selectedTest && !selectedTest.hasAudio && (
-            <div className="p-3.5 rounded-xl bg-[#fef7e6] border border-[#f5d896] text-xs text-[#7c3f04] leading-relaxed">
-              <strong>Lưu ý:</strong> Đề thi này hiện chưa có file MP3 Listening (có thể tải bù ở trang Quản trị). Bạn nên chọn luyện <strong>Part 5, 6, 7 (Reading)</strong> hoặc vẫn làm Full Test rồi xem Transcript ở phần Review.
+            <div className="p-3 rounded-xl bg-[#fef7e6] border border-[#f5d896] text-xs text-[#7c3f04]">
+              Đề này chưa có Audio Listening — phù hợp luyện Part 5, 6, 7.
             </div>
           )}
 
           {mode === 'FULL_TEST' ? (
-            <div className="p-4 rounded-xl bg-[#f8faff] border border-[#d6e4ff] text-sm text-[#272b33] space-y-2">
-              <div className="font-bold text-[#14161a]">Mô phỏng phòng thi ETS chuẩn 100%</div>
-              <ul className="list-disc pl-5 space-y-1 text-xs text-[#525866]">
-                <li>200 câu hỏi (Part 1–4 Listening + Part 5–7 Reading), giới hạn 120 phút.</li>
-                <li>Tự động lưu nháp mỗi 15 giây, quy đổi điểm chuẩn thang 10–990 ngay khi nộp bài.</li>
-                <li>Mở khóa toàn bộ dịch song ngữ, giải thích 3 bước và bảng từ vựng sau khi hoàn thành.</li>
-              </ul>
+            <div className="px-4 py-3 rounded-xl bg-[#fafafa] border border-[#e6e7eb] text-xs text-[#525866] flex items-center justify-between">
+              <span className="font-semibold text-[#14161a]">Full 7 Parts (Listening + Reading)</span>
+              <span className="font-mono">200 câu · 120 phút</span>
             </div>
           ) : (
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-bold text-[#14161a] inline-flex items-center gap-1.5">
-                    <SlidersHorizontal className="w-4 h-4 text-[#1849a9]" /> Chọn các Part muốn luyện
-                  </span>
+                  <span className="text-xs font-bold text-[#14161a]">Chọn Part</span>
                   <div className="flex gap-3 text-xs">
                     <button
                       type="button"
                       className="text-[#1849a9] font-semibold hover:underline cursor-pointer"
                       onClick={() => setSelectedParts([1, 2, 3, 4])}
                     >
-                      Full Listening
+                      Listening (1–4)
                     </button>
                     <button
                       type="button"
                       className="text-[#1849a9] font-semibold hover:underline cursor-pointer"
                       onClick={() => setSelectedParts([5, 6, 7])}
                     >
-                      Full Reading
+                      Reading (5–7)
                     </button>
                   </div>
                 </div>

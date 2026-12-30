@@ -37,31 +37,25 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 studio-grid-bg">
+    <div className="flex justify-center sm:items-center sm:min-h-[calc(100vh-4rem)] px-4 py-6 sm:py-10">
       <StaggerItem className="w-full max-w-md">
-        <div className="bg-white border border-[#e6e7eb] rounded-2xl p-7 sm:p-8 shadow-[0_20px_50px_-28px_rgba(16,24,40,0.22)] space-y-6">
-          <div className="text-center space-y-2">
-            <div className="w-11 h-11 rounded-xl bg-[#14161a] text-white mx-auto flex items-center justify-center font-mono font-bold text-sm">
-              990
-            </div>
-            <h1 className="text-2xl font-extrabold text-[#14161a]">ETS TOEIC Studio</h1>
-            <p className="text-sm text-[#525866]">
-              Đồng bộ lịch sử làm bài, sổ từ vựng Flashcard SM-2 và biểu đồ tiến bộ.
-            </p>
-          </div>
+        <div className="bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-7 shadow-[0_16px_40px_-28px_rgba(16,24,40,0.2)] space-y-5">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#14161a] text-center">
+            {tab === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
+          </h1>
 
           <SegmentedPill
             layoutId="auth-mode-tabs"
+            fullWidth
             value={tab}
             onChange={setTab}
-            className="w-full grid grid-cols-2"
             options={[
               { value: 'login', label: 'Đăng nhập' },
               { value: 'register', label: 'Tạo tài khoản' },
             ]}
           />
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             {tab === 'register' && (
               <div>
                 <label className="block text-xs font-semibold text-[#14161a] mb-1.5">Họ và tên</label>
@@ -133,18 +127,18 @@ export function AuthPage() {
             )}
 
             <PhationButton type="submit" loading={loading} size="lg" className="w-full">
-              <span>{tab === 'login' ? 'Đăng nhập' : 'Đăng ký miễn phí'}</span>
+              <span>{tab === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}</span>
               <ArrowRight className="w-4 h-4" />
             </PhationButton>
           </form>
 
-          <div className="pt-3 border-t border-[#f0f1f4] text-center">
+          <div className="pt-2.5 border-t border-[#f0f1f4] text-center">
             <button
               type="button"
               onClick={() => navigate('/tests')}
               className="text-xs font-medium text-[#525866] hover:text-[#14161a] cursor-pointer transition-colors"
             >
-              Tiếp tục luyện thi ngay với chế độ Khách →
+              Tiếp tục không cần đăng nhập →
             </button>
           </div>
         </div>

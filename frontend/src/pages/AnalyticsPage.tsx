@@ -16,11 +16,9 @@ import { AlertTriangle, ArrowRight, Award, BarChart3, CheckCircle2, Clock, Targe
 import { api } from '@/api/client';
 import { getPartMeta } from '@/config/shared';
 import { DigitRoll, PhationButton, SpotlightCard, StaggerItem } from '@/motion/PhationPrimitives';
-import { useAuthStore } from '@/store/useAuthStore';
 
 export function AnalyticsPage() {
   const navigate = useNavigate();
-  const { user } = useAuthStore();
 
   const { data: overview, isLoading } = useQuery({
     queryKey: ['analytics'],
@@ -49,18 +47,11 @@ export function AnalyticsPage() {
   }));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Phân tích kết quả & Điểm yếu theo Part</h1>
-          <p className="text-sm text-[#525866] mt-1">
-            {user
-              ? `Hồ sơ học tập của ${user.fullName} · Mục tiêu: ${overview?.targetScore ?? user.targetScore}/990`
-              : 'Thống kê phiên Khách hiện tại — đăng nhập để đồng bộ dài hạn trên mọi thiết bị.'}
-          </p>
-        </div>
-        <PhationButton className="w-full sm:w-auto" onClick={() => navigate('/tests')}>
-          <span>Làm đề thi mới</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 sm:space-y-6">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Thống kê</h1>
+        <PhationButton size="sm" onClick={() => navigate('/tests')}>
+          <span>Làm đề mới</span>
           <ArrowRight className="w-4 h-4" />
         </PhationButton>
       </div>
@@ -142,10 +133,9 @@ export function AnalyticsPage() {
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Part 1-7 Accuracy */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs">
-          <h2 className="text-lg font-bold text-slate-900">Độ chính xác theo từng Part (1–7)</h2>
-          <p className="text-xs text-slate-500 mt-0.5 mb-4">Tỷ lệ trả lời đúng (%) tổng hợp từ tất cả các bài đã nộp</p>
-          <div className="h-64">
+        <div className="bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-6 shadow-2xs">
+          <h2 className="text-base font-bold text-[#14161a] mb-4">Độ chính xác theo Part (1–7)</h2>
+          <div className="h-56 sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={partData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -171,15 +161,14 @@ export function AnalyticsPage() {
         </div>
 
         {/* Score Trend */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs">
-          <h2 className="text-lg font-bold text-slate-900">Xu hướng điểm số qua các bài thi</h2>
-          <p className="text-xs text-slate-500 mt-0.5 mb-4">Thang điểm quy đổi ETS 990 theo thời gian</p>
+        <div className="bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-6 shadow-2xs">
+          <h2 className="text-base font-bold text-[#14161a] mb-4">Xu hướng điểm 990</h2>
           {trendData.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-400">
-              Hoàn thành ít nhất 1 bài thi để hiển thị biểu đồ xu hướng.
+            <div className="h-56 sm:h-64 flex items-center justify-center text-sm text-[#6e7687]">
+              Chưa có dữ liệu điểm.
             </div>
           ) : (
-            <div className="h-64">
+            <div className="h-56 sm:h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={trendData}>
                   <defs>
