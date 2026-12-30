@@ -69,8 +69,22 @@ ETS_TOEIC/
 ## Gắn tên miền riêng (HTTPS tự động với Caddy)
 
 Khi đã trỏ bản ghi DNS `A` của tên miền về IP VPS `180.93.113.222`:
-- Trên VPS, sửa dòng `http://180.93.113.222` trong `/opt/alumnect/conf.d/ets-toeic.caddy` thành tên miền của bạn (ví dụ `toeic.yourdomain.com`) rồi reload Caddy:
+- Trên VPS, sửa file `/opt/alumnect/conf.d/ets-toeic.caddy` (từ mẫu `deploy/ets-toeic.caddy`) rồi reload Caddy:
   ```bash
+  docker exec alumnect-caddy caddy validate --config /etc/caddy/Caddyfile
   docker exec alumnect-caddy caddy reload --config /etc/caddy/Caddyfile
   ```
 - Caddy sẽ tự động cấp và gia hạn chứng chỉ SSL Let's Encrypt.
+
+---
+
+## Tự động Deploy qua GitHub Actions (CI/CD)
+
+Workflow `.github/workflows/deploy.yml` tự động chạy mỗi khi `push` lên nhánh `main` (hoặc chạy tay qua **Actions → Run workflow**):
+1. Build & chạy unit test Spring Boot (`mvn clean package`) + build Frontend (`tsc -b && vite build`) trên runner GitHub (không tốn CPU/RAM của VPS).
+2. Upload file build sẵn (`app.jar`, `frontend_dist.tar.gz`) sang `/opt/ets-toeic/prebuilt/` trên VPS, khởi động lại stack bằng `docker-compose.prebuilt.yml`, tự đồng bộ `deploy/ets-toeic.caddy` nếu thay đổi, dọn dangling Docker layers và chạy smoke test `https://toeic.adora.io.vn/api/v1/health`.
+
+Cấu hình 3 Repository Secrets tại **GitHub → Settings → Secrets and variables → Actions**:
+- `VPS_HOST`: `180.93.113.222`
+- `VPS_USER`: `root`
+- `VPS_PASSWORD`: mật khẩu SSH của VPS (tùy chọn `VPS_PORT`, mặc định `22`)

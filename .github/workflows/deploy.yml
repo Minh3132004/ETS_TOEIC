@@ -1,0 +1,162 @@
+name: Build & Deploy ETS TOEIC Studio to VPS
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'README.md'
+      - '**/*.md'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ets-toeic-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-test:
+    name: Build & Test (Backend + Frontend)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build & test Spring Boot backend
+        working-directory: backend
+        run: mvn -B clean package
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies & build Vite bundle
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Package prebuilt artifacts for low-RAM VPS
+        run: |
+          mkdir -p prebuilt_out
+          cp backend/target/ets-toeic-backend-1.0.0.jar prebuilt_out/app.jar
+          tar -czf prebuilt_out/frontend_dist.tar.gz -C frontend/dist .
+          ls -lh prebuilt_out
+
+      - name: Upload prebuilt artifacts
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ets-toeic-prebuilt
+          path: prebuilt_out/
+          retention-days: 1
+
+  deploy:
+    name: Deploy to VPS (Docker Prebuilt)
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify required VPS secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$VPS_HOST" ] && missing="$missing VPS_HOST"
+          [ -z "$VPS_USER" ] && missing="$missing VPS_USER"
+          [ -z "$VPS_PASSWORD" ] && missing="$missing VPS_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required GitHub Actions secrets:$missing. Please add them under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Download prebuilt artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ets-toeic-prebuilt
+          path: prebuilt_out/
+
+      - name: Install sshpass
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+
+      - name: Upload prebuilt bundles & deploy on VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          APP_DIR: /opt/ets-toeic
+        run: |
+          SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 -p $VPS_PORT"
+
+          echo "==> 1. Syncing Git repository on VPS (preserving .env and data/)"
+          sshpass -e ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "
+            set -e
+            cd $APP_DIR
+            git fetch origin main
+            git reset --hard origin/main
+            mkdir -p $APP_DIR/prebuilt/dist
+            rm -rf $APP_DIR/prebuilt/dist/*
+          "
+
+          echo "==> 2. Uploading prebuilt app.jar & frontend_dist.tar.gz"
+          sshpass -e scp -P "$VPS_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            prebuilt_out/app.jar prebuilt_out/frontend_dist.tar.gz \
+            "$VPS_USER@$VPS_HOST:$APP_DIR/prebuilt/"
+
+          echo "==> 3. Rebuilding & restarting lightweight Docker containers on VPS"
+          sshpass -e ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "
+            set -e
+            trap 'rm -rf $APP_DIR/prebuilt' EXIT
+            cd $APP_DIR
+            tar -xzf prebuilt/frontend_dist.tar.gz -C prebuilt/dist
+            rm -f prebuilt/frontend_dist.tar.gz
+
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.prebuilt.yml up -d --build
+
+            # Sync shared host Caddy config if deploy/ets-toeic.caddy changed
+            if [ -f /opt/alumnect/conf.d/ets-toeic.caddy ] && ! cmp -s deploy/ets-toeic.caddy /opt/alumnect/conf.d/ets-toeic.caddy; then
+              echo '==> Updating shared alumnect-caddy config'
+              cp deploy/ets-toeic.caddy /opt/alumnect/conf.d/ets-toeic.caddy
+              docker exec alumnect-caddy caddy validate --config /etc/caddy/Caddyfile
+              docker exec alumnect-caddy caddy reload --config /etc/caddy/Caddyfile
+            fi
+
+            # Reclaim prebuilt staging & dangling build layers so 20GB VPS disk stays healthy
+            rm -rf prebuilt
+            docker builder prune -f >/dev/null || true
+            docker image prune -f >/dev/null || true
+
+            echo '==> Container status:'
+            docker ps --filter 'name=ets-toeic' --format 'table {{.Names}}\t{{.Status}}'
+            df -h /
+          "
+
+      - name: Smoke test live production URL
+        run: |
+          echo "==> Waiting for https://toeic.adora.io.vn/api/v1/health ..."
+          for i in $(seq 1 12); do
+            if curl -fsS https://toeic.adora.io.vn/api/v1/health | grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"'; then
+              echo "Backend health OK!"
+              curl -fsSI https://toeic.adora.io.vn/ | head -n 5
+              exit 0
+            fi
+            echo "Attempt $i/12 not ready yet, waiting 5s..."
+            sleep 5
+          done
+          echo "::error::Health check failed after 60s!"
+          exit 1
