@@ -5,13 +5,15 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Headphones,
+  Layers,
+  LogOut,
+  Search,
   ShieldAlert,
   Upload,
   Users,
-  VolumeX,
 } from 'lucide-react';
 import { api } from '@/api/client';
+import { resolveMediaUrl, SHARED_CONSTANTS } from '@/config/shared';
 import { TestSummaryDto, UserDto } from '@/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
@@ -20,22 +22,38 @@ import {
   PhationButton,
   SegmentedPill,
   SheetModal,
+  SpotlightCard,
   StaggerItem,
 } from '@/motion/PhationPrimitives';
 import { PhationSelect } from '@/components/PhationSelect';
 import { PaginationBar } from '@/components/PaginationBar';
 
+function getInitials(name?: string | null): string {
+  if (!name) return 'U';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'U';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 export function AdminPage() {
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pushToast = useToastStore((s) => s.push);
 
   const [tab, setTab] = useState<'tests' | 'users'>('tests');
-  const [missingAudioOnly, setMissingAudioOnly] = useState(false);
+
+  // Tests filters & pagination
+  const [testQuery, setTestQuery] = useState('');
   const [yearFilter, setYearFilter] = useState<number>(0);
+  const [visibilityFilter, setVisibilityFilter] = useState<'all' | 'published' | 'hidden'>('all');
   const [testPage, setTestPage] = useState(1);
   const [testPageSize, setTestPageSize] = useState(15);
+
+  // Users filters & pagination
+  const [userQuery, setUserQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'' | 'ADMIN' | 'USER'>('');
   const [userPage, setUserPage] = useState(1);
   const [userPageSize, setUserPageSize] = useState(15);
 
@@ -53,29 +71,54 @@ export function AdminPage() {
     enabled: isAdmin,
   });
 
-  const { data: tests = [] } = useQuery({
+  const { data: tests = [], isLoading: loadingTests } = useQuery({
     queryKey: ['admin-tests'],
     queryFn: api.adminTests,
     enabled: isAdmin,
   });
 
-  const { data: users = [] } = useQuery({
+  const { data: users = [], isLoading: loadingUsers } = useQuery({
     queryKey: ['admin-users'],
     queryFn: api.adminUsers,
     enabled: isAdmin && tab === 'users',
   });
 
   const filteredTests = useMemo(() => {
+    const q = testQuery.trim().toLowerCase();
     return tests.filter((t) => {
       if (yearFilter !== 0 && t.year !== yearFilter) return false;
-      if (missingAudioOnly && t.hasAudio) return false;
+      if (visibilityFilter === 'published' && !t.published) return false;
+      if (visibilityFilter === 'hidden' && t.published) return false;
+      if (q) {
+        const cleanTitle = t.title.replace(/^ETS\s+/i, '').toLowerCase();
+        if (!cleanTitle.includes(q) && !String(t.year).includes(q) && !`test ${t.testNumber}`.includes(q)) {
+          return false;
+        }
+      }
       return true;
     });
-  }, [tests, yearFilter, missingAudioOnly]);
+  }, [tests, testQuery, yearFilter, visibilityFilter]);
+
+  const filteredUsers = useMemo(() => {
+    const q = userQuery.trim().toLowerCase();
+    return users.filter((u) => {
+      if (roleFilter && u.role !== roleFilter) return false;
+      if (q) {
+        const matchName = (u.fullName || '').toLowerCase().includes(q);
+        const matchEmail = (u.email || '').toLowerCase().includes(q);
+        if (!matchName && !matchEmail) return false;
+      }
+      return true;
+    });
+  }, [users, userQuery, roleFilter]);
 
   useEffect(() => {
     setTestPage(1);
-  }, [yearFilter, missingAudioOnly, testPageSize]);
+  }, [testQuery, yearFilter, visibilityFilter, testPageSize]);
+
+  useEffect(() => {
+    setUserPage(1);
+  }, [userQuery, roleFilter, userPageSize]);
 
   const pagedTests = useMemo(
     () => filteredTests.slice((testPage - 1) * testPageSize, testPage * testPageSize),
@@ -83,16 +126,16 @@ export function AdminPage() {
   );
 
   const pagedUsers = useMemo(
-    () => users.slice((userPage - 1) * userPageSize, userPage * userPageSize),
-    [users, userPage, userPageSize]
+    () => filteredUsers.slice((userPage - 1) * userPageSize, userPage * userPageSize),
+    [filteredUsers, userPage, userPageSize]
   );
 
   if (!isAdmin) {
     return (
       <div className="max-w-lg mx-auto px-4 py-20 text-center space-y-4">
-        <ShieldAlert className="w-12 h-12 text-red-500 mx-auto" />
-        <h1 className="text-2xl font-extrabold text-slate-900">Khu vực chỉ dành cho Quản trị viên</h1>
-        <p className="text-sm text-slate-600">Vui lòng đăng nhập bằng tài khoản ADMIN để quản lý bộ đề và tải lên Audio.</p>
+        <ShieldAlert className="w-12 h-12 text-[#c4332b] mx-auto" />
+        <h1 className="text-2xl font-extrabold text-[#14161a]">Khu vực chỉ dành cho Quản trị viên</h1>
+        <p className="text-sm text-[#525866]">Vui lòng đăng nhập bằng tài khoản ADMIN để tiếp tục.</p>
         <PhationButton onClick={() => navigate('/auth')}>Đi tới trang Đăng nhập</PhationButton>
       </div>
     );
@@ -100,8 +143,9 @@ export function AdminPage() {
 
   const handleTogglePublish = async (t: TestSummaryDto) => {
     try {
+      const displayTitle = t.title.replace(/^ETS\s+/i, '');
       await api.adminUpdateTest(t.id, { published: !t.published });
-      pushToast(`Đã ${!t.published ? 'công khai' : 'ẩn'} ${t.title}`, 'success');
+      pushToast(`Đã ${!t.published ? 'công khai' : 'ẩn'} ${displayTitle}`, 'success');
       queryClient.invalidateQueries({ queryKey: ['admin-tests'] });
       queryClient.invalidateQueries({ queryKey: ['tests'] });
     } catch (e: any) {
@@ -116,7 +160,7 @@ export function AdminPage() {
     try {
       const partNum = uploadPart === 'full' ? undefined : Number(uploadPart);
       await api.adminUploadAudio(uploadTarget.id, uploadFile, partNum);
-      pushToast(`Đã tải lên Audio cho ${uploadTarget.title}!`, 'success');
+      pushToast(`Đã cập nhật Audio cho ${uploadTarget.title.replace(/^ETS\s+/i, '')}`, 'success');
       setUploadTarget(null);
       setUploadFile(null);
       queryClient.invalidateQueries({ queryKey: ['admin-tests'] });
@@ -139,215 +183,181 @@ export function AdminPage() {
     }
   };
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div>
-        <h1 className="text-3xl font-extrabold text-slate-900">Bảng điều khiển Quản trị (Admin)</h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Quản lý kho 85 bộ đề TOEIC, kho Audio Cloudflare R2, Nghe chép chính tả và người dùng.
-        </p>
-      </div>
+  const yearOptions = [
+    { value: 0, label: 'Tất cả năm' },
+    ...[...SHARED_CONSTANTS.years].reverse().map((y) => ({ value: y, label: `Năm ${y}` })),
+  ];
 
-      {/* KPI Strip */}
+  const handleLogout = () => {
+    logout();
+    queryClient.clear();
+    pushToast('Đã đăng xuất', 'info');
+    navigate('/auth', { replace: true });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#fafafa]">
+      {/* Dedicated Standalone Admin Header */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#e6e7eb]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src="/icon-192.png"
+              alt="TOEIC"
+              className="w-8 h-8 rounded-lg object-cover shadow-xs shrink-0"
+            />
+            <span className="font-extrabold text-[#14161a] text-[16px] tracking-tight">TOEIC</span>
+            <span className="text-[10.5px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#14161a] text-white">
+              ADMIN
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="hidden sm:inline text-xs font-medium text-[#525866] max-w-[200px] truncate">
+              {user?.email}
+            </span>
+            <PhationButton
+              variant="secondary"
+              size="sm"
+              className="text-[#c4332b] hover:bg-[#fdecec] hover:border-[#f5b4b0]"
+              onClick={handleLogout}
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Đăng xuất</span>
+            </PhationButton>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 sm:space-y-6">
+        {/* Workspace Title & Tabs */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Quản trị</h1>
+
+          <SegmentedPill
+            layoutId="admin-tabs"
+            scrollable
+            className="w-full sm:w-auto"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'tests', label: 'Bộ đề' },
+              { value: 'users', label: 'Người dùng' },
+            ]}
+          />
+        </div>
+
+      {/* 3 Core KPI Cards */}
       {overview && (
-        <div className="space-y-3">
-          {overview.r2Enabled && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#e9f7ee] border border-[#9fd7b5] text-xs text-[#147a4c]">
-              <span className="font-bold">
-                Cloudflare R2 Audio CDN đang hoạt động · {overview.testsWithQuestionAudio}/{overview.totalTests} đề có Audio từng câu ·{' '}
-                {overview.testsWithDictation}/{overview.totalTests} đề Nghe chép ({overview.totalDictationSegments.toLocaleString()} câu thoại)
-              </span>
-              {overview.r2PublicUrl && <span className="font-mono text-[11px]">{overview.r2PublicUrl}</span>}
-            </div>
-          )}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-            {[
-              { label: 'Tổng bộ đề', val: overview.totalTests },
-              { label: 'Đã có Audio', val: overview.testsWithAudio },
-              { label: 'Nghe chép (đề)', val: overview.testsWithDictation },
-              { label: 'Tổng câu hỏi', val: overview.totalQuestions },
-              { label: 'Mục từ vựng', val: overview.totalVocabEntries },
-              { label: 'Người dùng', val: overview.totalUsers },
-            ].map((k, idx) => (
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          {[
+            {
+              label: 'Người dùng',
+              val: overview.totalUsers,
+              icon: Users,
+              color: 'text-[#1849a9] bg-[#eef4ff]',
+            },
+            {
+              label: 'Bộ đề',
+              val: overview.totalTests,
+              icon: Layers,
+              color: 'text-[#14161a] bg-[#f2f3f5]',
+            },
+            {
+              label: 'Lượt nộp bài',
+              val: overview.totalSubmittedAttempts,
+              icon: CheckCircle2,
+              color: 'text-[#147a4c] bg-[#e9f7ee]',
+            },
+          ].map((k, idx) => {
+            const Icon = k.icon;
+            return (
               <StaggerItem key={k.label} index={idx}>
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-                  <div className="text-[11px] font-bold uppercase text-slate-500">{k.label}</div>
-                  <div className="text-2xl font-extrabold text-slate-900 mt-1">
+                <SpotlightCard className="p-3.5 sm:p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#525866] leading-snug">{k.label}</span>
+                    <div className={`w-8 h-8 rounded-lg ${k.color} hidden sm:flex items-center justify-center shrink-0`}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-[#14161a] mt-2 tabular-nums">
                     <DigitRoll value={k.val} />
                   </div>
-                </div>
+                </SpotlightCard>
               </StaggerItem>
-            ))}
-          </div>
+            );
+          })}
         </div>
       )}
 
-      {/* Year Audio Coverage Overview */}
-      {overview && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-5">
-          <h2 className="text-sm font-bold text-slate-800 mb-3">Độ phủ Audio MP3 theo từng năm</h2>
-          <div className="flex overflow-x-auto no-scrollbar gap-2.5 pb-1 sm:grid sm:grid-cols-5 lg:grid-cols-9 sm:overflow-visible">
-            {overview.coverageByYear.map((c) => {
-              const pct = c.totalTests > 0 ? Math.round((c.testsWithAudio / c.totalTests) * 100) : 0;
-              return (
-                <button
-                  key={c.year}
-                  type="button"
-                  onClick={() => setYearFilter(yearFilter === c.year ? 0 : c.year)}
-                  className={`shrink-0 w-[96px] sm:w-auto p-3 rounded-xl border text-left cursor-pointer transition-all ${
-                    yearFilter === c.year ? 'border-[#1849a9] bg-[#eef4ff]' : 'border-[#e6e7eb] bg-[#fafafa] hover:bg-[#f2f3f5]'
-                  }`}
-                >
-                  <div className="font-extrabold text-sm text-slate-900">{c.year}</div>
-                  <div className="text-xs font-semibold text-slate-600 tabular-nums mt-0.5">
-                    {c.testsWithAudio}/{c.totalTests} đề
-                  </div>
-                  <div className="h-1.5 rounded-full bg-slate-200 mt-2 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${pct === 100 ? 'bg-emerald-500' : pct > 0 ? 'bg-amber-500' : 'bg-rose-400'}`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <SegmentedPill
-        layoutId="admin-tabs"
-        scrollable
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: 'tests', label: 'Quản lý Bộ đề & Upload Audio', badge: tests.length },
-          { value: 'users', label: 'Quản lý Người dùng', badge: overview?.totalUsers },
-        ]}
-      />
-
+      {/* TAB 1: Tests Management */}
       {tab === 'tests' && (
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-          <div className="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setMissingAudioOnly((v) => !v)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                  missingAudioOnly
-                    ? 'bg-amber-50 border-amber-300 text-amber-800'
-                    : 'bg-white border-slate-200 text-slate-700'
-                }`}
-              >
-                {missingAudioOnly ? 'Đang lọc: Chỉ đề thiếu Audio' : 'Lọc đề thiếu Audio'}
-              </button>
-              {yearFilter !== 0 && (
-                <button
-                  type="button"
-                  onClick={() => setYearFilter(0)}
-                  className="text-xs font-semibold text-blue-700 hover:underline cursor-pointer"
-                >
-                  Xóa lọc năm ({yearFilter})
-                </button>
-              )}
+        <div className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-2xs">
+          {/* Toolbar: Search + Year + Visibility */}
+          <div className="p-3.5 sm:px-5 sm:py-4 border-b border-[#f0f1f4] flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div className="relative flex-1 sm:max-w-xs">
+              <Search className="w-4 h-4 text-[#6e7687] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={testQuery}
+                onChange={(e) => setTestQuery(e.target.value)}
+                placeholder="Tìm bộ đề..."
+                className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#e6e7eb] rounded-xl text-[#14161a] placeholder:text-[#6e7687] focus:outline-none focus:ring-2 focus:ring-[#1849a9]"
+              />
             </div>
-            <span className="text-xs text-slate-500 font-semibold">{filteredTests.length} bộ đề</span>
+
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:ml-auto">
+              <PhationSelect
+                value={yearFilter}
+                onChange={(v) => setYearFilter(Number(v))}
+                ariaLabel="Lọc theo năm"
+                className="w-full sm:w-36"
+                options={yearOptions}
+              />
+              <PhationSelect
+                value={visibilityFilter}
+                onChange={(v) => setVisibilityFilter(v as 'all' | 'published' | 'hidden')}
+                ariaLabel="Lọc trạng thái hiển thị"
+                align="right"
+                className="w-full sm:w-40"
+                options={[
+                  { value: 'all', label: 'Mọi trạng thái' },
+                  { value: 'published', label: 'Công khai' },
+                  { value: 'hidden', label: 'Đang ẩn' },
+                ]}
+              />
+            </div>
           </div>
 
-          {/* Mobile Card List for Admin Tests */}
-          <div className="md:hidden divide-y divide-[#f0f1f4]">
-            {pagedTests.map((t) => (
-              <div key={t.id} className="p-4 space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-bold text-[#14161a] text-sm">{t.title}</div>
-                    <div className="text-xs text-[#6e7687] mt-0.5">{t.totalQuestions} câu</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleTogglePublish(t)}
-                    className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0 ${
-                      t.published ? 'bg-[#eef4ff] text-[#1849a9]' : 'bg-[#f2f3f5] text-[#6e7687]'
-                    }`}
-                  >
-                    {t.published ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                    <span>{t.published ? 'Công khai' : 'Ẩn'}</span>
-                  </button>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  {t.hasAudio ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#147a4c] bg-[#e9f7ee] px-2.5 py-1 rounded-full">
-                      <Headphones className="w-3.5 h-3.5" />
-                      {t.audioFullUrl ? 'Full MP3' : 'Part MP3'}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b45309] bg-[#fef7e6] px-2.5 py-1 rounded-full">
-                      <VolumeX className="w-3.5 h-3.5" /> Thiếu Audio
-                    </span>
-                  )}
-                  <PhationButton
-                    size="sm"
-                    variant={t.hasAudio ? 'secondary' : 'primary'}
-                    onClick={() => {
-                      setUploadTarget(t);
-                      setUploadPart('full');
-                      setUploadFile(null);
-                    }}
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{t.hasAudio ? 'Đổi Audio' : 'Upload MP3'}</span>
-                  </PhationButton>
-                </div>
-              </div>
-            ))}
-          </div>
+          {loadingTests ? (
+            <div className="p-10 text-center text-sm text-[#6e7687]">Đang tải danh sách bộ đề...</div>
+          ) : filteredTests.length === 0 ? (
+            <div className="p-10 text-center text-sm text-[#6e7687]">Không tìm thấy bộ đề phù hợp.</div>
+          ) : (
+            <>
+              {/* Mobile Card List */}
+              <div className="md:hidden divide-y divide-[#f0f1f4]">
+                {pagedTests.map((t) => {
+                  const displayTitle = t.title.replace(/^ETS\s+/i, '');
+                  return (
+                    <div key={t.id} className="p-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-bold text-[#14161a] text-sm truncate">{displayTitle}</div>
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePublish(t)}
+                          className={`mt-1.5 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg cursor-pointer ${
+                            t.published ? 'bg-[#eef4ff] text-[#1849a9]' : 'bg-[#f2f3f5] text-[#6e7687]'
+                          }`}
+                        >
+                          {t.published ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                          <span>{t.published ? 'Công khai' : 'Đang ẩn'}</span>
+                        </button>
+                      </div>
 
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
-                <tr>
-                  <th className="px-5 py-3">Bộ đề</th>
-                  <th className="px-5 py-3">Trạng thái Audio</th>
-                  <th className="px-5 py-3">Hiển thị</th>
-                  <th className="px-5 py-3 text-right">Hành động</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {pagedTests.map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-50/50">
-                    <td className="px-5 py-3 font-bold text-slate-900">
-                      {t.title}
-                      <span className="ml-2 text-xs font-normal text-slate-400">({t.totalQuestions} câu)</span>
-                    </td>
-                    <td className="px-5 py-3">
-                      {t.hasAudio ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                          <Headphones className="w-3.5 h-3.5" />
-                          {t.audioFullUrl ? 'Full MP3' : 'Part MP3'}
-                          {Object.keys(t.audioPartUrls || {}).length > 0 && ` (+${Object.keys(t.audioPartUrls).length} Part)`}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full">
-                          <VolumeX className="w-3.5 h-3.5" /> Chưa có Audio
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3">
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePublish(t)}
-                        className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer ${
-                          t.published ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'
-                        }`}
-                      >
-                        {t.published ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                        <span>{t.published ? 'Công khai' : 'Đang ẩn'}</span>
-                      </button>
-                    </td>
-                    <td className="px-5 py-3 text-right">
                       <PhationButton
                         size="sm"
-                        variant={t.hasAudio ? 'secondary' : 'primary'}
+                        variant="secondary"
                         onClick={() => {
                           setUploadTarget(t);
                           setUploadPart('full');
@@ -355,149 +365,288 @@ export function AdminPage() {
                         }}
                       >
                         <Upload className="w-3.5 h-3.5" />
-                        <span>{t.hasAudio ? 'Cập nhật Audio' : 'Upload bù MP3'}</span>
+                        <span>Audio</span>
                       </PhationButton>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="px-5 py-3.5 border-t border-slate-100">
-            <PaginationBar
-              page={testPage}
-              totalPages={Math.max(1, Math.ceil(filteredTests.length / testPageSize))}
-              totalItems={filteredTests.length}
-              pageSize={testPageSize}
-              onPageChange={setTestPage}
-              pageSizeOptions={[15, 30, 50]}
-              onPageSizeChange={setTestPageSize}
-              itemLabel="bộ đề"
-            />
-          </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-[#fafafa] text-xs font-bold uppercase text-[#6e7687] border-b border-[#e6e7eb]">
+                    <tr>
+                      <th className="px-5 py-3">Bộ đề</th>
+                      <th className="px-5 py-3">Hiển thị</th>
+                      <th className="px-5 py-3 text-right">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#f0f1f4]">
+                    {pagedTests.map((t) => {
+                      const displayTitle = t.title.replace(/^ETS\s+/i, '');
+                      return (
+                        <tr key={t.id} className="hover:bg-[#fafafa] transition-colors">
+                          <td className="px-5 py-3 font-semibold text-[#14161a]">{displayTitle}</td>
+                          <td className="px-5 py-3">
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePublish(t)}
+                              className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
+                                t.published
+                                  ? 'bg-[#eef4ff] text-[#1849a9] hover:bg-[#dbe6fe]'
+                                  : 'bg-[#f2f3f5] text-[#6e7687] hover:bg-[#e6e7eb]'
+                              }`}
+                            >
+                              {t.published ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                              <span>{t.published ? 'Công khai' : 'Đang ẩn'}</span>
+                            </button>
+                          </td>
+                          <td className="px-5 py-3 text-right">
+                            <PhationButton
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => {
+                                setUploadTarget(t);
+                                setUploadPart('full');
+                                setUploadFile(null);
+                              }}
+                            >
+                              <Upload className="w-3.5 h-3.5" />
+                              <span>Đổi Audio</span>
+                            </PhationButton>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="px-4 sm:px-5 py-3.5 border-t border-[#f0f1f4]">
+                <PaginationBar
+                  page={testPage}
+                  totalPages={Math.max(1, Math.ceil(filteredTests.length / testPageSize))}
+                  totalItems={filteredTests.length}
+                  pageSize={testPageSize}
+                  onPageChange={setTestPage}
+                  pageSizeOptions={[15, 30, 50]}
+                  onPageSizeChange={setTestPageSize}
+                  itemLabel="bộ đề"
+                />
+              </div>
+            </>
+          )}
         </div>
       )}
 
+      {/* TAB 2: Users Management */}
       {tab === 'users' && (
         <div className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-2xs">
-          {/* Mobile Card List for Admin Users */}
-          <div className="md:hidden divide-y divide-[#f0f1f4]">
-            {pagedUsers.map((u) => (
-              <div key={u.id} className="p-4 space-y-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-bold text-[#14161a] text-sm truncate">{u.fullName}</div>
-                    <div className="text-xs text-[#6e7687] truncate">{u.email}</div>
-                  </div>
-                  <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                      u.enabled ? 'bg-[#e9f7ee] text-[#147a4c]' : 'bg-[#fdecec] text-[#c4332b]'
-                    }`}
-                  >
-                    {u.enabled ? 'Hoạt động' : 'Đã khóa'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-semibold px-2 py-0.5 rounded bg-[#f2f3f5] text-[#14161a]">
-                      {u.role}
-                    </span>
-                    <span className="text-[#525866] tabular-nums">Mục tiêu {u.targetScore}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleUser(u, u.role === 'ADMIN' ? 'USER' : 'ADMIN', u.enabled)}
-                      className="font-semibold text-[#1849a9] cursor-pointer py-1"
-                    >
-                      Đổi quyền
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleUser(u, u.role, !u.enabled)}
-                      className="font-semibold text-[#c4332b] cursor-pointer py-1"
-                    >
-                      {u.enabled ? 'Khóa' : 'Mở khóa'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
+          {/* Toolbar: Search + Role Filter */}
+          <div className="p-3.5 sm:px-5 sm:py-4 border-b border-[#f0f1f4] flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div className="relative flex-1 sm:max-w-xs">
+              <Search className="w-4 h-4 text-[#6e7687] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={userQuery}
+                onChange={(e) => setUserQuery(e.target.value)}
+                placeholder="Tìm tên hoặc email..."
+                className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#e6e7eb] rounded-xl text-[#14161a] placeholder:text-[#6e7687] focus:outline-none focus:ring-2 focus:ring-[#1849a9]"
+              />
+            </div>
+
+            <div className="sm:ml-auto">
+              <PhationSelect
+                value={roleFilter}
+                onChange={(v) => setRoleFilter(v as '' | 'ADMIN' | 'USER')}
+                ariaLabel="Lọc theo vai trò"
+                align="right"
+                className="w-full sm:w-40"
+                options={[
+                  { value: '', label: 'Mọi vai trò' },
+                  { value: 'ADMIN', label: 'ADMIN' },
+                  { value: 'USER', label: 'USER' },
+                ]}
+              />
+            </div>
           </div>
 
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
-                <tr>
-                  <th className="px-5 py-3">Người dùng</th>
-                  <th className="px-5 py-3">Mục tiêu</th>
-                  <th className="px-5 py-3">Vai trò</th>
-                  <th className="px-5 py-3">Trạng thái</th>
-                  <th className="px-5 py-3 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {pagedUsers.map((u) => (
-                  <tr key={u.id}>
-                    <td className="px-5 py-3">
-                      <div className="font-bold text-slate-900">{u.fullName}</div>
-                      <div className="text-xs text-slate-500">{u.email}</div>
-                    </td>
-                    <td className="px-5 py-3 font-semibold tabular-nums">{u.targetScore}</td>
-                    <td className="px-5 py-3">
-                      <span
-                        className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-                          u.role === 'ADMIN' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'
-                        }`}
-                      >
-                        {u.role}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3">
-                      <span
-                        className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-                          u.enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
-                        }`}
-                      >
-                        {u.enabled ? 'Hoạt động' : 'Đã khóa'}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3 text-right space-x-2">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleUser(u, u.role === 'ADMIN' ? 'USER' : 'ADMIN', u.enabled)}
-                        className="text-xs font-bold text-blue-700 hover:underline cursor-pointer"
-                      >
-                        Đổi quyền
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleToggleUser(u, u.role, !u.enabled)}
-                        className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
-                      >
-                        {u.enabled ? 'Khóa' : 'Mở khóa'}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="px-5 py-3.5 border-t border-slate-100">
-            <PaginationBar
-              page={userPage}
-              totalPages={Math.max(1, Math.ceil(users.length / userPageSize))}
-              totalItems={users.length}
-              pageSize={userPageSize}
-              onPageChange={setUserPage}
-              pageSizeOptions={[15, 30, 50]}
-              onPageSizeChange={(n) => {
-                setUserPageSize(n);
-                setUserPage(1);
-              }}
-              itemLabel="người dùng"
-            />
-          </div>
+          {loadingUsers ? (
+            <div className="p-10 text-center text-sm text-[#6e7687]">Đang tải danh sách người dùng...</div>
+          ) : filteredUsers.length === 0 ? (
+            <div className="p-10 text-center text-sm text-[#6e7687]">Không tìm thấy người dùng phù hợp.</div>
+          ) : (
+            <>
+              {/* Mobile Card List */}
+              <div className="md:hidden divide-y divide-[#f0f1f4]">
+                {pagedUsers.map((u) => {
+                  const isSelf = u.id === user?.id;
+                  const avatar = resolveMediaUrl(u.avatarUrl);
+                  return (
+                    <div key={u.id} className="p-4 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-[#eef4ff] text-[#1849a9] text-xs font-bold flex items-center justify-center overflow-hidden shrink-0 border border-[#e6e7eb]">
+                            {avatar ? (
+                              <img src={avatar} alt={u.fullName} className="w-full h-full object-cover" />
+                            ) : (
+                              <span>{getInitials(u.fullName)}</span>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#14161a] text-sm truncate flex items-center gap-1.5">
+                              <span className="truncate">{u.fullName}</span>
+                              {isSelf && (
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#f2f3f5] text-[#525866] shrink-0">
+                                  Bạn
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs text-[#6e7687] truncate">{u.email}</div>
+                          </div>
+                        </div>
+                        <span
+                          className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                            u.enabled ? 'bg-[#e9f7ee] text-[#147a4c]' : 'bg-[#fdecec] text-[#c4332b]'
+                          }`}
+                        >
+                          {u.enabled ? 'Hoạt động' : 'Đã khóa'}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 text-xs pt-0.5">
+                        <span
+                          className={`font-mono font-semibold px-2 py-0.5 rounded ${
+                            u.role === 'ADMIN' ? 'bg-[#14161a] text-white' : 'bg-[#f2f3f5] text-[#525866]'
+                          }`}
+                        >
+                          {u.role}
+                        </span>
+                        {!isSelf && (
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleUser(u, u.role === 'ADMIN' ? 'USER' : 'ADMIN', u.enabled)}
+                              className="font-semibold text-[#1849a9] cursor-pointer py-1"
+                            >
+                              Đổi quyền
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleUser(u, u.role, !u.enabled)}
+                              className="font-semibold text-[#c4332b] cursor-pointer py-1"
+                            >
+                              {u.enabled ? 'Khóa' : 'Mở khóa'}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-[#fafafa] text-xs font-bold uppercase text-[#6e7687] border-b border-[#e6e7eb]">
+                    <tr>
+                      <th className="px-5 py-3">Người dùng</th>
+                      <th className="px-5 py-3">Vai trò</th>
+                      <th className="px-5 py-3">Trạng thái</th>
+                      <th className="px-5 py-3 text-right">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#f0f1f4]">
+                    {pagedUsers.map((u) => {
+                      const isSelf = u.id === user?.id;
+                      const avatar = resolveMediaUrl(u.avatarUrl);
+                      return (
+                        <tr key={u.id} className="hover:bg-[#fafafa] transition-colors">
+                          <td className="px-5 py-3">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-lg bg-[#eef4ff] text-[#1849a9] text-xs font-bold flex items-center justify-center overflow-hidden shrink-0 border border-[#e6e7eb]">
+                                {avatar ? (
+                                  <img src={avatar} alt={u.fullName} className="w-full h-full object-cover" />
+                                ) : (
+                                  <span>{getInitials(u.fullName)}</span>
+                                )}
+                              </div>
+                              <div>
+                                <div className="font-semibold text-[#14161a] flex items-center gap-1.5">
+                                  <span>{u.fullName}</span>
+                                  {isSelf && (
+                                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#f2f3f5] text-[#525866]">
+                                      Bạn
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-xs text-[#6e7687]">{u.email}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-5 py-3">
+                            <span
+                              className={`text-xs font-mono font-semibold px-2 py-0.5 rounded ${
+                                u.role === 'ADMIN' ? 'bg-[#14161a] text-white' : 'bg-[#f2f3f5] text-[#525866]'
+                              }`}
+                            >
+                              {u.role}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3">
+                            <span
+                              className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                                u.enabled ? 'bg-[#e9f7ee] text-[#147a4c]' : 'bg-[#fdecec] text-[#c4332b]'
+                              }`}
+                            >
+                              {u.enabled ? 'Hoạt động' : 'Đã khóa'}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3 text-right">
+                            {isSelf ? (
+                              <span className="text-xs text-[#9aa2b1]">—</span>
+                            ) : (
+                              <div className="inline-flex items-center gap-3">
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleUser(u, u.role === 'ADMIN' ? 'USER' : 'ADMIN', u.enabled)}
+                                  className="text-xs font-semibold text-[#1849a9] hover:underline cursor-pointer"
+                                >
+                                  Đổi quyền
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleUser(u, u.role, !u.enabled)}
+                                  className="text-xs font-semibold text-[#c4332b] hover:underline cursor-pointer"
+                                >
+                                  {u.enabled ? 'Khóa' : 'Mở khóa'}
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="px-4 sm:px-5 py-3.5 border-t border-[#f0f1f4]">
+                <PaginationBar
+                  page={userPage}
+                  totalPages={Math.max(1, Math.ceil(filteredUsers.length / userPageSize))}
+                  totalItems={filteredUsers.length}
+                  pageSize={userPageSize}
+                  onPageChange={setUserPage}
+                  pageSizeOptions={[15, 30, 50]}
+                  onPageSizeChange={setUserPageSize}
+                  itemLabel="người dùng"
+                />
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -505,49 +654,49 @@ export function AdminPage() {
       <SheetModal
         open={!!uploadTarget}
         onClose={() => setUploadTarget(null)}
-        title={`Upload Audio MP3 · ${uploadTarget?.title || ''}`}
-        subtitle="File âm thanh sẽ được lưu trực tiếp lên Cloudflare R2 CDN (hoặc đĩa cục bộ nếu chưa cấu hình R2)"
+        title={`Cập nhật Audio · ${uploadTarget?.title.replace(/^ETS\s+/i, '') || ''}`}
       >
         <form onSubmit={handleAudioUpload} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">Loại Audio</label>
+            <label className="block text-xs font-semibold text-[#14161a] mb-1.5">Phạm vi Audio</label>
             <PhationSelect
               value={uploadPart}
               onChange={(v) => setUploadPart(String(v))}
-              ariaLabel="Loại Audio"
+              ariaLabel="Phạm vi Audio"
               className="w-full"
               options={[
-                { value: 'full', label: 'Full Listening Audio (Part 1–4)' },
-                { value: '1', label: 'Riêng Part 1' },
-                { value: '2', label: 'Riêng Part 2' },
-                { value: '3', label: 'Riêng Part 3' },
-                { value: '4', label: 'Riêng Part 4' },
+                { value: 'full', label: 'Full Listening (Part 1–4)' },
+                { value: '1', label: 'Part 1' },
+                { value: '2', label: 'Part 2' },
+                { value: '3', label: 'Part 3' },
+                { value: '4', label: 'Part 4' },
               ]}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">Chọn tệp MP3 / M4A / OGG (tối đa 100 MB)</label>
+            <label className="block text-xs font-semibold text-[#14161a] mb-1.5">Tệp âm thanh (MP3 / M4A / OGG)</label>
             <input
               type="file"
               accept="audio/*,.mp3,.m4a,.ogg,.wav"
               required
               onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-              className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-2"
+              className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs font-semibold file:bg-[#eef4ff] file:text-[#1849a9] hover:file:bg-[#dbe6fe] border border-[#e6e7eb] rounded-xl p-2"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <PhationButton variant="secondary" type="button" onClick={() => setUploadTarget(null)}>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+            <PhationButton variant="secondary" type="button" className="w-full sm:w-auto" onClick={() => setUploadTarget(null)}>
               Hủy
             </PhationButton>
-            <PhationButton type="submit" loading={uploading} disabled={!uploadFile}>
+            <PhationButton type="submit" className="w-full sm:w-auto" loading={uploading} disabled={!uploadFile}>
               <Upload className="w-4 h-4" />
-              <span>Tải lên ngay</span>
+              <span>Tải lên</span>
             </PhationButton>
           </div>
         </form>
       </SheetModal>
+      </div>
     </div>
   );
 }

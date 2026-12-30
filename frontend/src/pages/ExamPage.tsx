@@ -593,9 +593,9 @@ export function ExamPage() {
                       key={g.id}
                       className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-xs grid grid-cols-1 xl:grid-cols-12"
                     >
-                      {/* Left Passage Pane — bounded scrollable height + collapse toggle on mobile */}
-                      <div className="xl:col-span-6 p-3 sm:p-5 bg-[#fafafa] border-b xl:border-b-0 xl:border-r border-[#e6e7eb] xl:max-h-[75vh] xl:overflow-y-auto space-y-3 sm:space-y-4">
-                        <div className="flex items-center justify-between gap-2 sticky top-0 bg-[#fafafa]/95 backdrop-blur py-1 z-10 border-b border-[#e6e7eb]">
+                      {/* Left Passage Pane — dedicated non-scrolling header + scrollable passage body so header NEVER overlaps text */}
+                      <div className="xl:col-span-6 flex flex-col bg-[#fafafa] border-b xl:border-b-0 xl:border-r border-[#e6e7eb] xl:max-h-[75vh]">
+                        <div className="shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 sm:py-3 bg-[#fafafa] border-b border-[#e6e7eb]">
                           <span className="text-xs font-bold text-[#1849a9] truncate">
                             {g.instruction || `Questions ${g.questionStart}–${g.questionEnd}`}
                           </span>
@@ -639,7 +639,7 @@ export function ExamPage() {
                         </div>
 
                         {!isPassageCollapsed && (
-                          <div className="space-y-3 max-h-[46dvh] overflow-y-auto overscroll-contain xl:max-h-none xl:overflow-visible pr-0.5 xl:pr-0">
+                          <div className="flex-1 min-h-0 p-3 sm:p-5 space-y-3 sm:space-y-4 max-h-[46dvh] xl:max-h-none overflow-y-auto overscroll-contain">
                             {passages.map((pText, idx) => (
                               <div
                                 key={idx}

@@ -9,7 +9,6 @@ import {
   Layers,
   LogIn,
   Search,
-  ShieldCheck,
   StickyNote,
   User as UserIcon,
 } from 'lucide-react';
@@ -46,10 +45,7 @@ export function Navbar() {
     staleTime: 20_000,
   });
 
-  const items =
-    user?.role === 'ADMIN'
-      ? [...NAV_ITEMS, { to: '/admin', label: 'Quản trị', icon: ShieldCheck }]
-      : NAV_ITEMS;
+  const items = NAV_ITEMS;
 
   // Phation `shrink-header` scroll state
   useEffect(() => {
@@ -226,11 +222,6 @@ export function Navbar() {
                 <span className="font-semibold max-w-[130px] truncate text-xs">
                   {user.fullName}
                 </span>
-                {user.role === 'ADMIN' && (
-                  <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#14161a] text-white">
-                    ADMIN
-                  </span>
-                )}
               </Link>
             ) : (
               <PhationButton variant="primary" size="sm" onClick={() => navigate('/auth')}>

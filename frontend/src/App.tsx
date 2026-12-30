@@ -31,7 +31,9 @@ const queryClient = new QueryClient({
 function AppShell() {
   const { pathname } = useLocation();
   const isExam = pathname.startsWith('/exam/');
+  const isAdminRoute = pathname.startsWith('/admin');
   const userId = useAuthStore((s) => s.user?.id ?? null);
+  const isAdminUser = useAuthStore((s) => s.user?.role === 'ADMIN');
   const prevUserIdRef = useRef<number | null>(userId);
 
   // Whenever auth identity changes (guest <-> user or switching accounts), wipe React Query cache
@@ -43,10 +45,10 @@ function AppShell() {
     }
   }, [userId]);
 
-  // Silently record today's login check-in (Asia/Ho_Chi_Minh) once per day per user
+  // Silently record today's login check-in (Asia/Ho_Chi_Minh) once per day per learner
   // so returning logged-in users automatically light up today's square on the heatmap.
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || isAdminUser) return;
     let todayKey = '';
     try {
       todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
@@ -67,15 +69,29 @@ function AppShell() {
         // Ignore
       }
     });
-  }, [userId]);
+  }, [userId, isAdminUser]);
+
+  // Dedicated standalone Admin portal: completely separated from learner UI (no learner navbar, bottom tabs, or notes)
+  if (isAdminUser) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#fafafa] text-[#14161a] overflow-x-clip">
+        <main className="flex-1">
+          <Routes>
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Routes>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div
       className={`min-h-screen flex flex-col bg-[#fafafa] text-[#14161a] overflow-x-clip ${
-        isExam ? '' : 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-12'
+        isExam || isAdminRoute ? '' : 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-12'
       }`}
     >
-      <Navbar />
+      {!isAdminRoute && <Navbar />}
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -95,7 +111,7 @@ function AppShell() {
           <Route path="/auth" element={<AuthPage />} />
         </Routes>
       </main>
-      <FloatingNotesWidget />
+      {!isAdminRoute && <FloatingNotesWidget />}
     </div>
   );
 }

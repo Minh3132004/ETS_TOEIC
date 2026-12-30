@@ -26,12 +26,14 @@ public class VocabController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String cefr,
             @RequestParam(required = false) Integer part,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Long testId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "24") int size,
             @AuthenticationPrincipal UserPrincipal user
     ) {
         Long userId = user != null ? user.id() : null;
-        Page<VocabEntryDto> res = vocabService.searchDictionary(q, cefr, part, page, size, userId);
+        Page<VocabEntryDto> res = vocabService.searchDictionary(q, cefr, part, year, testId, page, size, userId);
         return ApiResponse.ok(Map.of(
                 "items", res.getContent(),
                 "page", res.getNumber(),

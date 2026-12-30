@@ -2,32 +2,24 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  ArrowLeft,
+  ArrowRight,
   BookmarkCheck,
   BookmarkPlus,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Lightbulb,
   Plus,
-  Search,
   Volume2,
 } from 'lucide-react';
 import { api } from '@/api/client';
-import { SHARED_CONSTANTS } from '@/config/shared';
-import { TopicVocabItemDto } from '@/types';
+import { TopicSummaryDto, TopicVocabItemDto } from '@/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { speakWord } from '@/components/VocabCardTable';
-import { PhationSelect } from '@/components/PhationSelect';
 import { PaginationBar } from '@/components/PaginationBar';
-import { DigitRoll, PhationButton } from '@/motion/PhationPrimitives';
-
-const CEFR_LABELS: Record<string, string> = {
-  A1: 'A1 — Cơ bản',
-  A2: 'A2 — Sơ cấp',
-  B1: 'B1 — Trung cấp',
-  B2: 'B2 — Trung cao cấp',
-  C1: 'C1 — Cao cấp',
-  C2: 'C2 — Thành thạo',
-};
+import { DigitRoll, PhationButton, SpotlightCard, StaggerItem } from '@/motion/PhationPrimitives';
 
 export function TopicVocabPanel() {
   const { user } = useAuthStore();
@@ -35,48 +27,52 @@ export function TopicVocabPanel() {
   const queryClient = useQueryClient();
   const pushToast = useToastStore((s) => s.push);
 
-  const [topicId, setTopicId] = useState('');
-  const [cefr, setCefr] = useState('');
-  const [query, setQuery] = useState('');
-  const [unlearnedOnly, setUnlearnedOnly] = useState(false);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(18);
+  const [selectedTopicId, setSelectedTopicId] = useState<string>('');
+  const [topicPage, setTopicPage] = useState(1);
+  const [topicPageSize, setTopicPageSize] = useState(12);
+  const [wordPage, setWordPage] = useState(1);
+  const [wordPageSize, setWordPageSize] = useState(18);
   const [addingTopic, setAddingTopic] = useState(false);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['vocab-topics', topicId, cefr, query, unlearnedOnly],
+    queryKey: ['vocab-topics', selectedTopicId || 'catalog'],
     queryFn: () =>
       api.getTopicVocab({
-        topic: topicId || undefined,
-        cefr: cefr || undefined,
-        q: query.trim() || undefined,
-        unlearnedOnly: unlearnedOnly || undefined,
+        topic: selectedTopicId || undefined,
       }),
   });
 
-  useEffect(() => {
-    setPage(1);
-  }, [topicId, cefr, query, unlearnedOnly, pageSize]);
+  const topics: TopicSummaryDto[] = data?.topics || [];
+  const items: TopicVocabItemDto[] = data?.items || [];
 
-  const items = data?.items || [];
-  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
-  const pagedItems = useMemo(
-    () => items.slice((page - 1) * pageSize, page * pageSize),
-    [items, page, pageSize]
+  useEffect(() => {
+    setWordPage(1);
+  }, [selectedTopicId, wordPageSize]);
+
+  useEffect(() => {
+    setTopicPage(1);
+  }, [topicPageSize]);
+
+  const pagedTopics = useMemo(
+    () => topics.slice((topicPage - 1) * topicPageSize, topicPage * topicPageSize),
+    [topics, topicPage, topicPageSize]
   );
 
-  const topicOptions = useMemo(() => {
-    const base = [{ value: '', label: 'Tất cả chủ đề' }];
-    if (!data?.topics) return base;
-    return [
-      ...base,
-      ...data.topics.map((t) => ({
-        value: t.topicId,
-        label: `${t.topicOrder}. ${t.titleVi}`,
-        hint: t.titleEn,
-      })),
-    ];
-  }, [data?.topics]);
+  const pagedItems = useMemo(
+    () => items.slice((wordPage - 1) * wordPageSize, wordPage * wordPageSize),
+    [items, wordPage, wordPageSize]
+  );
+
+  const selectedTopicIdx = topics.findIndex((t) => t.topicId === selectedTopicId);
+  const selectedTopic = selectedTopicIdx >= 0 ? topics[selectedTopicIdx] : null;
+  const prevTopic = selectedTopicIdx > 0 ? topics[selectedTopicIdx - 1] : null;
+  const nextTopic =
+    selectedTopicIdx >= 0 && selectedTopicIdx < topics.length - 1 ? topics[selectedTopicIdx + 1] : null;
+
+  const openTopic = (topicId: string) => {
+    setSelectedTopicId(topicId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleToggleMastered = async (item: TopicVocabItemDto) => {
     try {
@@ -102,7 +98,7 @@ export function TopicVocabPanel() {
         ipaUk: item.ipa,
         meaningVi: item.meaningVi,
         exampleEn: item.examples?.[0] || undefined,
-        toeicTip: item.mnemonicTip || `${item.topicTitleVi}${item.cefrLevel ? ` · ${item.cefrLevel}` : ''}`,
+        toeicTip: item.mnemonicTip || item.topicTitleVi,
       });
       pushToast(`Đã lưu "${item.word}" vào Sổ từ của tôi`, 'success');
       queryClient.invalidateQueries({ queryKey: ['vocab-topics'] });
@@ -115,7 +111,7 @@ export function TopicVocabPanel() {
   };
 
   const handleAddWholeTopic = async () => {
-    if (!topicId) return;
+    if (!selectedTopicId) return;
     if (!user) {
       pushToast('Vui lòng đăng nhập để lưu bộ từ vào Sổ từ của tôi', 'info');
       navigate('/auth');
@@ -123,14 +119,14 @@ export function TopicVocabPanel() {
     }
     setAddingTopic(true);
     try {
-      const res = await api.addTopicVocabToFlashcards(topicId);
+      const res = await api.addTopicVocabToFlashcards(selectedTopicId);
       pushToast(`Đã thêm ${res.addedCount} từ mới vào Sổ từ của tôi`, 'success');
       queryClient.invalidateQueries({ queryKey: ['vocab-topics'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-due'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-stats'] });
     } catch (e: any) {
-      pushToast(e.message || 'Không thể nạp chủ đề', 'error');
+      pushToast(e.message || 'Không thể lưu chủ đề', 'error');
     } finally {
       setAddingTopic(false);
     }
@@ -140,116 +136,151 @@ export function TopicVocabPanel() {
   const masteredCount = data?.masteredCount || 0;
   const progressPct = totalCount > 0 ? Math.round((masteredCount / totalCount) * 100) : 0;
 
+  /* ==========================================================================
+     VIEW 1: 25 Topics Grid — tap any topic to open its full vocabulary list
+     ========================================================================== */
+  if (!selectedTopicId) {
+    return (
+      <div className="space-y-4">
+        <div className="px-4 py-2.5 rounded-xl bg-white border border-[#e6e7eb] flex items-center justify-between gap-3 text-xs text-[#525866] tabular-nums">
+          <span>
+            Đã thuộc{' '}
+            <strong className="text-[#147a4c]">
+              <DigitRoll value={masteredCount} />/{totalCount.toLocaleString('vi-VN')}
+            </strong>{' '}
+            ({progressPct}%)
+          </span>
+          <div className="w-24 h-1.5 rounded-full bg-[#eef0f4] overflow-hidden">
+            <div
+              className="h-full bg-[#147a4c] origin-left rounded-full"
+              style={{ transform: `scaleX(${Math.max(progressPct / 100, masteredCount > 0 ? 0.03 : 0)})` }}
+            />
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} className="h-24 rounded-2xl bg-[#eceef2] animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {pagedTopics.map((topic, idx) => {
+                const tPct = topic.total > 0 ? Math.round((topic.mastered / topic.total) * 100) : 0;
+                return (
+                  <StaggerItem key={topic.topicId} index={Math.min(idx, 10)}>
+                    <SpotlightCard className="h-full">
+                      <button
+                        type="button"
+                        onClick={() => openTopic(topic.topicId)}
+                        className="w-full h-full text-left p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1849a9]"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                          <div className="w-11 h-11 rounded-xl bg-[#f2f3f5] border border-[#e6e7eb] text-[#14161a] font-mono font-semibold text-xs flex items-center justify-center shrink-0 group-hover:bg-[#14161a] group-hover:text-white group-hover:border-[#14161a] transition-colors duration-200 tabular-nums">
+                            {String(topic.topicOrder).padStart(2, '0')}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-bold text-[#14161a] text-[15px] leading-snug truncate">
+                              {topic.titleVi}
+                            </h3>
+                            <div className="text-xs text-[#6e7687] truncate mt-0.5">{topic.titleEn}</div>
+                            <div className="mt-2 flex items-center gap-2">
+                              <div className="flex-1 max-w-[110px] h-1 rounded-full bg-[#eef0f4] overflow-hidden">
+                                <div
+                                  className="h-full bg-[#147a4c] origin-left rounded-full"
+                                  style={{ transform: `scaleX(${tPct / 100})` }}
+                                />
+                              </div>
+                              <span className="text-[11px] font-mono text-[#6e7687] tabular-nums shrink-0">
+                                {topic.mastered}/{topic.total}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-[#9aa2b1] group-hover:text-[#14161a] group-hover:translate-x-0.5 transition-all duration-200 shrink-0" />
+                      </button>
+                    </SpotlightCard>
+                  </StaggerItem>
+                );
+              })}
+            </div>
+
+            <PaginationBar
+              page={topicPage}
+              totalPages={Math.max(1, Math.ceil(topics.length / topicPageSize))}
+              totalItems={topics.length}
+              pageSize={topicPageSize}
+              onPageChange={setTopicPage}
+              pageSizeOptions={[12, 25]}
+              onPageSizeChange={setTopicPageSize}
+              itemLabel="chủ đề"
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* ==========================================================================
+     VIEW 2: Full Vocabulary List for the Selected Topic (zero filter bar)
+     ========================================================================== */
   return (
     <div className="space-y-4">
-      {/* Slim Progress + Filters Card */}
-      <div className="bg-white border border-[#e6e7eb] rounded-2xl p-3.5 sm:p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-3 text-xs text-[#525866] tabular-nums">
-            <span>
-              Đã thuộc{' '}
-              <strong className="text-[#147a4c]">
-                <DigitRoll value={masteredCount} />/{totalCount.toLocaleString('vi-VN')}
-              </strong>{' '}
-              ({progressPct}%)
-            </span>
-            <div className="w-24 h-1.5 rounded-full bg-[#eef0f4] overflow-hidden hidden sm:block">
-              <div
-                className="h-full bg-[#147a4c] origin-left rounded-full"
-                style={{ transform: `scaleX(${Math.max(progressPct / 100, masteredCount > 0 ? 0.03 : 0)})` }}
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {topicId && (
-              <PhationButton size="sm" variant="secondary" loading={addingTopic} onClick={handleAddWholeTopic}>
-                <Plus className="w-3.5 h-3.5" />
-                <span>Lưu cả chủ đề</span>
-              </PhationButton>
+      {/* Topic Detail Header */}
+      <div className="bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => openTopic('')}
+            aria-label="Quay lại danh sách 25 chủ đề"
+            className="w-9 h-9 rounded-xl bg-[#fafafa] border border-[#e6e7eb] hover:border-[#cfd4de] text-[#525866] hover:text-[#14161a] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-extrabold text-[#14161a] truncate">
+              {selectedTopic ? `${selectedTopic.topicOrder}. ${selectedTopic.titleVi}` : 'Từ vựng chủ đề'}
+            </h2>
+            {selectedTopic && (
+              <div className="text-xs text-[#6e7687] tabular-nums mt-0.5">
+                {selectedTopic.titleEn} · Đã thuộc{' '}
+                <strong className="text-[#147a4c]">
+                  {selectedTopic.mastered}/{selectedTopic.total}
+                </strong>{' '}
+                từ
+              </div>
             )}
-            <button
-              type="button"
-              onClick={() => setUnlearnedOnly((v) => !v)}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
-                unlearnedOnly
-                  ? 'bg-[#eef4ff] border-[#1849a9] text-[#1849a9]'
-                  : 'bg-white border-[#e6e7eb] text-[#525866] hover:border-[#cfd4de]'
-              }`}
-            >
-              Chưa thuộc
-            </button>
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
-          <div className="relative flex-1 min-w-0">
-            <Search className="w-4 h-4 text-[#6e7687] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm từ..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-[#e6e7eb] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1849a9]"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2">
-            <PhationSelect
-              value={topicId}
-              onChange={(v) => setTopicId(String(v))}
-              ariaLabel="Chọn chủ đề"
-              className="w-full lg:w-56"
-              options={topicOptions}
-            />
-            <PhationSelect
-              value={cefr}
-              onChange={(v) => setCefr(String(v))}
-              ariaLabel="Chọn cấp độ"
-              align="right"
-              className="w-full lg:w-44"
-              options={[
-                { value: '', label: 'Mọi cấp độ' },
-                ...SHARED_CONSTANTS.cefrLevels.map((lvl) => ({
-                  value: lvl,
-                  label: CEFR_LABELS[lvl] || lvl,
-                })),
-              ]}
-            />
-          </div>
-        </div>
+        <PhationButton
+          size="sm"
+          variant="secondary"
+          className="w-full sm:w-auto shrink-0"
+          loading={addingTopic}
+          onClick={handleAddWholeTopic}
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>Lưu cả chủ đề</span>
+        </PhationButton>
       </div>
 
-      {/* Cards Grid */}
+      {/* Full Vocabulary Cards Grid */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-48 bg-[#eceef2] rounded-2xl animate-pulse" />
+            <div key={i} className="h-44 bg-[#eceef2] rounded-2xl animate-pulse" />
           ))}
         </div>
-      ) : items.length === 0 ? (
-        <div className="bg-white border border-[#e6e7eb] rounded-2xl p-12 text-center space-y-3">
-          <p className="text-sm text-[#525866]">Không có từ vựng nào khớp bộ lọc hiện tại.</p>
-          <PhationButton
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              setTopicId('');
-              setCefr('');
-              setQuery('');
-              setUnlearnedOnly(false);
-            }}
-          >
-            Đặt lại bộ lọc
-          </PhationButton>
-        </div>
       ) : (
-        <>
+        <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {pagedItems.map((item) => (
               <div
                 key={item.id}
-                className={`bg-white border rounded-2xl p-5 flex flex-col justify-between gap-3 transition-colors ${
+                className={`bg-white border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 transition-colors ${
                   item.mastered ? 'border-[#bfe8cd] bg-[#f8fdf9]' : 'border-[#e6e7eb]'
                 }`}
               >
@@ -266,7 +297,7 @@ export function TopicVocabPanel() {
                       type="button"
                       onClick={() => speakWord(item.word, 'en-US')}
                       title="Nghe phát âm"
-                      className="p-1.5 rounded-lg bg-[#eef4ff] text-[#1849a9] hover:bg-[#dbe6fe] cursor-pointer shrink-0"
+                      className="p-2 rounded-lg bg-[#eef4ff] text-[#1849a9] hover:bg-[#dbe6fe] cursor-pointer shrink-0"
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
@@ -334,17 +365,54 @@ export function TopicVocabPanel() {
           </div>
 
           <PaginationBar
-            page={page}
-            totalPages={totalPages}
+            page={wordPage}
+            totalPages={Math.max(1, Math.ceil(items.length / wordPageSize))}
             totalItems={items.length}
-            pageSize={pageSize}
-            onPageChange={setPage}
+            pageSize={wordPageSize}
+            onPageChange={setWordPage}
             pageSizeOptions={[18, 36, 72]}
-            onPageSizeChange={setPageSize}
+            onPageSizeChange={setWordPageSize}
             itemLabel="từ vựng"
           />
-        </>
+        </div>
       )}
+
+      {/* Prev / Next Topic Footer */}
+      <div className="pt-3 border-t border-[#e6e7eb] grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {prevTopic ? (
+          <button
+            type="button"
+            onClick={() => openTopic(prevTopic.topicId)}
+            className="flex items-center gap-3 p-3.5 rounded-xl border border-[#e6e7eb] hover:border-[#1849a9] bg-white transition-colors text-left cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4 text-[#6e7687] shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-[#6e7687]">Chủ đề trước</div>
+              <div className="text-sm font-bold text-[#14161a] truncate">
+                {prevTopic.topicOrder}. {prevTopic.titleVi}
+              </div>
+            </div>
+          </button>
+        ) : (
+          <div />
+        )}
+
+        {nextTopic && (
+          <button
+            type="button"
+            onClick={() => openTopic(nextTopic.topicId)}
+            className="flex items-center justify-end gap-3 p-3.5 rounded-xl border border-[#e6e7eb] hover:border-[#1849a9] bg-white transition-colors text-right cursor-pointer"
+          >
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-[#6e7687]">Chủ đề tiếp theo</div>
+              <div className="text-sm font-bold text-[#14161a] truncate">
+                {nextTopic.topicOrder}. {nextTopic.titleVi}
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#6e7687] shrink-0" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }

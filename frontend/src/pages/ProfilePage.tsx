@@ -11,7 +11,6 @@ import {
   Loader2,
   LogIn,
   LogOut,
-  ShieldCheck,
   Target,
   Trash2,
   User as UserIcon,
@@ -212,11 +211,6 @@ export function ProfilePage() {
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-extrabold text-[#14161a] truncate">{user.fullName}</h1>
-                {user.role === 'ADMIN' && (
-                  <span className="text-[10.5px] font-mono font-semibold px-2 py-0.5 rounded bg-[#14161a] text-white">
-                    ADMIN
-                  </span>
-                )}
               </div>
               <p className="text-xs sm:text-sm text-[#6e7687] truncate">{user.email}</p>
               <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-[#525866]">
@@ -243,28 +237,20 @@ export function ProfilePage() {
               <span>Đăng nhập</span>
             </PhationButton>
           ) : (
-            <>
-              {user.role === 'ADMIN' && (
-                <PhationButton variant="secondary" size="sm" className="flex-1 sm:flex-none" onClick={() => navigate('/admin')}>
-                  <ShieldCheck className="w-4 h-4 text-[#1849a9]" />
-                  <span>Quản trị</span>
-                </PhationButton>
-              )}
-              <PhationButton
-                variant="secondary"
-                size="sm"
-                className="flex-1 sm:flex-none text-[#c4332b] hover:bg-[#fdecec] hover:border-[#f5b4b0]"
-                onClick={() => {
-                  logout();
-                  queryClient.clear();
-                  pushToast('Đã đăng xuất', 'info');
-                  navigate('/');
-                }}
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Đăng xuất</span>
-              </PhationButton>
-            </>
+            <PhationButton
+              variant="secondary"
+              size="sm"
+              className="flex-1 sm:flex-none text-[#c4332b] hover:bg-[#fdecec] hover:border-[#f5b4b0]"
+              onClick={() => {
+                logout();
+                queryClient.clear();
+                pushToast('Đã đăng xuất', 'info');
+                navigate('/');
+              }}
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Đăng xuất</span>
+            </PhationButton>
           )}
           <PhationButton size="sm" className="flex-1 sm:flex-none" onClick={() => navigate('/tests')}>
             <span>Làm đề mới</span>

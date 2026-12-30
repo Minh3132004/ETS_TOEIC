@@ -37,3 +37,8 @@ Thumbs.db
 .idea/
 .vscode/
 *.iml
+
+# Local review / personal markdown notes
+/*.md
+!README.md
+!CLAUDE.md

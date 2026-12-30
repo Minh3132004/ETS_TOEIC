@@ -52,6 +52,8 @@ export function VocabularyPage() {
 
   // Dictionary filters
   const [dictQuery, setDictQuery] = useState('');
+  const [dictYear, setDictYear] = useState<number>(0);
+  const [dictTestId, setDictTestId] = useState<number>(0);
   const [dictCefr, setDictCefr] = useState('');
   const [dictPart, setDictPart] = useState<number>(0);
   const [dictPage, setDictPage] = useState(0);
@@ -91,16 +93,25 @@ export function VocabularyPage() {
     enabled: !!user,
   });
 
+  const { data: dictYearTests = [] } = useQuery({
+    queryKey: ['tests', dictYear],
+    queryFn: () => api.getTests({ year: dictYear }),
+    enabled: tab === 'dictionary' && dictYear > 0,
+  });
+
   const { data: dictData, isLoading: dictLoading } = useQuery({
-    queryKey: ['vocab-dictionary', dictQuery, dictCefr, dictPart, dictPage],
+    queryKey: ['vocab-dictionary', dictQuery, dictYear, dictTestId, dictCefr, dictPart, dictPage],
     queryFn: () =>
       api.searchDictionary({
         q: dictQuery || undefined,
+        year: dictYear || undefined,
+        testId: dictTestId || undefined,
         cefr: dictCefr || undefined,
         part: dictPart || undefined,
         page: dictPage,
         size: 24,
       }),
+    enabled: tab === 'dictionary',
   });
 
   const currentCard: UserVocabDto | undefined = dueCards[cardIdx] || dueCards[0];
@@ -503,10 +514,26 @@ export function VocabularyPage() {
         </div>
       )}
 
-      {/* TAB 3: Global ETS TOEIC Dictionary */}
+      {/* TAB 3: Global TOEIC Dictionary (by Year / Test / Level / Part) */}
       {tab === 'dictionary' && (
         <div className="space-y-4">
-          <div className="bg-white border border-[#e6e7eb] rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
+          {/* Year Filter Bar — matches Tests & Dictation pages */}
+          <SegmentedPill
+            layoutId="dict-year-filter"
+            scrollable
+            value={dictYear}
+            onChange={(y) => {
+              setDictYear(y);
+              setDictTestId(0);
+              setDictPage(0);
+            }}
+            options={[
+              { value: 0, label: 'Tất cả' },
+              ...[...SHARED_CONSTANTS.years].reverse().map((y) => ({ value: y, label: String(y) })),
+            ]}
+          />
+
+          <div className="bg-white border border-[#e6e7eb] rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-3">
             <div className="relative flex-1 min-w-0">
               <Search className="w-4 h-4 text-[#6e7687] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -521,7 +548,26 @@ export function VocabularyPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
+              {dictYear > 0 && (
+                <PhationSelect
+                  value={dictTestId}
+                  onChange={(val) => {
+                    setDictTestId(Number(val));
+                    setDictPage(0);
+                  }}
+                  ariaLabel="Lọc theo Test"
+                  className="col-span-2 sm:col-span-1 w-full sm:w-40"
+                  options={[
+                    { value: 0, label: `Mọi Test (${dictYear})` },
+                    ...dictYearTests.map((t) => ({
+                      value: t.id,
+                      label: `Test ${String(t.testNumber).padStart(2, '0')}`,
+                    })),
+                  ]}
+                />
+              )}
+
               <PhationSelect
                 value={dictCefr}
                 onChange={(val) => {
@@ -561,6 +607,24 @@ export function VocabularyPage() {
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div key={i} className="h-44 bg-slate-200/70 rounded-2xl animate-pulse" />
               ))}
+            </div>
+          ) : (dictData?.items || []).length === 0 ? (
+            <div className="bg-white border border-[#e6e7eb] rounded-2xl p-10 text-center space-y-3">
+              <p className="text-sm text-[#525866]">Không tìm thấy từ vựng phù hợp với bộ lọc hiện tại.</p>
+              <PhationButton
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setDictQuery('');
+                  setDictYear(0);
+                  setDictTestId(0);
+                  setDictCefr('');
+                  setDictPart(0);
+                  setDictPage(0);
+                }}
+              >
+                Đặt lại bộ lọc
+              </PhationButton>
             </div>
           ) : (
             <>

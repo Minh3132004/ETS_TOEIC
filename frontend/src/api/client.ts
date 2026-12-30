@@ -192,11 +192,21 @@ export const api = {
   getAttemptReview: (id: number) => apiRequest<AttemptReviewDto>(`/attempts/${id}/review`),
 
   // Vocabulary & Flashcards
-  searchDictionary: (params: { q?: string; cefr?: string; part?: number; page?: number; size?: number }) => {
+  searchDictionary: (params: {
+    q?: string;
+    cefr?: string;
+    part?: number;
+    year?: number;
+    testId?: number;
+    page?: number;
+    size?: number;
+  }) => {
     const sp = new URLSearchParams();
     if (params.q) sp.set('q', params.q);
     if (params.cefr) sp.set('cefr', params.cefr);
     if (params.part) sp.set('part', String(params.part));
+    if (params.year) sp.set('year', String(params.year));
+    if (params.testId) sp.set('testId', String(params.testId));
     sp.set('page', String(params.page ?? 0));
     sp.set('size', String(params.size ?? 24));
     return apiRequest<{
