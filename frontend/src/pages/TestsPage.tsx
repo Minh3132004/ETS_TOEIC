@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'motion/react';
 import {
+  Clock,
+  Infinity as InfinityIcon,
   Keyboard,
   Play,
   Search,
@@ -39,7 +41,8 @@ export function TestsPage() {
   const [selectedTest, setSelectedTest] = useState<TestSummaryDto | null>(null);
   const [mode, setMode] = useState<'FULL_TEST' | 'PRACTICE'>('FULL_TEST');
   const [selectedParts, setSelectedParts] = useState<number[]>([5, 6, 7]);
-  const [customMinutes, setCustomMinutes] = useState<number>(0);
+  const [minutesInput, setMinutesInput] = useState<string>('120');
+  const [unlimited, setUnlimited] = useState<boolean>(false);
   const [starting, setStarting] = useState(false);
 
   const { data: tests = [], isLoading } = useQuery({
@@ -89,8 +92,11 @@ export function TestsPage() {
       setMode('PRACTICE');
       setSelectedParts([5, 6, 7]);
     }
-    setCustomMinutes(0);
+    setMinutesInput('120');
+    setUnlimited(false);
   };
+
+  const parsedMinutes = Math.floor(Number(minutesInput));
 
   const togglePart = (p: number) => {
     setSelectedParts((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p].sort((a, b) => a - b)));
@@ -102,13 +108,17 @@ export function TestsPage() {
       pushToast('Vui lòng chọn ít nhất 1 Part để luyện tập', 'error');
       return;
     }
+    if (!unlimited && (!Number.isFinite(parsedMinutes) || parsedMinutes < 1)) {
+      pushToast('Vui lòng nhập số phút hợp lệ (tối thiểu 1 phút) hoặc chọn Không giới hạn', 'error');
+      return;
+    }
     setStarting(true);
     try {
       const session = await api.startAttempt({
         testId: selectedTest.id,
         mode,
         selectedParts: mode === 'FULL_TEST' ? [1, 2, 3, 4, 5, 6, 7] : selectedParts,
-        timeLimitSeconds: mode === 'FULL_TEST' ? 7200 : customMinutes * 60,
+        timeLimitSeconds: unlimited ? 0 : parsedMinutes * 60,
       });
       setSelectedTest(null);
       navigate(`/exam/${session.attemptId}`);
@@ -246,7 +256,7 @@ export function TestsPage() {
             value={mode}
             onChange={setMode}
             options={[
-              { value: 'FULL_TEST', label: 'Full Test (120p)' },
+              { value: 'FULL_TEST', label: 'Full Test' },
               { value: 'PRACTICE', label: 'Luyện theo Part' },
             ]}
           />
@@ -260,87 +270,133 @@ export function TestsPage() {
           {mode === 'FULL_TEST' ? (
             <div className="px-4 py-3 rounded-xl bg-[#fafafa] border border-[#e6e7eb] text-xs text-[#525866] flex items-center justify-between">
               <span className="font-semibold text-[#14161a]">Full 7 Parts (Listening + Reading)</span>
-              <span className="font-mono">200 câu · 120 phút</span>
+              <span className="font-mono tabular-nums">
+                200 câu · {unlimited ? 'Không giới hạn' : `${Number.isFinite(parsedMinutes) && parsedMinutes > 0 ? parsedMinutes : 120} phút`}
+              </span>
             </div>
           ) : (
-            <div className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-[#14161a]">Chọn Part</span>
-                  <div className="flex gap-3 text-xs">
-                    <button
-                      type="button"
-                      className="text-[#1849a9] font-semibold hover:underline cursor-pointer"
-                      onClick={() => setSelectedParts([1, 2, 3, 4])}
-                    >
-                      Listening (1–4)
-                    </button>
-                    <button
-                      type="button"
-                      className="text-[#1849a9] font-semibold hover:underline cursor-pointer"
-                      onClick={() => setSelectedParts([5, 6, 7])}
-                    >
-                      Reading (5–7)
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {SHARED_SCORING.parts.map((p) => {
-                    const checked = selectedParts.includes(p.partNumber);
-                    return (
-                      <motion.button
-                        key={p.partNumber}
-                        type="button"
-                        onClick={() => togglePart(p.partNumber)}
-                        whileTap={
-                          reduce
-                            ? undefined
-                            : { scale: 0.97, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
-                        }
-                        className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
-                          checked
-                            ? 'bg-[#eef4ff] border-[#1849a9] ring-1 ring-[#1849a9]'
-                            : 'bg-white border-[#e6e7eb] hover:bg-[#fafafa]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-sm text-[#14161a]">{p.titleVi}</span>
-                          <span className="text-xs font-mono font-semibold text-[#525866] tabular-nums">
-                            {p.questionCount} câu
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-[#6e7687] mt-0.5 tabular-nums">
-                          Câu {p.questionStart}–{p.questionEnd} · ~{p.recommendedMinutes}p
-                        </div>
-                      </motion.button>
-                    );
-                  })}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-[#14161a]">Chọn Part</span>
+                <div className="flex gap-3 text-xs">
+                  <button
+                    type="button"
+                    className="text-[#1849a9] font-semibold hover:underline cursor-pointer"
+                    onClick={() => setSelectedParts([1, 2, 3, 4])}
+                  >
+                    Listening (1–4)
+                  </button>
+                  <button
+                    type="button"
+                    className="text-[#1849a9] font-semibold hover:underline cursor-pointer"
+                    onClick={() => setSelectedParts([5, 6, 7])}
+                  >
+                    Reading (5–7)
+                  </button>
                 </div>
               </div>
-
-              <div>
-                <label className="block text-sm font-bold text-[#14161a] mb-1.5">
-                  Giới hạn thời gian (chọn 0 nếu không giới hạn)
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {[0, 15, 30, 45, 60, 75].map((min) => (
-                    <button
-                      key={min}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {SHARED_SCORING.parts.map((p) => {
+                  const checked = selectedParts.includes(p.partNumber);
+                  return (
+                    <motion.button
+                      key={p.partNumber}
                       type="button"
-                      onClick={() => setCustomMinutes(min)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
-                        customMinutes === min
-                          ? 'bg-[#14161a] text-white border-[#14161a]'
-                          : 'bg-white text-[#525866] border-[#e6e7eb] hover:bg-[#fafafa]'
+                      onClick={() => togglePart(p.partNumber)}
+                      whileTap={
+                        reduce
+                          ? undefined
+                          : { scale: 0.97, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
+                      }
+                      className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                        checked
+                          ? 'bg-[#eef4ff] border-[#1849a9] ring-1 ring-[#1849a9]'
+                          : 'bg-white border-[#e6e7eb] hover:bg-[#fafafa]'
                       }`}
                     >
-                      {min === 0 ? 'Không giới hạn' : `${min} phút`}
-                    </button>
-                  ))}
-                </div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-sm text-[#14161a]">{p.titleVi}</span>
+                        <span className="text-xs font-mono font-semibold text-[#525866] tabular-nums">
+                          {p.questionCount} câu
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[#6e7687] mt-0.5 tabular-nums">
+                        Câu {p.questionStart}–{p.questionEnd} · ~{p.recommendedMinutes}p
+                      </div>
+                    </motion.button>
+                  );
+                })}
               </div>
             </div>
           )}
+
+          {/* Custom Duration Input + Unlimited Button (shared for Full Test & Practice) */}
+          <div className="space-y-2">
+            <label htmlFor="exam-duration-input" className="block text-xs font-bold text-[#14161a]">
+              Thời gian làm bài
+            </label>
+            <div className="flex items-center gap-2.5">
+              <div className="relative flex-1">
+                <Clock className="w-4 h-4 text-[#6e7687] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="exam-duration-input"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={600}
+                  value={unlimited ? '' : minutesInput}
+                  placeholder={unlimited ? 'Đang bật không giới hạn' : 'Nhập số phút (mặc định 120)'}
+                  onFocus={() => {
+                    if (unlimited) {
+                      setUnlimited(false);
+                      if (!minutesInput || Number(minutesInput) < 1) setMinutesInput('120');
+                    }
+                  }}
+                  onChange={(e) => {
+                    setUnlimited(false);
+                    setMinutesInput(e.target.value);
+                  }}
+                  className={`w-full pl-9 pr-14 py-2 text-sm rounded-xl border outline-none transition-colors tabular-nums ${
+                    unlimited
+                      ? 'bg-[#fafafa] border-[#e6e7eb] text-[#6e7687]'
+                      : 'bg-white border-[#cfd4de] text-[#14161a] font-semibold focus:border-[#1849a9] focus:ring-2 focus:ring-[#1849a9]/20'
+                  }`}
+                />
+                {!unlimited && (
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-[#6e7687] pointer-events-none">
+                    phút
+                  </span>
+                )}
+              </div>
+
+              <motion.button
+                type="button"
+                onClick={() => {
+                  setUnlimited((prev) => {
+                    const next = !prev;
+                    if (!next && (!minutesInput || Number(minutesInput) < 1)) {
+                      setMinutesInput('120');
+                    }
+                    return next;
+                  });
+                }}
+                whileTap={
+                  reduce
+                    ? undefined
+                    : { scale: 0.96, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
+                }
+                aria-pressed={unlimited}
+                className={`px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
+                  unlimited
+                    ? 'bg-[#14161a] text-white border-[#14161a]'
+                    : 'bg-white text-[#525866] border-[#e6e7eb] hover:border-[#cfd4de] hover:text-[#14161a]'
+                }`}
+              >
+                <InfinityIcon className="w-4 h-4" />
+                <span>Không giới hạn</span>
+              </motion.button>
+            </div>
+          </div>
 
           <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3">
             <PhationButton variant="secondary" className="w-full sm:w-auto" onClick={() => setSelectedTest(null)}>

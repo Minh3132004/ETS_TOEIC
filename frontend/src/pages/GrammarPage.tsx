@@ -31,7 +31,7 @@ import {
 import { useToastStore } from '@/store/useToastStore';
 
 const CEFR_OPTIONS = [
-  { value: '', label: 'Mọi cấp độ (A1–C1)' },
+  { value: '', label: 'Mọi cấp độ' },
   { value: 'A1', label: 'A1 — Cơ bản' },
   { value: 'A2', label: 'A2 — Sơ cấp' },
   { value: 'B1', label: 'B1 — Trung cấp' },
@@ -147,16 +147,11 @@ function GrammarCatalogView() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-5">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Ngữ pháp TOEIC</h1>
-            <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-[#eef4ff] text-[#1849a9]">
-              <DigitRoll value={lessons.length} /> bài
-            </span>
-          </div>
-          <p className="text-sm text-[#525866]">
-            Hệ thống <strong>{totalLessons} chuyên đề ngữ pháp</strong> từ cơ bản đến nâng cao (A1–C1), kèm bảng so sánh, lỗi thường gặp và bài kiểm tra nhanh.
-          </p>
+        <div className="flex items-baseline gap-2.5">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Ngữ pháp TOEIC</h1>
+          <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-[#eef4ff] text-[#1849a9]">
+            <DigitRoll value={lessons.length} /> bài
+          </span>
         </div>
 
         {/* Compact progress indicator */}

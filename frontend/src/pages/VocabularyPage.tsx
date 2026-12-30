@@ -33,11 +33,11 @@ import {
 } from '@/motion/PhationPrimitives';
 
 const CEFR_LABELS: Record<string, string> = {
-  A1: 'A1 — Cơ bản (~120–225)',
-  A2: 'A2 — Sơ cấp (~225–550)',
-  B1: 'B1 — Trung cấp (~550–785)',
-  B2: 'B2 — Trung cao cấp (~785–945)',
-  C1: 'C1 — Cao cấp (945+)',
+  A1: 'A1 — Cơ bản',
+  A2: 'A2 — Sơ cấp',
+  B1: 'B1 — Trung cấp',
+  B2: 'B2 — Trung cao cấp',
+  C1: 'C1 — Cao cấp',
   C2: 'C2 — Thành thạo',
 };
 
@@ -536,9 +536,9 @@ export function VocabularyPage() {
                   setDictPage(0);
                 }}
                 ariaLabel="Lọc theo cấp độ CEFR"
-                className="w-full sm:w-52"
+                className="w-full sm:w-44"
                 options={[
-                  { value: '', label: 'Mọi cấp độ (A1–C2)' },
+                  { value: '', label: 'Mọi cấp độ' },
                   ...SHARED_CONSTANTS.cefrLevels.map((lvl) => ({
                     value: lvl,
                     label: CEFR_LABELS[lvl] || lvl,
@@ -554,9 +554,9 @@ export function VocabularyPage() {
                 }}
                 ariaLabel="Lọc theo Part"
                 align="right"
-                className="w-full sm:w-36"
+                className="w-full sm:w-32"
                 options={[
-                  { value: 0, label: 'Mọi Part (1–7)' },
+                  { value: 0, label: 'Mọi Part' },
                   ...[1, 2, 3, 4, 5, 6, 7].map((p) => ({ value: p, label: `Part ${p}` })),
                 ]}
               />
@@ -571,15 +571,6 @@ export function VocabularyPage() {
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#525866]">
-                <span>
-                  Tìm thấy <strong className="text-[#14161a]">{dictData?.totalElements.toLocaleString('vi-VN') || 0}</strong> từ vựng duy nhất từ 85 đề TOEIC
-                </span>
-                <span className="text-[11px] text-[#6e7687]">
-                  Cấp độ theo khung chuẩn châu Âu (CEFR): A1–A2 Cơ bản · B1–B2 Trung cấp · C1–C2 Cao cấp
-                </span>
-              </div>
-
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {(dictData?.items || []).map((v) => (
                   <div key={v.id} className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-3">
