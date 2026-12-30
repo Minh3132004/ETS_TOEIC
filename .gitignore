@@ -8,6 +8,7 @@
 # Local raw & media data (do NOT push multi-GB audio/PDFs to GitHub)
 data/
 !data/.gitkeep
+prebuilt/
 
 # Java / Maven
 backend/target/

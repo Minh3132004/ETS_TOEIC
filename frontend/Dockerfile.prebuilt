@@ -1,5 +1,5 @@
-# Lightweight runtime-only Dockerfile for low-RAM VPS (uses locally built Vite dist/)
+# Lightweight runtime-only Dockerfile for low-RAM VPS (uses locally built Vite dist in prebuilt/dist/)
 FROM caddy:2-alpine
 COPY Caddyfile /etc/caddy/Caddyfile
-COPY frontend/dist /srv/www
+COPY prebuilt/dist /srv/www
 EXPOSE 80 443
