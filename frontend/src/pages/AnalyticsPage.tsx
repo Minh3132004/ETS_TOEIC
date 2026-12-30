@@ -15,7 +15,7 @@ import {
 import { AlertTriangle, ArrowRight, Award, BarChart3, CheckCircle2, Clock, Target } from 'lucide-react';
 import { api } from '@/api/client';
 import { getPartMeta } from '@/config/shared';
-import { DigitRoll, PhationButton, StaggerItem } from '@/motion/PhationPrimitives';
+import { DigitRoll, PhationButton, SpotlightCard, StaggerItem } from '@/motion/PhationPrimitives';
 import { useAuthStore } from '@/store/useAuthStore';
 
 export function AnalyticsPage() {
@@ -100,18 +100,18 @@ export function AnalyticsPage() {
           const Icon = k.icon;
           return (
             <StaggerItem key={k.label} index={idx}>
-              <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
+              <SpotlightCard className="p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-500">{k.label}</span>
+                  <span className="text-xs font-semibold text-[#525866]">{k.label}</span>
                   <div className={`w-8 h-8 rounded-lg ${k.color} flex items-center justify-center`}>
                     <Icon className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-3xl font-extrabold text-slate-900 mt-3 flex items-baseline gap-1.5">
+                <div className="text-3xl font-extrabold text-[#14161a] mt-3 flex items-baseline gap-1.5">
                   <DigitRoll value={k.value} />
-                  <span className="text-xs font-semibold text-slate-500">{k.suffix}</span>
+                  <span className="text-xs font-mono text-[#6e7687]">{k.suffix}</span>
                 </div>
-              </div>
+              </SpotlightCard>
             </StaggerItem>
           );
         })}
@@ -161,7 +161,7 @@ export function AnalyticsPage() {
                   {partData.map((entry) => (
                     <Cell
                       key={entry.name}
-                      fill={entry.accuracy >= 80 ? '#059669' : entry.accuracy >= 55 ? '#1d4ed8' : '#d97706'}
+                      fill={entry.accuracy >= 80 ? '#147a4c' : entry.accuracy >= 55 ? '#1849a9' : '#b45309'}
                     />
                   ))}
                 </Bar>

@@ -13,7 +13,6 @@ import {
   RotateCcw,
   Search,
   Shuffle,
-  Sparkles,
   Volume2,
   XCircle,
 } from 'lucide-react';
@@ -25,6 +24,7 @@ import { speakWord } from '@/components/VocabCardTable';
 import {
   DigitRoll,
   Flashcard3D,
+  MilestoneRing,
   PhationButton,
   SegmentedPill,
 } from '@/motion/PhationPrimitives';
@@ -200,32 +200,37 @@ export function CommonVocab1000Panel() {
 
   return (
     <div className="space-y-6">
-      {/* Banner + Overall Mastery Bar */}
-      <div className="bg-gradient-to-r from-blue-950 via-blue-900 to-sky-900 text-white rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-md">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-300 uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Bộ 1000 từ vựng TOEIC thông dụng nhất · Chia 20 Bài (50 từ/bài)</span>
+      {/* Editorial Mastery Header (replaces generic dark-blue gradient box) */}
+      <div className="bg-white border border-[#e6e7eb] rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-[0_12px_32px_-24px_rgba(16,24,40,0.16)]">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#1849a9]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#1849a9]" />
+            <span>1.000 từ TOEIC cốt lõi · 20 bài × 50 từ</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold">
-            Lộ trình chinh phục 1.000 từ cốt lõi (A → Z)
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#14161a]">
+            Lộ trình chinh phục 1.000 từ thông dụng (A → Z)
           </h2>
-          <p className="text-xs sm:text-sm text-blue-100/90 max-w-2xl">
+          <p className="text-sm text-[#525866] max-w-2xl leading-relaxed">
             Học theo từng bài 50 từ kèm phát âm chuẩn, đánh dấu Đã thuộc, lật Flashcard 3D, làm Mini Quiz 4 đáp án hoặc nạp trực tiếp vào lịch ôn SM-2.
           </p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 min-w-[220px] shrink-0">
-          <div className="flex items-baseline justify-between">
-            <span className="text-xs font-semibold text-blue-100">Tiến độ đã thuộc</span>
-            <span className="text-xs font-bold text-emerald-300 tabular-nums">{progressPct}%</span>
-          </div>
-          <div className="text-2xl font-extrabold mt-1 flex items-baseline gap-1">
-            <DigitRoll value={totalMastered} />
-            <span className="text-xs font-medium text-blue-200">/ {totalCount} từ</span>
-          </div>
-          <div className="h-2 rounded-full bg-white/15 mt-2.5 overflow-hidden">
-            <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${progressPct}%` }} />
+        <div className="flex items-center gap-4 bg-[#fafafa] border border-[#e6e7eb] rounded-2xl px-5 py-4 shrink-0">
+          <MilestoneRing
+            value={totalMastered}
+            max={totalCount}
+            size={84}
+            strokeWidth={7}
+            color="#147a4c"
+            label={`${progressPct}%`}
+          />
+          <div>
+            <div className="text-xs font-semibold text-[#525866]">Tiến độ đã thuộc</div>
+            <div className="text-lg font-extrabold text-[#14161a] mt-0.5 flex items-baseline gap-1 font-mono">
+              <DigitRoll value={totalMastered} />
+              <span className="text-xs font-normal text-[#6e7687]">/ {totalCount}</span>
+            </div>
+            <div className="text-[11px] text-[#6e7687] mt-0.5">Lưu tự động theo tài khoản</div>
           </div>
         </div>
       </div>

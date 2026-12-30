@@ -18,7 +18,7 @@ import { getPartMeta, getScoreBand, resolveMediaUrl } from '@/config/shared';
 import { GroupReviewDto, QuestionReviewDto } from '@/types';
 import { AudioPlayer } from '@/components/AudioPlayer';
 import { VocabCardTable } from '@/components/VocabCardTable';
-import { DigitRoll, PhationButton, SegmentedPill, StaggerItem } from '@/motion/PhationPrimitives';
+import { DigitRoll, MilestoneRing, PhationButton, SegmentedPill, StaggerItem } from '@/motion/PhationPrimitives';
 
 function formatElapsed(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -118,59 +118,66 @@ export function ReviewPage() {
 
       {/* Score Summary Card */}
       <StaggerItem index={0}>
-        <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <section className="bg-white border border-[#e6e7eb] rounded-2xl p-6 sm:p-8 shadow-[0_12px_32px_-24px_rgba(16,24,40,0.18)] space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">
+                <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-[#f2f3f5] text-[#14161a]">
                   {attempt.mode === 'FULL_TEST' ? 'FULL TEST' : 'PRACTICE'}
                 </span>
                 <span
-                  style={{ backgroundColor: `${band.color}18`, color: band.color }}
+                  style={{ backgroundColor: `${band.color}16`, color: band.color }}
                   className="text-xs font-bold px-2.5 py-1 rounded-lg"
                 >
                   {band.level} · {band.label}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{test.title}</h1>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" /> Thời gian: {formatElapsed(attempt.elapsedSeconds)}
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">{test.title}</h1>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#6e7687] tabular-nums">
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5" /> {formatElapsed(attempt.elapsedSeconds)}
                 </span>
-                <span className="inline-flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#147a4c]" />
                   Đúng {attempt.totalCorrect}/{attempt.totalQuestions} câu ({accuracy}%)
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
-              <div className="rounded-2xl bg-gradient-to-br from-blue-700 to-blue-800 text-white p-4 text-center min-w-[110px]">
-                <div className="text-[11px] font-semibold text-blue-100 uppercase">Tổng điểm</div>
-                <div className="text-3xl sm:text-4xl font-extrabold mt-1">
-                  <DigitRoll value={attempt.totalScore} />
+            <div className="flex flex-wrap items-center gap-4 shrink-0">
+              <MilestoneRing
+                value={attempt.totalScore}
+                max={990}
+                size={110}
+                strokeWidth={8}
+                color="#1849a9"
+                label="/ 990"
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-4 py-3 text-center min-w-[112px]">
+                  <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Listening</div>
+                  <div className="text-2xl font-extrabold text-[#14161a] mt-1">
+                    <DigitRoll value={attempt.listeningScore} />
+                  </div>
+                  <div className="text-[11px] text-[#1849a9] tabular-nums mt-0.5">
+                    {attempt.listeningCorrect} đúng
+                  </div>
                 </div>
-                <div className="text-[11px] text-blue-200">/ 990</div>
-              </div>
-              <div className="rounded-2xl bg-sky-50 border border-sky-200/80 p-4 text-center min-w-[105px]">
-                <div className="text-[11px] font-bold text-sky-800 uppercase">Listening</div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-sky-900 mt-1">
-                  <DigitRoll value={attempt.listeningScore} />
+                <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-4 py-3 text-center min-w-[112px]">
+                  <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Reading</div>
+                  <div className="text-2xl font-extrabold text-[#14161a] mt-1">
+                    <DigitRoll value={attempt.readingScore} />
+                  </div>
+                  <div className="text-[11px] text-[#147a4c] tabular-nums mt-0.5">
+                    {attempt.readingCorrect} đúng
+                  </div>
                 </div>
-                <div className="text-[11px] text-sky-700 tabular-nums">{attempt.listeningCorrect} câu đúng</div>
-              </div>
-              <div className="rounded-2xl bg-indigo-50 border border-indigo-200/80 p-4 text-center min-w-[105px]">
-                <div className="text-[11px] font-bold text-indigo-800 uppercase">Reading</div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">
-                  <DigitRoll value={attempt.readingScore} />
-                </div>
-                <div className="text-[11px] text-indigo-700 tabular-nums">{attempt.readingCorrect} câu đúng</div>
               </div>
             </div>
           </div>
 
           {/* Part Breakdown Bars */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-4 border-t border-slate-100">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-5 border-t border-[#f0f1f4]">
             {attempt.selectedParts.map((p) => {
               const st = attempt.partBreakdown?.[String(p)] || { correct: 0, total: 0 };
               const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
@@ -179,21 +186,25 @@ export function ReviewPage() {
                   key={p}
                   type="button"
                   onClick={() => setPartFilter(partFilter === p ? 0 : p)}
-                  className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
-                    partFilter === p ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100/60'
+                  className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                    partFilter === p
+                      ? 'border-[#1849a9] bg-[#eef4ff]/70'
+                      : 'border-[#e6e7eb] bg-[#fafafa] hover:bg-[#f2f3f5]'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-700">
-                    <span>Part {p}</span>
-                    <span className="tabular-nums text-blue-700">{pct}%</span>
+                  <div className="flex items-center justify-between text-xs font-bold text-[#14161a]">
+                    <span className="font-mono">Part {p}</span>
+                    <span className="tabular-nums text-[#1849a9]">{pct}%</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-slate-200 mt-2 overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-[#e6e7eb] mt-2 overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${pct >= 80 ? 'bg-emerald-500' : pct >= 55 ? 'bg-blue-600' : 'bg-amber-500'}`}
-                      style={{ width: `${pct}%` }}
+                      className={`h-full origin-left rounded-full ${
+                        pct >= 80 ? 'bg-[#147a4c]' : pct >= 55 ? 'bg-[#1849a9]' : 'bg-[#b45309]'
+                      }`}
+                      style={{ transform: `scaleX(${Math.max(pct / 100, 0.03)})` }}
                     />
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-1.5 tabular-nums">
+                  <div className="text-[11px] text-[#6e7687] mt-1.5 tabular-nums">
                     {st.correct}/{st.total} đúng
                   </div>
                 </button>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   CheckCircle2,
   Clock,
@@ -14,10 +15,13 @@ import {
 import { api } from '@/api/client';
 import { SHARED_CONSTANTS, SHARED_SCORING } from '@/config/shared';
 import { TestSummaryDto } from '@/types';
+import { MOTION } from '@/motion/tokens';
 import {
+  DigitRoll,
   PhationButton,
   SegmentedPill,
   SheetModal,
+  SpotlightCard,
   StaggerItem,
 } from '@/motion/PhationPrimitives';
 import { useToastStore } from '@/store/useToastStore';
@@ -25,6 +29,7 @@ import { useToastStore } from '@/store/useToastStore';
 export function TestsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const reduce = useReducedMotion();
   const pushToast = useToastStore((s) => s.push);
 
   const initialYear = searchParams.get('year') ? Number(searchParams.get('year')) : 0;
@@ -108,33 +113,37 @@ export function TestsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900">Kho đề thi ETS TOEIC 2019–2027</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Tổng cộng {filtered.length} bộ đề khả dụng · Chọn đề để làm Full Test 120 phút hoặc luyện tập từng Part.
+          <h1 className="text-3xl font-extrabold text-[#14161a]">Kho đề thi ETS TOEIC 2019–2027</h1>
+          <p className="text-sm text-[#525866] mt-1 flex items-center gap-1.5 flex-wrap">
+            <span>Hiển thị</span>
+            <strong className="text-[#14161a] font-mono">
+              <DigitRoll value={filtered.length} />
+            </strong>
+            <span>bộ đề · Chọn đề để làm Full Test 120 phút hoặc tách từng Part.</span>
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#6e7687] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm nhanh (VD: 2027, Test 05)..."
-              className="pl-9 pr-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl w-64 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              placeholder="Tìm đề (VD: 2027, Test 05)..."
+              className="pl-9 pr-3.5 py-2 text-sm bg-white border border-[#e6e7eb] rounded-xl w-64 text-[#14161a] placeholder:text-[#6e7687] focus:outline-none focus:ring-2 focus:ring-[#1849a9] focus:border-transparent"
             />
           </div>
           <button
             type="button"
             onClick={() => setAudioOnly((v) => !v)}
-            className={`px-3.5 py-2 rounded-xl text-sm font-semibold border inline-flex items-center gap-2 cursor-pointer transition-colors ${
+            className={`px-3.5 py-2 rounded-xl text-sm font-medium border inline-flex items-center gap-2 cursor-pointer transition-colors ${
               audioOnly
-                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                ? 'bg-[#e9f7ee] border-[#9fd7b5] text-[#147a4c] font-semibold'
+                : 'bg-white border-[#e6e7eb] text-[#525866] hover:text-[#14161a] hover:bg-[#f6f7f9]'
             }`}
           >
             <Headphones className="w-4 h-4" />
@@ -157,66 +166,68 @@ export function TestsPage() {
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-44 rounded-2xl bg-slate-200/70 animate-pulse" />
+            <div key={i} className="h-44 rounded-2xl bg-[#eceef2] animate-pulse" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
-          <p className="text-slate-600 font-medium">Không tìm thấy bộ đề phù hợp với bộ lọc hiện tại.</p>
+        <div className="bg-white border border-[#e6e7eb] rounded-2xl p-12 text-center">
+          <p className="text-[#525866] font-medium">Không tìm thấy bộ đề phù hợp với bộ lọc hiện tại.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((test, idx) => (
             <StaggerItem key={test.id} index={Math.min(idx, 10)}>
-              <div className="h-full bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between hover:border-blue-400 hover:shadow-md hover:shadow-blue-900/5 transition-all">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">
-                      ETS {test.year}
-                    </span>
-                    {test.hasAudio ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                        <Headphones className="w-3.5 h-3.5" />
-                        {Object.keys(test.audioPartUrls || {}).length > 0 ? 'Full + Part Audio' : 'Đủ Audio'}
+              <SpotlightCard className="h-full">
+                <div className="h-full p-5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-[#f2f3f5] text-[#14161a]">
+                        ETS {test.year}
                       </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">
-                        <VolumeX className="w-3.5 h-3.5" />
-                        Thiếu Audio
+                      {test.hasAudio ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#147a4c]">
+                          <Headphones className="w-3.5 h-3.5" />
+                          {Object.keys(test.audioPartUrls || {}).length > 0 ? 'Full + Part Audio' : 'Đủ Audio'}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b45309]">
+                          <VolumeX className="w-3.5 h-3.5" />
+                          Chưa có Audio
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="text-[17px] font-bold text-[#14161a] mt-3.5 leading-snug">{test.title}</h3>
+
+                    <div className="flex flex-wrap items-center gap-3.5 text-xs text-[#6e7687] mt-2.5 tabular-nums">
+                      <span className="inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#9aa2b1]" />
+                        {test.totalQuestions} câu
                       </span>
-                    )}
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-[#9aa2b1]" />
+                        {test.durationMinutes}p
+                      </span>
+                      {test.bestScore != null && (
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#1849a9]">
+                          <Trophy className="w-3.5 h-3.5" />
+                          {test.bestScore}/990
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-900 mt-3">{test.title}</h3>
-
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-2">
-                    <span className="inline-flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-slate-400" />
-                      {test.totalQuestions} câu
+                  <div className="mt-5 pt-3.5 border-t border-[#f0f1f4] flex items-center justify-between gap-2">
+                    <span className="text-xs text-[#6e7687]">
+                      {test.attemptCount > 0 ? `Đã làm ${test.attemptCount} lần` : 'Chưa làm'}
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      {test.durationMinutes} phút
-                    </span>
-                    {test.bestScore != null && (
-                      <span className="inline-flex items-center gap-1 font-bold text-blue-700">
-                        <Trophy className="w-3.5 h-3.5" />
-                        Cao nhất: {test.bestScore}/990
-                      </span>
-                    )}
+                    <PhationButton size="sm" variant="primary" onClick={() => openLauncher(test)}>
+                      <Play className="w-3.5 h-3.5" />
+                      <span>Vào làm bài</span>
+                    </PhationButton>
                   </div>
                 </div>
-
-                <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span className="text-xs text-slate-500">
-                    {test.attemptCount > 0 ? `Đã làm ${test.attemptCount} lần` : 'Chưa làm lần nào'}
-                  </span>
-                  <PhationButton size="sm" onClick={() => openLauncher(test)}>
-                    <Play className="w-3.5 h-3.5" />
-                    <span>Vào làm bài</span>
-                  </PhationButton>
-                </div>
-              </div>
+              </SpotlightCard>
             </StaggerItem>
           ))}
         </div>
@@ -243,38 +254,38 @@ export function TestsPage() {
           />
 
           {selectedTest && !selectedTest.hasAudio && (
-            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-              <strong>Lưu ý:</strong> Đề thi này hiện chưa có file MP3 Listening (có thể tải bù ở trang Quản trị). Bạn nên chọn luyện tập <strong>Part 5, 6, 7 (Reading)</strong> hoặc vẫn làm Full Test rồi xem Transcript Listening ở phần Review.
+            <div className="p-3.5 rounded-xl bg-[#fef7e6] border border-[#f5d896] text-xs text-[#7c3f04] leading-relaxed">
+              <strong>Lưu ý:</strong> Đề thi này hiện chưa có file MP3 Listening (có thể tải bù ở trang Quản trị). Bạn nên chọn luyện <strong>Part 5, 6, 7 (Reading)</strong> hoặc vẫn làm Full Test rồi xem Transcript ở phần Review.
             </div>
           )}
 
           {mode === 'FULL_TEST' ? (
-            <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-100 text-sm text-slate-700 space-y-2">
-              <div className="font-bold text-blue-950">Mô phỏng phòng thi ETS chuẩn 100%</div>
-              <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700">
-                <li>200 câu hỏi (Part 1–4 Listening + Part 5–7 Reading), thời gian 120 phút.</li>
-                <li>Tự động lưu nháp liên tục, quy đổi điểm chuẩn thang 10–990 ngay khi nộp bài.</li>
-                <li>Sau khi nộp, mở khóa toàn bộ dịch song ngữ, giải thích 3 bước và bảng từ vựng.</li>
+            <div className="p-4 rounded-xl bg-[#f8faff] border border-[#d6e4ff] text-sm text-[#272b33] space-y-2">
+              <div className="font-bold text-[#14161a]">Mô phỏng phòng thi ETS chuẩn 100%</div>
+              <ul className="list-disc pl-5 space-y-1 text-xs text-[#525866]">
+                <li>200 câu hỏi (Part 1–4 Listening + Part 5–7 Reading), giới hạn 120 phút.</li>
+                <li>Tự động lưu nháp mỗi 15 giây, quy đổi điểm chuẩn thang 10–990 ngay khi nộp bài.</li>
+                <li>Mở khóa toàn bộ dịch song ngữ, giải thích 3 bước và bảng từ vựng sau khi hoàn thành.</li>
               </ul>
             </div>
           ) : (
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-bold text-slate-800 inline-flex items-center gap-1.5">
-                    <SlidersHorizontal className="w-4 h-4 text-blue-700" /> Chọn các Part muốn luyện
+                  <span className="text-sm font-bold text-[#14161a] inline-flex items-center gap-1.5">
+                    <SlidersHorizontal className="w-4 h-4 text-[#1849a9]" /> Chọn các Part muốn luyện
                   </span>
-                  <div className="flex gap-2 text-xs">
+                  <div className="flex gap-3 text-xs">
                     <button
                       type="button"
-                      className="text-blue-700 font-semibold hover:underline cursor-pointer"
+                      className="text-[#1849a9] font-semibold hover:underline cursor-pointer"
                       onClick={() => setSelectedParts([1, 2, 3, 4])}
                     >
                       Full Listening
                     </button>
                     <button
                       type="button"
-                      className="text-blue-700 font-semibold hover:underline cursor-pointer"
+                      className="text-[#1849a9] font-semibold hover:underline cursor-pointer"
                       onClick={() => setSelectedParts([5, 6, 7])}
                     >
                       Full Reading
@@ -285,33 +296,38 @@ export function TestsPage() {
                   {SHARED_SCORING.parts.map((p) => {
                     const checked = selectedParts.includes(p.partNumber);
                     return (
-                      <button
+                      <motion.button
                         key={p.partNumber}
                         type="button"
                         onClick={() => togglePart(p.partNumber)}
-                        className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                        whileTap={
+                          reduce
+                            ? undefined
+                            : { scale: 0.97, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
+                        }
+                        className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
                           checked
-                            ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
-                            : 'bg-white border-slate-200 hover:bg-slate-50'
+                            ? 'bg-[#eef4ff] border-[#1849a9] ring-1 ring-[#1849a9]'
+                            : 'bg-white border-[#e6e7eb] hover:bg-[#fafafa]'
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-sm text-slate-900">{p.titleVi}</span>
-                          <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                          <span className="font-bold text-sm text-[#14161a]">{p.titleVi}</span>
+                          <span className="text-xs font-mono font-semibold text-[#525866] tabular-nums">
                             {p.questionCount} câu
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
-                          Câu {p.questionStart}–{p.questionEnd} · Gợi ý {p.recommendedMinutes} phút
+                        <div className="text-[11px] text-[#6e7687] mt-0.5 tabular-nums">
+                          Câu {p.questionStart}–{p.questionEnd} · ~{p.recommendedMinutes}p
                         </div>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                <label className="block text-sm font-bold text-[#14161a] mb-1.5">
                   Giới hạn thời gian (chọn 0 nếu không giới hạn)
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -320,10 +336,10 @@ export function TestsPage() {
                       key={min}
                       type="button"
                       onClick={() => setCustomMinutes(min)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
                         customMinutes === min
-                          ? 'bg-blue-700 text-white border-blue-700'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                          ? 'bg-[#14161a] text-white border-[#14161a]'
+                          : 'bg-white text-[#525866] border-[#e6e7eb] hover:bg-[#fafafa]'
                       }`}
                     >
                       {min === 0 ? 'Không giới hạn' : `${min} phút`}
@@ -338,7 +354,7 @@ export function TestsPage() {
             <PhationButton variant="secondary" onClick={() => setSelectedTest(null)}>
               Hủy
             </PhationButton>
-            <PhationButton loading={starting} onClick={handleStart}>
+            <PhationButton variant="primary" loading={starting} onClick={handleStart}>
               <Play className="w-4 h-4" />
               <span>Bắt đầu làm bài ngay</span>
             </PhationButton>

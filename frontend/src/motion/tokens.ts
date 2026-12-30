@@ -12,6 +12,8 @@ function toSpring(s: { stiffness: number; damping: number; mass: number }): Spri
   return { type: 'spring', stiffness: s.stiffness, damping: s.damping, mass: s.mass };
 }
 
+const d = SHARED_TOKENS.motion.durationsMs as Record<string, number>;
+
 /**
  * Phation Standard v1.0 motion tokens derived directly from shared/config/design-tokens.json.
  * Durations are stored as millisecond numbers with `Ms` suffix (§7 Code conventions)
@@ -35,18 +37,22 @@ export const MOTION = {
   close: toSpring(SHARED_TOKENS.motion.springs.close), // critically damped ζ >= 1 (220/30/1)
 
   // Durations (ms)
-  microPressMs: SHARED_TOKENS.motion.durationsMs.microPress,
-  labelOutMs: SHARED_TOKENS.motion.durationsMs.labelOut,
-  reducedFadeMs: SHARED_TOKENS.motion.durationsMs.reducedFade,
-  smallMs: SHARED_TOKENS.motion.durationsMs.small,
-  listArriveMs: SHARED_TOKENS.motion.durationsMs.listArrive,
-  accordionMs: SHARED_TOKENS.motion.durationsMs.medium,
-  sheetUpMs: SHARED_TOKENS.motion.durationsMs.sheetUp,
-  sheetDownMs: SHARED_TOKENS.motion.durationsMs.sheetDown,
-  cardHoverMs: SHARED_TOKENS.motion.durationsMs.cardHover,
-  staggerItemMs: SHARED_TOKENS.motion.durationsMs.staggerItem,
-  staggerGroupMs: SHARED_TOKENS.motion.durationsMs.staggerGroup,
-  maxStaggerMs: SHARED_TOKENS.motion.durationsMs.maxStagger,
+  microPressMs: d.microPress ?? 160,
+  labelOutMs: d.labelOut ?? 120,
+  reducedFadeMs: d.reducedFade ?? 150,
+  smallMs: d.small ?? 350,
+  maskRiseMs: d.maskRise ?? 380,
+  maskLineStaggerMs: d.maskLineStagger ?? 60,
+  highlightDrawMs: d.highlightDraw ?? 520,
+  ringDrawMs: d.ringDraw ?? 780,
+  listArriveMs: d.listArrive ?? 400,
+  accordionMs: d.medium ?? 500,
+  sheetUpMs: d.sheetUp ?? 620,
+  sheetDownMs: d.sheetDown ?? 450,
+  cardHoverMs: d.cardHover ?? 240,
+  staggerItemMs: d.staggerItem ?? 40,
+  staggerGroupMs: d.staggerGroup ?? 110,
+  maxStaggerMs: d.maxStagger ?? 400,
   digitStaggerMs: 50,
 } as const;
 

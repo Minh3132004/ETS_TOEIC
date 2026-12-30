@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   CheckCircle2,
   Clock,
@@ -16,6 +17,7 @@ import { api } from '@/api/client';
 import { getPartMeta, resolveMediaUrl, SHARED_CONSTANTS } from '@/config/shared';
 import { GroupExamDto, HighlightRange, QuestionExamDto } from '@/types';
 import { AudioPlayer } from '@/components/AudioPlayer';
+import { MOTION } from '@/motion/tokens';
 import { DigitRoll, PhationButton, SegmentedPill, SheetModal } from '@/motion/PhationPrimitives';
 import { useToastStore } from '@/store/useToastStore';
 
@@ -75,6 +77,7 @@ export function ExamPage() {
   const { attemptId } = useParams();
   const id = Number(attemptId);
   const navigate = useNavigate();
+  const reduce = useReducedMotion();
   const pushToast = useToastStore((s) => s.push);
 
   const { data: session, isLoading, error } = useQuery({
@@ -281,19 +284,19 @@ export function ExamPage() {
         id={`q-card-${q.questionNumber}`}
         key={q.questionNumber}
         className={`bg-white border rounded-2xl p-4 sm:p-5 transition-colors ${
-          selected ? 'border-blue-200/90' : 'border-slate-200'
+          selected ? 'border-[#c7d7fe] shadow-[0_1px_2px_rgba(24,73,169,0.06)]' : 'border-[#e6e7eb]'
         }`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5 flex-1">
             <span
-              className={`w-8 h-8 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums ${
-                selected ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700'
+              className={`w-8 h-8 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 tabular-nums transition-colors ${
+                selected ? 'bg-[#14161a] text-white' : 'bg-[#f2f3f5] text-[#525866]'
               }`}
             >
               {q.questionNumber}
             </span>
-            <div className="text-sm sm:text-[15px] font-semibold text-slate-900 leading-relaxed pt-1">
+            <div className="text-sm sm:text-[15px] font-semibold text-[#14161a] leading-relaxed pt-1">
               {q.questionText ||
                 (q.partNumber === 1
                   ? 'Nghe 4 câu mô tả và chọn đáp án đúng với bức ảnh.'
@@ -345,25 +348,30 @@ export function ExamPage() {
             const active = selected === letter;
             const optText = q.options?.[letter];
             return (
-              <button
+              <motion.button
                 key={letter}
                 type="button"
+                whileTap={
+                  reduce
+                    ? undefined
+                    : { scale: 0.985, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
+                }
                 onClick={() => selectOption(q.questionNumber, letter)}
-                className={`text-left px-3.5 py-2.5 rounded-xl border text-sm flex items-start gap-2.5 cursor-pointer transition-all ${
+                className={`text-left px-3.5 py-2.5 rounded-xl border text-sm flex items-start gap-2.5 cursor-pointer transition-colors ${
                   active
-                    ? 'bg-blue-50 border-blue-600 text-blue-950 font-semibold ring-1 ring-blue-600'
-                    : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50 hover:border-slate-300'
+                    ? 'bg-[#eef4ff] border-[#1849a9] text-[#14161a] font-semibold ring-1 ring-[#1849a9]'
+                    : 'bg-white border-[#e6e7eb] text-[#272b33] hover:bg-[#fafafa] hover:border-[#cfd4de]'
                 }`}
               >
                 <span
-                  className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
-                    active ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700'
+                  className={`w-6 h-6 rounded-md font-mono text-xs font-semibold flex items-center justify-center shrink-0 transition-colors ${
+                    active ? 'bg-[#1849a9] text-white' : 'bg-[#f2f3f5] text-[#525866]'
                   }`}
                 >
                   {letter}
                 </span>
                 {optText && <span className="leading-snug pt-0.5">{optText}</span>}
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -383,33 +391,35 @@ export function ExamPage() {
     );
   };
 
+  const completionRatio = questions.length > 0 ? answeredCount / questions.length : 0;
+
   return (
-    <div className="min-h-screen bg-slate-50 pb-12">
+    <div className="min-h-screen bg-[#fafafa] pb-12">
       {/* Sticky Exam Control Header */}
-      <div className="sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+      <div className="sticky top-14 z-30 bg-white/95 backdrop-blur-md border-b border-[#e6e7eb]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div>
-              <h1 className="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">
+              <h1 className="font-bold text-[#14161a] text-sm sm:text-base leading-tight">
                 {session.paper.test.title}
               </h1>
-              <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+              <div className="text-xs text-[#6e7687] flex items-center gap-2 mt-0.5">
                 <span>{session.mode === 'FULL_TEST' ? 'Full Test' : 'Practice'}</span>
                 <span>·</span>
-                <span className="font-semibold text-blue-700 tabular-nums">
+                <span className="font-mono font-semibold text-[#1849a9] tabular-nums">
                   {answeredCount}/{questions.length} câu
                 </span>
-                {lastSavedAt && <span className="hidden sm:inline text-emerald-700">· Đã lưu {lastSavedAt}</span>}
+                {lastSavedAt && <span className="hidden sm:inline text-[#147a4c]">· Đã lưu {lastSavedAt}</span>}
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
             <div
-              className={`px-3.5 py-1.5 rounded-xl border font-bold text-sm inline-flex items-center gap-2 tabular-nums ${
+              className={`px-3.5 py-1.5 rounded-xl border font-mono font-bold text-sm inline-flex items-center gap-2 tabular-nums ${
                 isTimeLow
-                  ? 'bg-red-50 border-red-300 text-red-700'
-                  : 'bg-slate-100 border-slate-200 text-slate-800'
+                  ? 'bg-[#fdecec] border-[#f5b4b0] text-[#c4332b]'
+                  : 'bg-[#f2f3f5] border-[#e6e7eb] text-[#14161a]'
               }`}
             >
               <Clock className="w-4 h-4" />
@@ -436,6 +446,18 @@ export function ExamPage() {
               <span>Nộp bài</span>
             </PhationButton>
           </div>
+        </div>
+        {/* Hairline animated completion bar (transform scaleX only) */}
+        <div className="h-[2px] w-full bg-[#f0f1f4] overflow-hidden">
+          <motion.div
+            className="h-full bg-[#1849a9] origin-left"
+            animate={{ scaleX: completionRatio }}
+            transition={
+              reduce
+                ? { duration: 0.1 }
+                : { duration: MOTION.smallMs / 1000, ease: MOTION.enter }
+            }
+          />
         </div>
       </div>
 

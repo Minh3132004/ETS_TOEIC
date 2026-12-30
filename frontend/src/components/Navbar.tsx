@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   BarChart3,
   BookOpen,
@@ -8,19 +8,21 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Search,
   ShieldCheck,
   User as UserIcon,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { SHARED_CONSTANTS } from '@/config/shared';
 import { MOTION } from '@/motion/tokens';
-import { PhationButton } from '@/motion/PhationPrimitives';
+import { CommandItem, CommandPalette, PhationButton } from '@/motion/PhationPrimitives';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Tổng quan', icon: GraduationCap },
-  { to: '/tests', label: 'Kho đề 2019–2027', icon: Layers },
-  { to: '/vocabulary', label: 'Từ vựng & Flashcard', icon: BookOpen },
+  { to: '/tests', label: 'Kho đề', icon: Layers },
+  { to: '/vocabulary', label: 'Từ vựng', icon: BookOpen },
   { to: '/analytics', label: 'Thống kê', icon: BarChart3 },
 ];
 
@@ -29,142 +31,269 @@ export function Navbar() {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const reduce = useReducedMotion();
 
-  const items = user?.role === 'ADMIN'
-    ? [...NAV_ITEMS, { to: '/admin', label: 'Quản trị', icon: ShieldCheck }]
-    : NAV_ITEMS;
+  const items =
+    user?.role === 'ADMIN'
+      ? [...NAV_ITEMS, { to: '/admin', label: 'Quản trị', icon: ShieldCheck }]
+      : NAV_ITEMS;
+
+  // Phation `shrink-header` scroll state
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 14);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Global ⌘K / Ctrl+K shortcut for Phation CommandPalette
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const commandItems = useMemo<CommandItem[]>(() => {
+    const base: CommandItem[] = [
+      {
+        id: 'nav-home',
+        label: 'Trang chủ ETS TOEIC Studio',
+        group: 'Điều hướng',
+        hint: 'Tổng quan & đề mẫu',
+        action: () => navigate('/'),
+      },
+      {
+        id: 'nav-tests',
+        label: 'Tất cả 85 bộ đề ETS (2019–2027)',
+        group: 'Kho đề thi',
+        hint: 'Full Test 120 phút & Practice theo Part',
+        keywords: 'test de thi full practice listening reading',
+        action: () => navigate('/tests'),
+      },
+      {
+        id: 'nav-vocab',
+        label: '1.000 Từ vựng thông dụng & Flashcard SM-2',
+        group: 'Từ vựng',
+        hint: '20 bài · Flashcard 3D · Mini Quiz',
+        keywords: 'tu vung flashcard sm2 1000 dictionary',
+        action: () => navigate('/vocabulary'),
+      },
+      {
+        id: 'nav-analytics',
+        label: 'Biểu đồ tiến bộ & Phân tích Part yếu',
+        group: 'Thống kê',
+        hint: 'Xu hướng thang 990',
+        keywords: 'thong ke bieu do diem yeu analytics',
+        action: () => navigate('/analytics'),
+      },
+    ];
+
+    const years: CommandItem[] = [...SHARED_CONSTANTS.years].reverse().map((y) => ({
+      id: `year-${y}`,
+      label: `Bộ đề ETS TOEIC ${y}`,
+      group: 'Lọc nhanh theo năm',
+      hint: 'Mở kho đề năm ' + y,
+      keywords: `ets ${y} toeic`,
+      action: () => navigate(`/tests?year=${y}`),
+    }));
+
+    return [...base, ...years];
+  }, [navigate]);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/88 backdrop-blur-md border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-700 to-sky-500 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shadow-blue-700/20">
-            ETS
-          </div>
-          <div className="leading-tight">
-            <div className="font-extrabold text-slate-900 text-base tracking-tight">ETS TOEIC Studio</div>
-            <div className="text-[11px] font-medium text-slate-500">2019–2027 · Chuẩn 990</div>
-          </div>
-        </Link>
-
-        {/* Desktop Nav with Phation layoutId active indicator */}
-        <nav className="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
-          {items.map((item) => {
-            const Icon = item.icon;
-            const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`relative px-3.5 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-colors ${
-                  active ? 'text-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId={reduce ? undefined : 'navbar-active-pill'}
-                    transition={reduce ? { duration: MOTION.reducedFadeMs / 1000 } : MOTION.snap}
-                    className="absolute inset-0 bg-blue-50 border border-blue-200/60 rounded-xl"
-                  />
-                )}
-                <Icon className="w-4 h-4 relative z-10" />
-                <span className="relative z-10">{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* User Actions */}
-        <div className="hidden md:flex items-center gap-2.5">
-          {user ? (
-            <>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/80 text-sm">
-                <UserIcon className="w-4 h-4 text-blue-700" />
-                <span className="font-semibold text-slate-800 max-w-[140px] truncate">{user.fullName}</span>
-                {user.role === 'ADMIN' && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-700 text-white">ADMIN</span>
-                )}
-              </div>
-              <PhationButton
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  logout();
-                  navigate('/');
-                }}
-                aria-label="Đăng xuất"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Đăng xuất</span>
-              </PhationButton>
-            </>
-          ) : (
-            <PhationButton variant="primary" size="sm" onClick={() => navigate('/auth')}>
-              <LogIn className="w-4 h-4" />
-              <span>Đăng nhập / Đăng ký</span>
-            </PhationButton>
-          )}
-        </div>
-
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          className="md:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Mở menu"
+    <>
+      <header
+        className={`sticky top-0 z-40 transition-all duration-300 ${
+          scrolled
+            ? 'bg-white/92 backdrop-blur-md border-b border-[#e6e7eb] shadow-[0_6px_24px_-18px_rgba(16,24,40,0.18)]'
+            : 'bg-[#fafafa]/85 backdrop-blur-md border-b border-transparent'
+        }`}
+      >
+        <div
+          className={`max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 transition-[height] duration-300 ${
+            scrolled ? 'h-14' : 'h-16'
+          }`}
         >
-          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </div>
+          {/* Minimal architectural brand mark (Taste Skill: clean, no generic blob box) */}
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] rounded-lg">
+            <span className="w-8 h-8 rounded-lg bg-[#14161a] text-white flex items-center justify-center font-mono font-semibold text-xs tracking-tight transition-transform duration-200 group-hover:scale-[0.96]">
+              990
+            </span>
+            <span className="font-bold text-[#14161a] text-[15px] tracking-tight">
+              ETS TOEIC <span className="text-[#525866] font-medium">Studio</span>
+            </span>
+          </Link>
 
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
-          {items.map((item) => {
-            const Icon = item.icon;
-            const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
-                  active ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-          <div className="pt-2 border-t border-slate-100">
+          {/* Desktop Nav with Phation layoutId active indicator */}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+            {items.map((item) => {
+              const Icon = item.icon;
+              const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`relative px-3.5 py-1.5 rounded-lg text-[14.5px] font-medium inline-flex items-center gap-2 transition-colors ${
+                    active ? 'text-[#14161a] font-semibold' : 'text-[#525866] hover:text-[#14161a]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId={reduce ? undefined : 'navbar-active-pill'}
+                      transition={reduce ? { duration: MOTION.reducedFadeMs / 1000 } : MOTION.snap}
+                      className="absolute inset-0 bg-white rounded-lg ph-pill-shadow"
+                    />
+                  )}
+                  <Icon className="w-4 h-4 relative z-10 opacity-80" />
+                  <span className="relative z-10">{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Command Trigger + User Actions */}
+          <div className="hidden md:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              aria-label="Tìm nhanh đề thi và chức năng"
+              className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-[#e6e7eb] hover:border-[#cfd4de] text-xs font-medium text-[#525866] hover:text-[#14161a] cursor-pointer transition-colors"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>Tìm nhanh</span>
+              <kbd className="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[#f2f3f5] text-[#525866]">
+                ⌘K
+              </kbd>
+            </button>
+
             {user ? (
-              <button
-                type="button"
-                onClick={() => {
-                  logout();
-                  setMobileOpen(false);
-                  navigate('/');
-                }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Đăng xuất ({user.fullName})</span>
-              </button>
+              <>
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#e6e7eb] text-sm">
+                  <UserIcon className="w-3.5 h-3.5 text-[#1849a9]" />
+                  <span className="font-semibold text-[#14161a] max-w-[130px] truncate text-xs">
+                    {user.fullName}
+                  </span>
+                  {user.role === 'ADMIN' && (
+                    <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#14161a] text-white">
+                      ADMIN
+                    </span>
+                  )}
+                </div>
+                <PhationButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    logout();
+                    navigate('/');
+                  }}
+                  aria-label="Đăng xuất"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Thoát</span>
+                </PhationButton>
+              </>
             ) : (
-              <Link
-                to="/auth"
-                onClick={() => setMobileOpen(false)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-700 text-white"
-              >
-                <LogIn className="w-4 h-4" />
-                <span>Đăng nhập / Đăng ký</span>
-              </Link>
+              <PhationButton variant="primary" size="sm" onClick={() => navigate('/auth')}>
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Đăng nhập</span>
+              </PhationButton>
             )}
           </div>
+
+          {/* Mobile actions */}
+          <div className="flex md:hidden items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              aria-label="Tìm nhanh"
+              className="p-2 rounded-lg text-[#525866] hover:bg-[#f2f3f5] cursor-pointer"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              className="p-2 rounded-lg text-[#14161a] hover:bg-[#f2f3f5] cursor-pointer"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
-      )}
-    </header>
+
+        {/* Animated Mobile Drawer (Phation enter / move exit) */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              animate={
+                reduce
+                  ? { opacity: 1, transition: { duration: MOTION.reducedFadeMs / 1000 } }
+                  : { opacity: 1, y: 0, transition: { duration: MOTION.smallMs / 1000, ease: MOTION.enter } }
+              }
+              exit={
+                reduce
+                  ? { opacity: 0, transition: { duration: MOTION.reducedFadeMs / 1000 } }
+                  : { opacity: 0, y: -6, transition: { duration: 0.22, ease: MOTION.move } }
+              }
+              className="md:hidden border-t border-[#e6e7eb] bg-white px-4 py-3 space-y-1 shadow-[0_18px_40px_-20px_rgba(16,24,40,0.22)]"
+            >
+              {items.map((item) => {
+                const Icon = item.icon;
+                const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] font-medium ${
+                      active ? 'bg-[#f2f3f5] text-[#14161a] font-semibold' : 'text-[#525866] hover:bg-[#fafafa]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+              <div className="pt-2 mt-2 border-t border-[#f0f1f4]">
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+                      setMobileOpen(false);
+                      navigate('/');
+                    }}
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#c4332b] hover:bg-[#fdecec] cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Đăng xuất ({user.fullName})</span>
+                  </button>
+                ) : (
+                  <Link
+                    to="/auth"
+                    onClick={() => setMobileOpen(false)}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#14161a] text-white"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    <span>Đăng nhập / Đăng ký</span>
+                  </Link>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />
+    </>
   );
 }
