@@ -1,0 +1,697 @@
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  BookmarkCheck,
+  BookmarkPlus,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  HelpCircle,
+  Layers,
+  RotateCcw,
+  Search,
+  Shuffle,
+  Sparkles,
+  Volume2,
+  XCircle,
+} from 'lucide-react';
+import { api } from '@/api/client';
+import { CommonVocabItemDto } from '@/types';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useToastStore } from '@/store/useToastStore';
+import { speakWord } from '@/components/VocabCardTable';
+import {
+  DigitRoll,
+  Flashcard3D,
+  PhationButton,
+  SegmentedPill,
+} from '@/motion/PhationPrimitives';
+
+const GUEST_MASTERED_KEY = 'ets_toeic_common1000_mastered';
+
+function loadGuestMastered(): Set<number> {
+  try {
+    const raw = localStorage.getItem(GUEST_MASTERED_KEY);
+    if (raw) return new Set(JSON.parse(raw));
+  } catch {}
+  return new Set();
+}
+
+interface QuizQuestion {
+  item: CommonVocabItemDto;
+  choices: { id: number; meaningVi: string }[];
+}
+
+function buildQuiz(pool: CommonVocabItemDto[], count = 12): QuizQuestion[] {
+  if (pool.length < 4) return [];
+  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(count, pool.length));
+  return shuffled.map((item) => {
+    const distractors = pool
+      .filter((x) => x.id !== item.id && x.meaningVi !== item.meaningVi)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    const choices = [item, ...distractors]
+      .map((x) => ({ id: x.id, meaningVi: x.meaningVi }))
+      .sort(() => Math.random() - 0.5);
+    return { item, choices };
+  });
+}
+
+export function CommonVocab1000Panel() {
+  const { user } = useAuthStore();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const pushToast = useToastStore((s) => s.push);
+
+  const [selectedUnit, setSelectedUnit] = useState<number>(1);
+  const [subMode, setSubMode] = useState<'list' | 'flashcard' | 'quiz'>('list');
+  const [search, setSearch] = useState('');
+  const [posFilter, setPosFilter] = useState('');
+  const [unlearnedOnly, setUnlearnedOnly] = useState(false);
+  const [guestMastered, setGuestMastered] = useState<Set<number>>(loadGuestMastered);
+  const [addingUnit, setAddingUnit] = useState(false);
+
+  // Instant Flashcard Deck state
+  const [deckIndex, setDeckIndex] = useState(0);
+  const [deckFlipped, setDeckFlipped] = useState(false);
+  const [deckOrder, setDeckOrder] = useState<number[] | null>(null);
+
+  // Mini Quiz state
+  const [quizQs, setQuizQs] = useState<QuizQuestion[]>([]);
+  const [quizIdx, setQuizIdx] = useState(0);
+  const [quizPicked, setQuizPicked] = useState<number | null>(null);
+  const [quizScore, setQuizScore] = useState(0);
+  const [quizWrong, setQuizWrong] = useState<CommonVocabItemDto[]>([]);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['common-1000', selectedUnit, search, posFilter, unlearnedOnly],
+    queryFn: () =>
+      api.getCommon1000({
+        unit: selectedUnit > 0 ? selectedUnit : undefined,
+        q: search || undefined,
+        pos: posFilter || undefined,
+        unlearnedOnly: user && unlearnedOnly ? true : undefined,
+      }),
+  });
+
+  const items = useMemo(() => {
+    const raw = data?.items || [];
+    const mapped = raw.map((it) => ({
+      ...it,
+      mastered: user ? it.mastered : guestMastered.has(it.id),
+    }));
+    if (!user && unlearnedOnly) {
+      return mapped.filter((it) => !it.mastered);
+    }
+    return mapped;
+  }, [data, user, guestMastered, unlearnedOnly]);
+
+  const totalMastered = user ? (data?.masteredCount ?? 0) : guestMastered.size;
+  const totalCount = data?.totalCount ?? 1000;
+  const progressPct = totalCount > 0 ? Math.round((totalMastered / totalCount) * 100) : 0;
+
+  const deckItems = useMemo(() => {
+    if (!deckOrder) return items;
+    const byId = new Map(items.map((x) => [x.id, x]));
+    const ordered = deckOrder.map((id) => byId.get(id)).filter(Boolean) as CommonVocabItemDto[];
+    return ordered.length === items.length ? ordered : items;
+  }, [items, deckOrder]);
+
+  const currentDeckCard = deckItems[deckIndex] || deckItems[0];
+
+  const handleToggleMastered = async (item: CommonVocabItemDto) => {
+    if (!user) {
+      setGuestMastered((prev) => {
+        const next = new Set(prev);
+        if (next.has(item.id)) next.delete(item.id);
+        else next.add(item.id);
+        localStorage.setItem(GUEST_MASTERED_KEY, JSON.stringify(Array.from(next)));
+        return next;
+      });
+      return;
+    }
+    try {
+      await api.toggleCommonMastered(item.id);
+      queryClient.invalidateQueries({ queryKey: ['common-1000'] });
+    } catch (e: any) {
+      pushToast(e.message || 'Không thể cập nhật tiến độ', 'error');
+    }
+  };
+
+  const handleSaveSingleToSm2 = async (item: CommonVocabItemDto) => {
+    if (!user) {
+      pushToast('Đăng nhập để đồng bộ từ này vào Flashcard SM-2', 'info');
+      navigate('/auth');
+      return;
+    }
+    try {
+      await api.saveVocab({
+        word: item.word,
+        partOfSpeech: item.partOfSpeech,
+        ipaUs: item.ipa,
+        ipaUk: item.ipa,
+        meaningVi: item.meaningVi,
+        toeicTip: `1000 từ TOEIC thông dụng nhất · Bài ${item.unit} (#${item.rank})`,
+      });
+      pushToast(`Đã lưu "${item.word}" vào Flashcard SM-2`, 'success');
+      queryClient.invalidateQueries({ queryKey: ['common-1000'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-due'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-stats'] });
+    } catch (e: any) {
+      pushToast(e.message || 'Không thể lưu từ', 'error');
+    }
+  };
+
+  const handleBulkAddUnit = async () => {
+    if (!user) {
+      pushToast('Đăng nhập để nạp trọn bộ 50 từ vào hệ thống ôn tập SM-2', 'info');
+      navigate('/auth');
+      return;
+    }
+    if (selectedUnit <= 0) return;
+    setAddingUnit(true);
+    try {
+      const res = await api.addCommonUnitToFlashcards(selectedUnit);
+      pushToast(`Đã nạp ${res.addedCount} từ mới của Bài ${selectedUnit} vào Sổ Flashcard SM-2!`, 'success');
+      queryClient.invalidateQueries({ queryKey: ['common-1000'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-due'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-stats'] });
+    } catch (e: any) {
+      pushToast(e.message || 'Không thể nạp bài vào Flashcard', 'error');
+    } finally {
+      setAddingUnit(false);
+    }
+  };
+
+  const startQuiz = (sourcePool?: CommonVocabItemDto[]) => {
+    const pool = sourcePool && sourcePool.length >= 4 ? sourcePool : items;
+    const qs = buildQuiz(pool, Math.min(15, pool.length));
+    setQuizQs(qs);
+    setQuizIdx(0);
+    setQuizPicked(null);
+    setQuizScore(0);
+    setQuizWrong([]);
+    setSubMode('quiz');
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Banner + Overall Mastery Bar */}
+      <div className="bg-gradient-to-r from-blue-950 via-blue-900 to-sky-900 text-white rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-md">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-300 uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Bộ 1000 từ vựng TOEIC thông dụng nhất · Chia 20 Bài (50 từ/bài)</span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-extrabold">
+            Lộ trình chinh phục 1.000 từ cốt lõi (A → Z)
+          </h2>
+          <p className="text-xs sm:text-sm text-blue-100/90 max-w-2xl">
+            Học theo từng bài 50 từ kèm phát âm chuẩn, đánh dấu Đã thuộc, lật Flashcard 3D, làm Mini Quiz 4 đáp án hoặc nạp trực tiếp vào lịch ôn SM-2.
+          </p>
+        </div>
+
+        <div className="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 min-w-[220px] shrink-0">
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs font-semibold text-blue-100">Tiến độ đã thuộc</span>
+            <span className="text-xs font-bold text-emerald-300 tabular-nums">{progressPct}%</span>
+          </div>
+          <div className="text-2xl font-extrabold mt-1 flex items-baseline gap-1">
+            <DigitRoll value={totalMastered} />
+            <span className="text-xs font-medium text-blue-200">/ {totalCount} từ</span>
+          </div>
+          <div className="h-2 rounded-full bg-white/15 mt-2.5 overflow-hidden">
+            <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${progressPct}%` }} />
+          </div>
+        </div>
+      </div>
+
+      {/* 20-Unit Selector Grid */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600 inline-flex items-center gap-1.5">
+            <Layers className="w-4 h-4 text-blue-700" /> Chọn Bài học (20 bài × 50 từ)
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedUnit(0);
+              setDeckIndex(0);
+              setDeckOrder(null);
+            }}
+            className={`text-xs font-bold px-3 py-1 rounded-lg border cursor-pointer ${
+              selectedUnit === 0
+                ? 'bg-blue-700 text-white border-blue-700'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }`}
+          >
+            Xem tất cả 1000 từ
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-10 gap-2">
+          {(data?.units || []).map((u) => {
+            const active = selectedUnit === u.unit;
+            const pct = u.total > 0 ? Math.round((u.mastered / u.total) * 100) : 0;
+            return (
+              <button
+                key={u.unit}
+                type="button"
+                onClick={() => {
+                  setSelectedUnit(u.unit);
+                  setDeckIndex(0);
+                  setDeckFlipped(false);
+                  setDeckOrder(null);
+                  if (subMode === 'quiz') setSubMode('list');
+                }}
+                className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
+                  active
+                    ? 'bg-blue-50 border-blue-600 ring-1 ring-blue-600'
+                    : 'bg-slate-50/70 border-slate-200 hover:border-blue-300 hover:bg-white'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`text-xs font-extrabold ${active ? 'text-blue-800' : 'text-slate-900'}`}>
+                    Bài {u.unit}
+                  </span>
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+                    {u.letterRange}
+                  </span>
+                </div>
+                <div className="text-[10px] text-slate-500 mt-1 tabular-nums">
+                  #{u.startRank}–{u.endRank}
+                </div>
+                {user && (
+                  <div className="h-1 rounded-full bg-slate-200 mt-1.5 overflow-hidden">
+                    <div className="h-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Mode Switcher + Bulk Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedPill
+          layoutId="common-1000-submode"
+          value={subMode}
+          onChange={(val) => {
+            if (val === 'quiz') startQuiz();
+            else setSubMode(val);
+          }}
+          options={[
+            { value: 'list', label: 'Danh sách từ', badge: items.length },
+            { value: 'flashcard', label: 'Flashcard 3D' },
+            { value: 'quiz', label: 'Mini Quiz 4 đáp án' },
+          ]}
+        />
+
+        {selectedUnit > 0 && (
+          <PhationButton size="sm" variant="secondary" loading={addingUnit} onClick={handleBulkAddUnit}>
+            <BookmarkPlus className="w-4 h-4 text-blue-700" />
+            <span>Nạp cả Bài {selectedUnit} vào Flashcard SM-2</span>
+          </PhationButton>
+        )}
+      </div>
+
+      {/* SUBMODE 1: LIST */}
+      {subMode === 'list' && (
+        <div className="space-y-4">
+          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..."
+                className="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none"
+              />
+            </div>
+
+            <select
+              value={posFilter}
+              onChange={(e) => setPosFilter(e.target.value)}
+              className="text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"
+            >
+              <option value="">Tất cả loại từ</option>
+              <option value="n">Danh từ (n)</option>
+              <option value="v">Động từ (v)</option>
+              <option value="adj">Tính từ (adj)</option>
+              <option value="adv">Trạng từ (adv)</option>
+              <option value="prep">Giới từ (prep)</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={() => setUnlearnedOnly((v) => !v)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                unlearnedOnly
+                  ? 'bg-amber-50 border-amber-300 text-amber-800'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {unlearnedOnly ? 'Đang lọc: Chưa thuộc' : 'Chỉ hiện từ chưa thuộc'}
+            </button>
+          </div>
+
+          {isLoading ? (
+            <div className="p-10 text-center text-slate-500">Đang tải danh sách từ vựng...</div>
+          ) : (
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th className="px-4 py-3 w-14">STT</th>
+                      <th className="px-4 py-3">Từ vựng & Phiên âm</th>
+                      <th className="px-4 py-3 w-24">Loại từ</th>
+                      <th className="px-4 py-3">Nghĩa tiếng Việt</th>
+                      <th className="px-4 py-3 text-right w-48">Học tập</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {items.map((it) => (
+                      <tr
+                        key={it.id}
+                        className={`transition-colors ${
+                          it.mastered ? 'bg-emerald-50/35 hover:bg-emerald-50/60' : 'hover:bg-slate-50/70'
+                        }`}
+                      >
+                        <td className="px-4 py-3 text-xs font-bold text-slate-400 tabular-nums">#{it.rank}</td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-extrabold text-slate-900 text-[15px]">{it.word}</span>
+                            <button
+                              type="button"
+                              onClick={() => speakWord(it.word, 'en-US')}
+                              title="Nghe phát âm"
+                              className="inline-flex items-center gap-1 text-xs font-mono text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-md cursor-pointer"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" />
+                              <span>{it.ipa || 'Nghe'}</span>
+                            </button>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 italic">
+                            {it.partOfSpeech}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-slate-800 font-medium">{it.meaningVi}</td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleMastered(it)}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${
+                                it.mastered
+                                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                                  : 'bg-white border-slate-200 text-slate-600 hover:border-emerald-400 hover:text-emerald-700'
+                              }`}
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>{it.mastered ? 'Đã thuộc' : 'Thuộc'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSaveSingleToSm2(it)}
+                              title="Lưu vào Sổ Flashcard SM-2"
+                              className={`p-1.5 rounded-lg border cursor-pointer ${
+                                it.savedToFlashcards
+                                  ? 'bg-blue-50 border-blue-200 text-blue-700'
+                                  : 'bg-white border-slate-200 text-slate-500 hover:border-blue-400 hover:text-blue-700'
+                              }`}
+                            >
+                              {it.savedToFlashcards ? (
+                                <BookmarkCheck className="w-4 h-4" />
+                              ) : (
+                                <BookmarkPlus className="w-4 h-4" />
+                              )}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {items.length === 0 && (
+                <div className="p-10 text-center text-sm text-slate-500">Không có từ nào khớp bộ lọc.</div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* SUBMODE 2: INSTANT 3D FLASHCARD DECK FOR SELECTED UNIT */}
+      {subMode === 'flashcard' && currentDeckCard && (
+        <div className="max-w-2xl mx-auto py-3 space-y-5">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>
+              Thẻ {deckIndex + 1} / {deckItems.length} · #{currentDeckCard.rank} (Bài {currentDeckCard.unit})
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setDeckOrder([...items].map((x) => x.id).sort(() => Math.random() - 0.5));
+                setDeckIndex(0);
+                setDeckFlipped(false);
+                pushToast('Đã trộn ngẫu nhiên thứ tự thẻ!', 'info');
+              }}
+              className="inline-flex items-center gap-1 text-blue-700 font-bold hover:underline cursor-pointer"
+            >
+              <Shuffle className="w-3.5 h-3.5" /> Trộn thẻ
+            </button>
+          </div>
+
+          <Flashcard3D
+            flipped={deckFlipped}
+            onToggle={() => setDeckFlipped((v) => !v)}
+            front={
+              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-8">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                  #{currentDeckCard.rank} · {currentDeckCard.partOfSpeech}
+                </span>
+                <h3 className="text-4xl font-extrabold text-slate-900">{currentDeckCard.word}</h3>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    speakWord(currentDeckCard.word, 'en-US');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-mono font-semibold cursor-pointer"
+                >
+                  <Volume2 className="w-4 h-4" />
+                  <span>{currentDeckCard.ipa || 'Nghe phát âm'}</span>
+                </button>
+                <span className="text-xs text-slate-400 inline-flex items-center gap-1 pt-3">
+                  <RotateCcw className="w-3.5 h-3.5" /> Nhấn thẻ hoặc Space để xem nghĩa
+                </span>
+              </div>
+            }
+            back={
+              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-8">
+                <span className="text-xs font-bold uppercase tracking-wider text-blue-700">Nghĩa tiếng Việt</span>
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">
+                  {currentDeckCard.meaningVi}
+                </h3>
+                <div className="text-sm font-mono text-slate-500">
+                  {currentDeckCard.word} ({currentDeckCard.partOfSpeech}) · {currentDeckCard.ipa}
+                </div>
+                <div className="flex items-center gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      speakWord(currentDeckCard.word, 'en-US');
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-blue-700 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Volume2 className="w-3.5 h-3.5" /> Nghe US
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      speakWord(currentDeckCard.word, 'en-GB');
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Volume2 className="w-3.5 h-3.5" /> Nghe UK
+                  </button>
+                </div>
+              </div>
+            }
+          />
+
+          <div className="flex items-center justify-between gap-3">
+            <PhationButton
+              variant="secondary"
+              disabled={deckIndex === 0}
+              onClick={() => {
+                setDeckFlipped(false);
+                setDeckIndex((i) => Math.max(0, i - 1));
+              }}
+            >
+              <ChevronLeft className="w-4 h-4" /> Trước
+            </PhationButton>
+
+            <PhationButton
+              variant={currentDeckCard.mastered ? 'success' : 'secondary'}
+              onClick={() => handleToggleMastered(currentDeckCard)}
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>{currentDeckCard.mastered ? 'Đã thuộc từ này' : 'Đánh dấu Đã thuộc'}</span>
+            </PhationButton>
+
+            <PhationButton
+              disabled={deckIndex + 1 >= deckItems.length}
+              onClick={() => {
+                setDeckFlipped(false);
+                setDeckIndex((i) => Math.min(deckItems.length - 1, i + 1));
+              }}
+            >
+              Tiếp <ChevronRight className="w-4 h-4" />
+            </PhationButton>
+          </div>
+        </div>
+      )}
+
+      {/* SUBMODE 3: INSTANT 4-CHOICE MINI QUIZ */}
+      {subMode === 'quiz' && (
+        <div className="max-w-2xl mx-auto py-3">
+          {quizQs.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500">
+              Cần ít nhất 4 từ trong bộ lọc hiện tại để tạo Mini Quiz.
+            </div>
+          ) : quizIdx >= quizQs.length ? (
+            <div className="bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-5 shadow-xs">
+              <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+              <div>
+                <h3 className="text-2xl font-extrabold text-slate-900">Hoàn thành Mini Quiz!</h3>
+                <p className="text-sm text-slate-600 mt-1">
+                  Bạn trả lời đúng <strong className="text-blue-700">{quizScore}/{quizQs.length}</strong> câu (
+                  {Math.round((quizScore / quizQs.length) * 100)}%)
+                </p>
+              </div>
+
+              {quizWrong.length > 0 && (
+                <div className="text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2">
+                  <div className="text-xs font-extrabold text-rose-800 uppercase">
+                    Các từ cần xem lại ({quizWrong.length})
+                  </div>
+                  <div className="divide-y divide-rose-100">
+                    {quizWrong.map((w) => (
+                      <div key={w.id} className="py-2 flex items-center justify-between gap-2 text-sm">
+                        <div>
+                          <strong className="text-slate-900">{w.word}</strong>{' '}
+                          <span className="text-xs font-mono text-slate-500">{w.ipa}</span>
+                          <div className="text-xs text-slate-700">{w.meaningVi}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakWord(w.word, 'en-US')}
+                          className="p-1.5 rounded-lg bg-white text-blue-700 cursor-pointer"
+                        >
+                          <Volume2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap justify-center gap-3">
+                <PhationButton onClick={() => startQuiz()}>Làm lượt Quiz mới</PhationButton>
+                <PhationButton variant="secondary" onClick={() => setSubMode('list')}>
+                  Quay về danh sách
+                </PhationButton>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+                <span className="inline-flex items-center gap-1.5 text-blue-700">
+                  <HelpCircle className="w-4 h-4" /> Câu {quizIdx + 1} / {quizQs.length}
+                </span>
+                <span className="tabular-nums text-emerald-700">Đúng: {quizScore}</span>
+              </div>
+
+              <div className="text-center space-y-2 py-2">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 italic">
+                  {quizQs[quizIdx].item.partOfSpeech}
+                </span>
+                <h3 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                  {quizQs[quizIdx].item.word}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => speakWord(quizQs[quizIdx].item.word, 'en-US')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 text-blue-700 text-xs font-mono font-semibold cursor-pointer"
+                >
+                  <Volume2 className="w-4 h-4" />
+                  <span>{quizQs[quizIdx].item.ipa || 'Nghe phát âm'}</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5">
+                {quizQs[quizIdx].choices.map((ch, idx) => {
+                  const isCorrect = ch.id === quizQs[quizIdx].item.id;
+                  const isPicked = quizPicked === ch.id;
+                  let cls = 'bg-white border-slate-200 hover:border-blue-400 text-slate-800';
+                  if (quizPicked !== null) {
+                    if (isCorrect) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+                    else if (isPicked) cls = 'bg-rose-50 border-rose-400 text-rose-950';
+                    else cls = 'bg-slate-50 border-slate-200 text-slate-400';
+                  }
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      disabled={quizPicked !== null}
+                      onClick={() => {
+                        setQuizPicked(ch.id);
+                        if (isCorrect) setQuizScore((s) => s + 1);
+                        else setQuizWrong((prev) => [...prev, quizQs[quizIdx].item]);
+                      }}
+                      className={`text-left px-4 py-3.5 rounded-xl border text-sm flex items-center justify-between gap-3 cursor-pointer disabled:cursor-default transition-all ${cls}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">
+                          {['A', 'B', 'C', 'D'][idx]}
+                        </span>
+                        <span>{ch.meaningVi}</span>
+                      </div>
+                      {quizPicked !== null && isCorrect && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />}
+                      {quizPicked !== null && isPicked && !isCorrect && <XCircle className="w-5 h-5 text-rose-600 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {quizPicked !== null && (
+                <div className="flex justify-end">
+                  <PhationButton
+                    onClick={() => {
+                      setQuizPicked(null);
+                      setQuizIdx((i) => i + 1);
+                    }}
+                  >
+                    {quizIdx + 1 >= quizQs.length ? 'Xem kết quả' : 'Câu tiếp theo →'}
+                  </PhationButton>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

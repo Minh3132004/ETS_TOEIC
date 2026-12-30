@@ -1,0 +1,8002 @@
+[
+  {
+    "rank": 1,
+    "unit": 1,
+    "word": "ability",
+    "partOfSpeech": "n",
+    "ipa": "/əˈbɪl.ə.t̬i/",
+    "meaningVi": "năng lực, khả năng"
+  },
+  {
+    "rank": 2,
+    "unit": 1,
+    "word": "abroad",
+    "partOfSpeech": "adv",
+    "ipa": "/əˈbrɑːd/",
+    "meaningVi": "ở nước ngoài"
+  },
+  {
+    "rank": 3,
+    "unit": 1,
+    "word": "accept",
+    "partOfSpeech": "v",
+    "ipa": "/əkˈsept/",
+    "meaningVi": "chấp nhận, chấp thuận"
+  },
+  {
+    "rank": 4,
+    "unit": 1,
+    "word": "access",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈæk.ses/",
+    "meaningVi": "quyền truy cập, sự tiếp cận; truy cập"
+  },
+  {
+    "rank": 5,
+    "unit": 1,
+    "word": "accessible",
+    "partOfSpeech": "adj",
+    "ipa": "/əkˈses.ə.bəl/",
+    "meaningVi": "khả năng tiếp cận được"
+  },
+  {
+    "rank": 6,
+    "unit": 1,
+    "word": "accident",
+    "partOfSpeech": "n",
+    "ipa": "/ˈæk.sə.dənt/",
+    "meaningVi": "tai nạn, sự tình cờ"
+  },
+  {
+    "rank": 7,
+    "unit": 1,
+    "word": "accommodate",
+    "partOfSpeech": "v",
+    "ipa": "/əˈkɑː.mə.deɪt/",
+    "meaningVi": "dàn xếp, hỗ trợ"
+  },
+  {
+    "rank": 8,
+    "unit": 1,
+    "word": "accommodation",
+    "partOfSpeech": "n",
+    "ipa": "/əˌkɑː.məˈdeɪ.ʃən/",
+    "meaningVi": "chỗ ở, nơi ở; sự điều tiết, hòa giải"
+  },
+  {
+    "rank": 9,
+    "unit": 1,
+    "word": "accomplish",
+    "partOfSpeech": "v",
+    "ipa": "/əˈkɑːm.plɪʃ/",
+    "meaningVi": "hoàn thành, thực hiện"
+  },
+  {
+    "rank": 10,
+    "unit": 1,
+    "word": "according (to)",
+    "partOfSpeech": "prep",
+    "ipa": "/əˈkɔːr.dɪŋ ˌtuː/",
+    "meaningVi": "theo như, dựa vào"
+  },
+  {
+    "rank": 11,
+    "unit": 1,
+    "word": "accordingly",
+    "partOfSpeech": "adv",
+    "ipa": "/əˈkɔːr.dɪŋ.li/",
+    "meaningVi": "theo đó, vì vậy"
+  },
+  {
+    "rank": 12,
+    "unit": 1,
+    "word": "accounting",
+    "partOfSpeech": "n",
+    "ipa": "/əˈkaʊn.t̬ɪŋ/",
+    "meaningVi": "sự tính toán, thanh toán"
+  },
+  {
+    "rank": 13,
+    "unit": 1,
+    "word": "accurate",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈæk.jɚ.ət/",
+    "meaningVi": "đúng đắn, chính xác"
+  },
+  {
+    "rank": 14,
+    "unit": 1,
+    "word": "achieve",
+    "partOfSpeech": "v",
+    "ipa": "/əˈtʃiːv/",
+    "meaningVi": "đạt được, giành được"
+  },
+  {
+    "rank": 15,
+    "unit": 1,
+    "word": "acquire",
+    "partOfSpeech": "v",
+    "ipa": "/əˈkwaɪɚ/",
+    "meaningVi": "thu nạp được, giành được"
+  },
+  {
+    "rank": 16,
+    "unit": 1,
+    "word": "act",
+    "partOfSpeech": "n, v",
+    "ipa": "/ækt/",
+    "meaningVi": "hành động; thực hiện"
+  },
+  {
+    "rank": 17,
+    "unit": 1,
+    "word": "actually",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈæk.tʃu.ə.li/",
+    "meaningVi": "thực sự, trên thực tế"
+  },
+  {
+    "rank": 18,
+    "unit": 1,
+    "word": "adapt",
+    "partOfSpeech": "v",
+    "ipa": "/əˈdæpt/",
+    "meaningVi": "thích nghi, thích ứng"
+  },
+  {
+    "rank": 19,
+    "unit": 1,
+    "word": "adapter",
+    "partOfSpeech": "n",
+    "ipa": "/əˈdæp.tɚ/",
+    "meaningVi": "thiết bị chuyển đổi, người điều chỉnh tác phẩm; (để phù hợp hơn)"
+  },
+  {
+    "rank": 20,
+    "unit": 1,
+    "word": "additional",
+    "partOfSpeech": "adj",
+    "ipa": "/əˈdɪʃ.ən.əl/",
+    "meaningVi": "thêm vào, phụ thêm"
+  },
+  {
+    "rank": 21,
+    "unit": 1,
+    "word": "adjust",
+    "partOfSpeech": "v",
+    "ipa": "/əˈdʒʌst/",
+    "meaningVi": "điều chỉnh"
+  },
+  {
+    "rank": 22,
+    "unit": 1,
+    "word": "adjustment",
+    "partOfSpeech": "n",
+    "ipa": "/əˈdʒʌst.mənt/",
+    "meaningVi": "sự điều chỉnh, sự thay đổi"
+  },
+  {
+    "rank": 23,
+    "unit": 1,
+    "word": "administration",
+    "partOfSpeech": "n",
+    "ipa": "/ədˌmɪn.əˈstreɪ.ʃən/",
+    "meaningVi": "sự quản lý, quản trị"
+  },
+  {
+    "rank": 24,
+    "unit": 1,
+    "word": "admire",
+    "partOfSpeech": "v",
+    "ipa": "/ədˈmaɪr/",
+    "meaningVi": "ngưỡng mộ, thán phục"
+  },
+  {
+    "rank": 25,
+    "unit": 1,
+    "word": "admit",
+    "partOfSpeech": "v",
+    "ipa": "/ədˈmɪt/",
+    "meaningVi": "thừa nhận; tiếp nhận"
+  },
+  {
+    "rank": 26,
+    "unit": 1,
+    "word": "admittance",
+    "partOfSpeech": "n",
+    "ipa": "/ədˈmɪt̬.əns/",
+    "meaningVi": "sự thu nạp, đón nhận"
+  },
+  {
+    "rank": 27,
+    "unit": 1,
+    "word": "adopt",
+    "partOfSpeech": "v",
+    "ipa": "/əˈdɑːpt/",
+    "meaningVi": "nhân nuôi; làm theo, áp dụng"
+  },
+  {
+    "rank": 28,
+    "unit": 1,
+    "word": "advance",
+    "partOfSpeech": "n, v",
+    "ipa": "/ədˈvæns/",
+    "meaningVi": "sự tiến lên; tiến lên phía trước"
+  },
+  {
+    "rank": 29,
+    "unit": 1,
+    "word": "advanced",
+    "partOfSpeech": "adj",
+    "ipa": "/ədˈvænst/",
+    "meaningVi": "tiến bộ, cấp tiến"
+  },
+  {
+    "rank": 30,
+    "unit": 1,
+    "word": "advantage",
+    "partOfSpeech": "n",
+    "ipa": "/ədˈvæn.t̬ɪdʒ/",
+    "meaningVi": "lợi thế"
+  },
+  {
+    "rank": 31,
+    "unit": 1,
+    "word": "advantageous",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌæd.vænˈteɪ.dʒəs/",
+    "meaningVi": "có lợi, thuận lợi"
+  },
+  {
+    "rank": 32,
+    "unit": 1,
+    "word": "advertise",
+    "partOfSpeech": "v",
+    "ipa": "/ˈæd.vɚ.taɪz/",
+    "meaningVi": "quảng cáo, thông báo"
+  },
+  {
+    "rank": 33,
+    "unit": 1,
+    "word": "advertisement",
+    "partOfSpeech": "n",
+    "ipa": "/æd.vɝːˈtaɪz.mənt/",
+    "meaningVi": "bản tin quảng cáo"
+  },
+  {
+    "rank": 34,
+    "unit": 1,
+    "word": "advice",
+    "partOfSpeech": "n",
+    "ipa": "/ədˈvaɪs/",
+    "meaningVi": "lời khuyên, lời chỉ bảo"
+  },
+  {
+    "rank": 35,
+    "unit": 1,
+    "word": "advise",
+    "partOfSpeech": "v",
+    "ipa": "/ədˈvaɪz/",
+    "meaningVi": "đưa ra lời khuyên"
+  },
+  {
+    "rank": 36,
+    "unit": 1,
+    "word": "affect",
+    "partOfSpeech": "v",
+    "ipa": "/əˈfekt/",
+    "meaningVi": "ảnh hưởng, tác động"
+  },
+  {
+    "rank": 37,
+    "unit": 1,
+    "word": "afford",
+    "partOfSpeech": "v",
+    "ipa": "/əˈfɔːrd/",
+    "meaningVi": "có khả năng, đủ điều kiện; ban phát, cấp phát"
+  },
+  {
+    "rank": 38,
+    "unit": 1,
+    "word": "affordable",
+    "partOfSpeech": "adj",
+    "ipa": "/əˈfɔːr.də.bəl/",
+    "meaningVi": "có khả năng chi trả, vừa túi tiền"
+  },
+  {
+    "rank": 39,
+    "unit": 1,
+    "word": "agency",
+    "partOfSpeech": "n",
+    "ipa": "/ˈeɪ.dʒən.si/",
+    "meaningVi": "đại lý, bên môi giới trung gian"
+  },
+  {
+    "rank": 40,
+    "unit": 1,
+    "word": "agenda",
+    "partOfSpeech": "n",
+    "ipa": "/əˈdʒen.də/",
+    "meaningVi": "chương trình nghị sự, kế hoạch chương trình"
+  },
+  {
+    "rank": 41,
+    "unit": 1,
+    "word": "agree",
+    "partOfSpeech": "v",
+    "ipa": "/əˈɡriː/",
+    "meaningVi": "đồng ý, tán thành"
+  },
+  {
+    "rank": 42,
+    "unit": 1,
+    "word": "agreeable",
+    "partOfSpeech": "adj",
+    "ipa": "/əˈɡriː.ə.bəl/",
+    "meaningVi": "dễ chịu; thích hợp với"
+  },
+  {
+    "rank": 43,
+    "unit": 1,
+    "word": "agreement",
+    "partOfSpeech": "n",
+    "ipa": "/əˈɡriː.mənt/",
+    "meaningVi": "hợp đồng, giao kèo"
+  },
+  {
+    "rank": 44,
+    "unit": 1,
+    "word": "agricultural",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌæɡ.rəˈkʌl.tʃɚ.əl/",
+    "meaningVi": "(thuộc) nông nghiệp"
+  },
+  {
+    "rank": 45,
+    "unit": 1,
+    "word": "aid",
+    "partOfSpeech": "n, v",
+    "ipa": "/eɪd/",
+    "meaningVi": "sự giúp đỡ; cứu trợ, viện trợ"
+  },
+  {
+    "rank": 46,
+    "unit": 1,
+    "word": "aim",
+    "partOfSpeech": "n, v",
+    "ipa": "/eɪm/",
+    "meaningVi": "mục tiêu; nhắm đến, hướng đến"
+  },
+  {
+    "rank": 47,
+    "unit": 1,
+    "word": "airline",
+    "partOfSpeech": "n",
+    "ipa": "/ˈer.laɪn/",
+    "meaningVi": "công ty hàng không"
+  },
+  {
+    "rank": 48,
+    "unit": 1,
+    "word": "aisle",
+    "partOfSpeech": "n",
+    "ipa": "/aɪl/",
+    "meaningVi": "gian hàng, lối đi giữa các dãy ghế"
+  },
+  {
+    "rank": 49,
+    "unit": 1,
+    "word": "alarm",
+    "partOfSpeech": "n",
+    "ipa": "/əˈlɑːrm/",
+    "meaningVi": "sự báo động; báo động"
+  },
+  {
+    "rank": 50,
+    "unit": 1,
+    "word": "allow",
+    "partOfSpeech": "v",
+    "ipa": "/əˈlaʊ/",
+    "meaningVi": "cho phép, để cho"
+  },
+  {
+    "rank": 51,
+    "unit": 2,
+    "word": "alternative",
+    "partOfSpeech": "adj",
+    "ipa": "/ɑːlˈtɝː.nə.t̬ɪv/",
+    "meaningVi": "xen kẽ, luân phiên"
+  },
+  {
+    "rank": 52,
+    "unit": 2,
+    "word": "ambitious",
+    "partOfSpeech": "adj",
+    "ipa": "/æmˈbɪʃ.əs/",
+    "meaningVi": "tham vọng"
+  },
+  {
+    "rank": 53,
+    "unit": 2,
+    "word": "amend",
+    "partOfSpeech": "v",
+    "ipa": "/əˈmend/",
+    "meaningVi": "sửa chữa, cải tạo"
+  },
+  {
+    "rank": 54,
+    "unit": 2,
+    "word": "amount",
+    "partOfSpeech": "n, v",
+    "ipa": "/əˈmaʊnt/",
+    "meaningVi": "số lượng; cộng dồn lên tới"
+  },
+  {
+    "rank": 55,
+    "unit": 2,
+    "word": "amusing",
+    "partOfSpeech": "adj",
+    "ipa": "/əˈmjuː.zɪŋ/",
+    "meaningVi": "vui, có tính hài hước"
+  },
+  {
+    "rank": 56,
+    "unit": 2,
+    "word": "analysis",
+    "partOfSpeech": "n",
+    "ipa": "/əˈnæl.ə.sɪs/",
+    "meaningVi": "sự phân tích, bản phân tích"
+  },
+  {
+    "rank": 57,
+    "unit": 2,
+    "word": "analyze",
+    "partOfSpeech": "v",
+    "ipa": "/ˈæn.əl.aɪz/",
+    "meaningVi": "phân tích"
+  },
+  {
+    "rank": 58,
+    "unit": 2,
+    "word": "annual",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈæn.ju.əl/",
+    "meaningVi": "hằng năm"
+  },
+  {
+    "rank": 59,
+    "unit": 2,
+    "word": "anticipate",
+    "partOfSpeech": "v",
+    "ipa": "/ænˈtɪs.ə.peɪt/",
+    "meaningVi": "phỏng đoán, dự đoán"
+  },
+  {
+    "rank": 60,
+    "unit": 2,
+    "word": "anxious",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈæŋk.ʃəs/",
+    "meaningVi": "bồn chồn, lo lắng"
+  },
+  {
+    "rank": 61,
+    "unit": 2,
+    "word": "apologize",
+    "partOfSpeech": "v",
+    "ipa": "/əˈpɑː.lə.dʒaɪz/",
+    "meaningVi": "xin lỗi"
+  },
+  {
+    "rank": 62,
+    "unit": 2,
+    "word": "appeal",
+    "partOfSpeech": "n, v",
+    "ipa": "/əˈpiːl/",
+    "meaningVi": "lời thỉnh cầu, sức lôi cuốn; kêu gọi, hấp dẫn"
+  },
+  {
+    "rank": 63,
+    "unit": 2,
+    "word": "appetizer",
+    "partOfSpeech": "n",
+    "ipa": "/ˈæp.ə.taɪ.zɚ/",
+    "meaningVi": "món khai vị"
+  },
+  {
+    "rank": 64,
+    "unit": 2,
+    "word": "appliance",
+    "partOfSpeech": "n",
+    "ipa": "/əˈplaɪ.əns/",
+    "meaningVi": "thiết bị, dụng cụ"
+  },
+  {
+    "rank": 65,
+    "unit": 2,
+    "word": "applicant",
+    "partOfSpeech": "n",
+    "ipa": "/ˈæp.lə.kənt/",
+    "meaningVi": "người ứng tuyển, nguyên cáo"
+  },
+  {
+    "rank": 66,
+    "unit": 2,
+    "word": "application",
+    "partOfSpeech": "n",
+    "ipa": "/ˌæp.ləˈkeɪ.ʃən/",
+    "meaningVi": "ứng dụng, sự áp dụng"
+  },
+  {
+    "rank": 67,
+    "unit": 2,
+    "word": "apply",
+    "partOfSpeech": "v",
+    "ipa": "/əˈplaɪ/",
+    "meaningVi": "áp dụng, ứng tuyển"
+  },
+  {
+    "rank": 68,
+    "unit": 2,
+    "word": "appoint",
+    "partOfSpeech": "v",
+    "ipa": "/əˈpɔɪnt/",
+    "meaningVi": "bổ nhiệm, chỉ định"
+  },
+  {
+    "rank": 69,
+    "unit": 2,
+    "word": "appointment",
+    "partOfSpeech": "n",
+    "ipa": "/əˈpɔɪnt.mənt/",
+    "meaningVi": "sự bổ nhiệm, cuộc hẹn gặp"
+  },
+  {
+    "rank": 70,
+    "unit": 2,
+    "word": "appreciable",
+    "partOfSpeech": "adj",
+    "ipa": "/əˈpriː.ʃə.bəl/",
+    "meaningVi": "đáng kể"
+  },
+  {
+    "rank": 71,
+    "unit": 2,
+    "word": "appreciate",
+    "partOfSpeech": "v",
+    "ipa": "/əˈpriː.ʃi.eɪt/",
+    "meaningVi": "đánh giá cao, cảm kích"
+  },
+  {
+    "rank": 72,
+    "unit": 2,
+    "word": "appreciation",
+    "partOfSpeech": "n",
+    "ipa": "/əˌpriː.ʃiˈeɪ.ʃən/",
+    "meaningVi": "sự đánh giá cao, sự cảm kích"
+  },
+  {
+    "rank": 73,
+    "unit": 2,
+    "word": "appreciative of",
+    "partOfSpeech": "adj",
+    "ipa": "/əˈpriː.ʃə.t̬ɪv/",
+    "meaningVi": "đánh giá cao, ghi nhận"
+  },
+  {
+    "rank": 74,
+    "unit": 2,
+    "word": "apprentice",
+    "partOfSpeech": "n",
+    "ipa": "/əˈpren.t̬ɪs/",
+    "meaningVi": "người học việc"
+  },
+  {
+    "rank": 75,
+    "unit": 2,
+    "word": "approve",
+    "partOfSpeech": "v",
+    "ipa": "/əˈpruːv/",
+    "meaningVi": "tán thành, phê chuẩn"
+  },
+  {
+    "rank": 76,
+    "unit": 2,
+    "word": "approximate",
+    "partOfSpeech": "adj",
+    "ipa": "/əˈprɑːk.sə.mət/",
+    "meaningVi": "xấp xỉ, gần đúng"
+  },
+  {
+    "rank": 77,
+    "unit": 2,
+    "word": "arbitrate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈɑːr.bə.treɪt/",
+    "meaningVi": "phân xử, làm trọng tài"
+  },
+  {
+    "rank": 78,
+    "unit": 2,
+    "word": "area",
+    "partOfSpeech": "n",
+    "ipa": "/ˈer.i.ə/",
+    "meaningVi": "khu vực, lĩnh vực, diện tích"
+  },
+  {
+    "rank": 79,
+    "unit": 2,
+    "word": "argue",
+    "partOfSpeech": "v",
+    "ipa": "/ˈɑːrɡ.juː/",
+    "meaningVi": "tranh cãi, tranh luận"
+  },
+  {
+    "rank": 80,
+    "unit": 2,
+    "word": "argument",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɑːrɡ.jə.mənt/",
+    "meaningVi": "cuộc tranh luận"
+  },
+  {
+    "rank": 81,
+    "unit": 2,
+    "word": "arrange",
+    "partOfSpeech": "v",
+    "ipa": "/əˈreɪndʒ/",
+    "meaningVi": "dàn xếp, sắp đặt"
+  },
+  {
+    "rank": 82,
+    "unit": 2,
+    "word": "arrangement",
+    "partOfSpeech": "n",
+    "ipa": "/əˈreɪndʒ.mənt/",
+    "meaningVi": "sự sắp đặt"
+  },
+  {
+    "rank": 83,
+    "unit": 2,
+    "word": "assemble",
+    "partOfSpeech": "v",
+    "ipa": "/əˈsem.bəl/",
+    "meaningVi": "lắp ráp, thu thập"
+  },
+  {
+    "rank": 84,
+    "unit": 2,
+    "word": "assess",
+    "partOfSpeech": "v",
+    "ipa": "/əˈses/",
+    "meaningVi": "đánh giá, định giá"
+  },
+  {
+    "rank": 85,
+    "unit": 2,
+    "word": "asset",
+    "partOfSpeech": "n",
+    "ipa": "/ˈæs.et/",
+    "meaningVi": "của cải, tài sản, vốn quý"
+  },
+  {
+    "rank": 86,
+    "unit": 2,
+    "word": "assign",
+    "partOfSpeech": "v",
+    "ipa": "/əˈsaɪn/",
+    "meaningVi": "phân công, chia việc"
+  },
+  {
+    "rank": 87,
+    "unit": 2,
+    "word": "assignment",
+    "partOfSpeech": "n",
+    "ipa": "/əˈsaɪn.mənt/",
+    "meaningVi": "sự phân việc, bài tập tiểu luận"
+  },
+  {
+    "rank": 88,
+    "unit": 2,
+    "word": "assist",
+    "partOfSpeech": "v",
+    "ipa": "/əˈsɪst/",
+    "meaningVi": "hỗ trợ, giúp đỡ"
+  },
+  {
+    "rank": 89,
+    "unit": 2,
+    "word": "assistance",
+    "partOfSpeech": "n",
+    "ipa": "/əˈsɪs.təns/",
+    "meaningVi": "sự giúp đỡ, hỗ trợ"
+  },
+  {
+    "rank": 90,
+    "unit": 2,
+    "word": "assume",
+    "partOfSpeech": "v",
+    "ipa": "/əˈsuːm/",
+    "meaningVi": "cho rằng, làm ra vẻ"
+  },
+  {
+    "rank": 91,
+    "unit": 2,
+    "word": "attach",
+    "partOfSpeech": "v",
+    "ipa": "/əˈtætʃ/",
+    "meaningVi": "gán thêm, kèm thêm"
+  },
+  {
+    "rank": 92,
+    "unit": 2,
+    "word": "attachment",
+    "partOfSpeech": "n",
+    "ipa": "/əˈtætʃ.mənt/",
+    "meaningVi": "sự gắn thêm; phần kèm thêm"
+  },
+  {
+    "rank": 93,
+    "unit": 2,
+    "word": "attend",
+    "partOfSpeech": "v",
+    "ipa": "/əˈtend/",
+    "meaningVi": "tham dự"
+  },
+  {
+    "rank": 94,
+    "unit": 2,
+    "word": "attendance",
+    "partOfSpeech": "n",
+    "ipa": "/əˈten.dəns/",
+    "meaningVi": "sự tham gia, có mặt"
+  },
+  {
+    "rank": 95,
+    "unit": 2,
+    "word": "attract",
+    "partOfSpeech": "v",
+    "ipa": "/əˈtrækt/",
+    "meaningVi": "thu hút, hấp dẫn"
+  },
+  {
+    "rank": 96,
+    "unit": 2,
+    "word": "audience",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɑː.di.əns/",
+    "meaningVi": "khán thính giả"
+  },
+  {
+    "rank": 97,
+    "unit": 2,
+    "word": "audit",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈɑː.dɪt/",
+    "meaningVi": "kiểm toán"
+  },
+  {
+    "rank": 98,
+    "unit": 2,
+    "word": "authority",
+    "partOfSpeech": "n",
+    "ipa": "/əˈθɔːr.ə.t̬i/",
+    "meaningVi": "quyền thế, nhà chức trách, chính quyền"
+  },
+  {
+    "rank": 99,
+    "unit": 2,
+    "word": "authorize",
+    "partOfSpeech": "v",
+    "ipa": "/ˈɑː.θɚ.aɪz/",
+    "meaningVi": "ủy quyền, cấp quyền"
+  },
+  {
+    "rank": 100,
+    "unit": 2,
+    "word": "availability",
+    "partOfSpeech": "n",
+    "ipa": "/əˌveɪ.ləˈbɪl.ə.t̬i/",
+    "meaningVi": "tính sẵn có"
+  },
+  {
+    "rank": 101,
+    "unit": 3,
+    "word": "available",
+    "partOfSpeech": "adj",
+    "ipa": "/əˈveɪ.lə.bəl/",
+    "meaningVi": "có sẵn để dùng"
+  },
+  {
+    "rank": 102,
+    "unit": 3,
+    "word": "avoid",
+    "partOfSpeech": "v",
+    "ipa": "/əˈvɔɪd/",
+    "meaningVi": "tránh xa, ngăn ngừa"
+  },
+  {
+    "rank": 103,
+    "unit": 3,
+    "word": "avid",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈæv.ɪd/",
+    "meaningVi": "khao khát, thèm khát"
+  },
+  {
+    "rank": 104,
+    "unit": 3,
+    "word": "awareness",
+    "partOfSpeech": "n",
+    "ipa": "/əˈwer.nəs/",
+    "meaningVi": "sự nhận thức, ý thức"
+  },
+  {
+    "rank": 105,
+    "unit": 3,
+    "word": "awkward",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈɑː.kwɚd/",
+    "meaningVi": "ngại ngùng, khó xử"
+  },
+  {
+    "rank": 106,
+    "unit": 3,
+    "word": "background",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbæk.ɡraʊnd/",
+    "meaningVi": "phông nền, gia cảnh, quá trình học tập"
+  },
+  {
+    "rank": 107,
+    "unit": 3,
+    "word": "backpack",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbæk.pæk/",
+    "meaningVi": "ba lô đeo sau lưng"
+  },
+  {
+    "rank": 108,
+    "unit": 3,
+    "word": "baggage claim",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbæɡ.ɪdʒ kleɪm/",
+    "meaningVi": "chỗ nhận hành lý"
+  },
+  {
+    "rank": 109,
+    "unit": 3,
+    "word": "balance",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbæl.əns/",
+    "meaningVi": "sự cân bằng, trạng thái cân bằng"
+  },
+  {
+    "rank": 110,
+    "unit": 3,
+    "word": "bank",
+    "partOfSpeech": "n",
+    "ipa": "/bæŋk/",
+    "meaningVi": "ngân hàng, bãi sông"
+  },
+  {
+    "rank": 111,
+    "unit": 3,
+    "word": "bankrupt",
+    "partOfSpeech": "n, adj",
+    "ipa": "/ˈbæŋ.krʌpt/",
+    "meaningVi": "người phá sản; vỡ nợ, phá sản"
+  },
+  {
+    "rank": 112,
+    "unit": 3,
+    "word": "bar code",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbɑːr ˌkoʊd/",
+    "meaningVi": "mã vạch"
+  },
+  {
+    "rank": 113,
+    "unit": 3,
+    "word": "bargain",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈbɑːr.ɡɪn/",
+    "meaningVi": "sự mặc cả, món hời; mặc cả, thương lượng"
+  },
+  {
+    "rank": 114,
+    "unit": 3,
+    "word": "beautiful",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈbjuː.t̬ə.fəl/",
+    "meaningVi": "xinh đẹp, tốt đẹp"
+  },
+  {
+    "rank": 115,
+    "unit": 3,
+    "word": "behave",
+    "partOfSpeech": "v",
+    "ipa": "/bɪˈheɪv/",
+    "meaningVi": "hành xử, cư xử"
+  },
+  {
+    "rank": 116,
+    "unit": 3,
+    "word": "belongings",
+    "partOfSpeech": "n",
+    "ipa": "/bɪˈlɑːŋ.ɪŋz/",
+    "meaningVi": "tài sản, đồ dùng cá nhân"
+  },
+  {
+    "rank": 117,
+    "unit": 3,
+    "word": "beneficial",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌben.əˈfɪʃ.əl/",
+    "meaningVi": "có ích, có lợi"
+  },
+  {
+    "rank": 118,
+    "unit": 3,
+    "word": "benefit",
+    "partOfSpeech": "n",
+    "ipa": "/ˈben.ə.fɪt/",
+    "meaningVi": "ích lợi"
+  },
+  {
+    "rank": 119,
+    "unit": 3,
+    "word": "beverage",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbev.ɚ.ɪdʒ/",
+    "meaningVi": "đồ uống, đồ giải khát"
+  },
+  {
+    "rank": 120,
+    "unit": 3,
+    "word": "bill",
+    "partOfSpeech": "n",
+    "ipa": "/bɪl/",
+    "meaningVi": "hóa đơn"
+  },
+  {
+    "rank": 121,
+    "unit": 3,
+    "word": "binder",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbaɪn.dɚ/",
+    "meaningVi": "bìa ôm, bìa rời"
+  },
+  {
+    "rank": 122,
+    "unit": 3,
+    "word": "blanket",
+    "partOfSpeech": "n",
+    "ipa": "/ˈblæŋ.kɪt/",
+    "meaningVi": "chăn, mền"
+  },
+  {
+    "rank": 123,
+    "unit": 3,
+    "word": "block",
+    "partOfSpeech": "n, v",
+    "ipa": "/blɑːk/",
+    "meaningVi": "khối, tảng, trướng ngại vật; làm cản trở, phong; tỏa"
+  },
+  {
+    "rank": 124,
+    "unit": 3,
+    "word": "board",
+    "partOfSpeech": "n",
+    "ipa": "/bɔːrd/",
+    "meaningVi": "tấm ván, bảng, mạn thuyền"
+  },
+  {
+    "rank": 125,
+    "unit": 3,
+    "word": "boardroom",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbɔːrd.ruːm/ /ˈbɔːrd.rʊm/",
+    "meaningVi": "phòng họp ban giám đốc"
+  },
+  {
+    "rank": 126,
+    "unit": 3,
+    "word": "boast",
+    "partOfSpeech": "n, v",
+    "ipa": "/boʊst/",
+    "meaningVi": "sự khoe khoang; khoác lác"
+  },
+  {
+    "rank": 127,
+    "unit": 3,
+    "word": "book",
+    "partOfSpeech": "n, v",
+    "ipa": "/bʊk/",
+    "meaningVi": "cuốn sách; đặt phòng, đặt vé"
+  },
+  {
+    "rank": 128,
+    "unit": 3,
+    "word": "boost",
+    "partOfSpeech": "v, n",
+    "ipa": "/buːst/",
+    "meaningVi": "đẩy mạnh, kích thích; sự tăng lên"
+  },
+  {
+    "rank": 129,
+    "unit": 3,
+    "word": "bored",
+    "partOfSpeech": "adj",
+    "ipa": "/bɔːrd/",
+    "meaningVi": "buồn chán, tẻ nhạt"
+  },
+  {
+    "rank": 130,
+    "unit": 3,
+    "word": "bother",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈbɑː.ðɚ/",
+    "meaningVi": "điều gây khó chịu; làm phiền, bận tâm"
+  },
+  {
+    "rank": 131,
+    "unit": 3,
+    "word": "bottom line",
+    "partOfSpeech": "n",
+    "ipa": "/ˌbɑː.t̬əm ˈlaɪn/",
+    "meaningVi": "điểm mấu chốt, cốt yếu"
+  },
+  {
+    "rank": 132,
+    "unit": 3,
+    "word": "branch",
+    "partOfSpeech": "n",
+    "ipa": "/bræntʃ/",
+    "meaningVi": "cành cây, chi nhánh"
+  },
+  {
+    "rank": 133,
+    "unit": 3,
+    "word": "brand",
+    "partOfSpeech": "n",
+    "ipa": "/brænd/",
+    "meaningVi": "nhãn hàng, thương hiệu"
+  },
+  {
+    "rank": 134,
+    "unit": 3,
+    "word": "briefcase",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbriːf.keɪs/",
+    "meaningVi": "cặp tài liệu"
+  },
+  {
+    "rank": 135,
+    "unit": 3,
+    "word": "briefing",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbriː.fɪŋ/",
+    "meaningVi": "sự chỉ dẫn, hướng dẫn"
+  },
+  {
+    "rank": 136,
+    "unit": 3,
+    "word": "broadcast",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈbrɑːd.kæst/",
+    "meaningVi": "chương trình phát thanh; truyền bá, phát thanh"
+  },
+  {
+    "rank": 137,
+    "unit": 3,
+    "word": "broaden",
+    "partOfSpeech": "v",
+    "ipa": "/ˈbrɑː.dən/",
+    "meaningVi": "mở rộng, nới rộng"
+  },
+  {
+    "rank": 138,
+    "unit": 3,
+    "word": "browser",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbraʊ.zɚ/",
+    "meaningVi": "trình duyệt"
+  },
+  {
+    "rank": 139,
+    "unit": 3,
+    "word": "brush",
+    "partOfSpeech": "n, v",
+    "ipa": "/brʌʃ/",
+    "meaningVi": "lược, bàn chải; chải, quét"
+  },
+  {
+    "rank": 140,
+    "unit": 3,
+    "word": "budget",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈbʌdʒ.ɪt/",
+    "meaningVi": "ngân sách; dự thảo ngân sách"
+  },
+  {
+    "rank": 141,
+    "unit": 3,
+    "word": "bulletin",
+    "partOfSpeech": "n",
+    "ipa": "/ˈbʊl.ə.t̬ɪn/",
+    "meaningVi": "bảng thông báo, tập san"
+  },
+  {
+    "rank": 142,
+    "unit": 3,
+    "word": "cabin crew",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkæb.ɪn ˌkruː/",
+    "meaningVi": "đội bay, tiếp viên hàng không"
+  },
+  {
+    "rank": 143,
+    "unit": 3,
+    "word": "cafeteria",
+    "partOfSpeech": "n",
+    "ipa": "/ˌkæf.əˈtɪr.i.ə/",
+    "meaningVi": "quán ăn tự phục vụ, phòng cà phê"
+  },
+  {
+    "rank": 144,
+    "unit": 3,
+    "word": "calculate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈkæl.kjə.leɪt/",
+    "meaningVi": "tính toán, suy tính"
+  },
+  {
+    "rank": 145,
+    "unit": 3,
+    "word": "calculation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌkæl.kjəˈleɪ.ʃən/",
+    "meaningVi": "sự tính toán"
+  },
+  {
+    "rank": 146,
+    "unit": 3,
+    "word": "calculator",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkæl.kjə.leɪ.t̬ɚ/",
+    "meaningVi": "máy tính bỏ túi"
+  },
+  {
+    "rank": 147,
+    "unit": 3,
+    "word": "campaign",
+    "partOfSpeech": "n",
+    "ipa": "/kæmˈpeɪn/",
+    "meaningVi": "chiến dịch, cuộc vận động"
+  },
+  {
+    "rank": 148,
+    "unit": 3,
+    "word": "cancel",
+    "partOfSpeech": "v",
+    "ipa": "/ˈkæn.səl/",
+    "meaningVi": "hủy bỏ, xóa"
+  },
+  {
+    "rank": 149,
+    "unit": 3,
+    "word": "cancellation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌkæn.səlˈeɪ.ʃən/",
+    "meaningVi": "sự xóa bỏ, bãi bỏ"
+  },
+  {
+    "rank": 150,
+    "unit": 3,
+    "word": "candidacy",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkæn.dɪ.də.si/",
+    "meaningVi": "sự ứng cử"
+  },
+  {
+    "rank": 151,
+    "unit": 4,
+    "word": "candidate",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkæn.dɪ.dət/ /ˈkæn.dɪ.deɪt/",
+    "meaningVi": "ứng cử viên"
+  },
+  {
+    "rank": 152,
+    "unit": 4,
+    "word": "capacity",
+    "partOfSpeech": "n",
+    "ipa": "/kəˈpæs.ə.t̬i/",
+    "meaningVi": "năng lực, sức chứa"
+  },
+  {
+    "rank": 153,
+    "unit": 4,
+    "word": "capital",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkæp.ə.t̬əl/",
+    "meaningVi": "thủ đô, nguồn vốn, chữ viết hoa"
+  },
+  {
+    "rank": 154,
+    "unit": 4,
+    "word": "career",
+    "partOfSpeech": "n",
+    "ipa": "/kəˈrɪr/",
+    "meaningVi": "sự nghiệp"
+  },
+  {
+    "rank": 155,
+    "unit": 4,
+    "word": "careless",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈker.ləs/",
+    "meaningVi": "bất cẩn, cẩu thả"
+  },
+  {
+    "rank": 156,
+    "unit": 4,
+    "word": "cash",
+    "partOfSpeech": "n",
+    "ipa": "/kæʃ/",
+    "meaningVi": "tiền mặt"
+  },
+  {
+    "rank": 157,
+    "unit": 4,
+    "word": "cashier",
+    "partOfSpeech": "n",
+    "ipa": "/kæʃˈɪr/",
+    "meaningVi": "nhân viên thu ngân"
+  },
+  {
+    "rank": 158,
+    "unit": 4,
+    "word": "cause",
+    "partOfSpeech": "n, v",
+    "ipa": "/kɑːz/",
+    "meaningVi": "nguyên nhân, lý do; gây ra"
+  },
+  {
+    "rank": 159,
+    "unit": 4,
+    "word": "cautious",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈkɑː.ʃəs/",
+    "meaningVi": "thận trọng, cẩn thận"
+  },
+  {
+    "rank": 160,
+    "unit": 4,
+    "word": "celebrate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈsel.ə.breɪt/",
+    "meaningVi": "kỉ niệm, tán dương"
+  },
+  {
+    "rank": 161,
+    "unit": 4,
+    "word": "celebration",
+    "partOfSpeech": "n",
+    "ipa": "/ˌsel.əˈbreɪ.ʃən/",
+    "meaningVi": "lễ kỉ niệm"
+  },
+  {
+    "rank": 162,
+    "unit": 4,
+    "word": "certificate",
+    "partOfSpeech": "n",
+    "ipa": "/sɚˈtɪf.ə.kət/",
+    "meaningVi": "giấy chứng nhận"
+  },
+  {
+    "rank": 163,
+    "unit": 4,
+    "word": "certification",
+    "partOfSpeech": "n",
+    "ipa": "/ˌsɜ˞ː.t̬ə.fɪˈkeɪ.ʃən/",
+    "meaningVi": "sự cấp giấy chứng nhận"
+  },
+  {
+    "rank": 164,
+    "unit": 4,
+    "word": "chain",
+    "partOfSpeech": "n",
+    "ipa": "/tʃeɪn/",
+    "meaningVi": "dây xích, chuỗi"
+  },
+  {
+    "rank": 165,
+    "unit": 4,
+    "word": "chain store",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtʃeɪn ˌstɔːr/",
+    "meaningVi": "cửa hàng theo chuỗi, hệ thống cửa hàng"
+  },
+  {
+    "rank": 166,
+    "unit": 4,
+    "word": "chair",
+    "partOfSpeech": "n",
+    "ipa": "/tʃer/",
+    "meaningVi": "ghế ngồi"
+  },
+  {
+    "rank": 167,
+    "unit": 4,
+    "word": "chairperson",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtʃerˌpɝː.sən/",
+    "meaningVi": "chủ tịch"
+  },
+  {
+    "rank": 168,
+    "unit": 4,
+    "word": "characteristic",
+    "partOfSpeech": "n",
+    "ipa": "/ˌker.ək.təˈrɪs.tɪk/",
+    "meaningVi": "đặc điểm, tính cách"
+  },
+  {
+    "rank": 169,
+    "unit": 4,
+    "word": "characterize",
+    "partOfSpeech": "v",
+    "ipa": "/ˈker.ək.tɚ.aɪz/",
+    "meaningVi": "biểu thị đặc điểm, mô tả đặc điểm"
+  },
+  {
+    "rank": 170,
+    "unit": 4,
+    "word": "charge",
+    "partOfSpeech": "n, v",
+    "ipa": "/tʃɑːrdʒ/",
+    "meaningVi": "chi phí, tiền công; tính giá, đòi trả"
+  },
+  {
+    "rank": 171,
+    "unit": 4,
+    "word": "charity",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtʃer.ə.t̬i/",
+    "meaningVi": "lòng từ bi, tổ chức từ thiện"
+  },
+  {
+    "rank": 172,
+    "unit": 4,
+    "word": "cheap",
+    "partOfSpeech": "adj",
+    "ipa": "/tʃiːp/",
+    "meaningVi": "rẻ tiền, xấu"
+  },
+  {
+    "rank": 173,
+    "unit": 4,
+    "word": "check in",
+    "partOfSpeech": "v",
+    "ipa": "/tʃek ɪn/",
+    "meaningVi": "đăng ký phòng, vé máy bay..."
+  },
+  {
+    "rank": 174,
+    "unit": 4,
+    "word": "check out",
+    "partOfSpeech": "v",
+    "ipa": "/tʃek aʊt/",
+    "meaningVi": "trả phòng, thanh toán"
+  },
+  {
+    "rank": 175,
+    "unit": 4,
+    "word": "chef",
+    "partOfSpeech": "n",
+    "ipa": "/ʃef/",
+    "meaningVi": "đầu bếp"
+  },
+  {
+    "rank": 176,
+    "unit": 4,
+    "word": "circumstances",
+    "partOfSpeech": "n",
+    "ipa": "/ˈsɝː.kəm.stæns/",
+    "meaningVi": "hoàn cảnh, tình huống"
+  },
+  {
+    "rank": 177,
+    "unit": 4,
+    "word": "claim",
+    "partOfSpeech": "n, v",
+    "ipa": "/kleɪm/",
+    "meaningVi": "quyền đòi sở hữu; đòi hỏi, nhận"
+  },
+  {
+    "rank": 178,
+    "unit": 4,
+    "word": "claimant",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkleɪ.mənt/",
+    "meaningVi": "người thỉnh cầu, người đòi hỏi"
+  },
+  {
+    "rank": 179,
+    "unit": 4,
+    "word": "classify",
+    "partOfSpeech": "v",
+    "ipa": "/ˈklæs.ə.faɪ/",
+    "meaningVi": "phân loại"
+  },
+  {
+    "rank": 180,
+    "unit": 4,
+    "word": "client",
+    "partOfSpeech": "n",
+    "ipa": "/ˈklaɪ.ənt/",
+    "meaningVi": "khách hàng (của luật sư, cửa hàng...)"
+  },
+  {
+    "rank": 181,
+    "unit": 4,
+    "word": "climate",
+    "partOfSpeech": "n",
+    "ipa": "/ˈklaɪ.mət/",
+    "meaningVi": "khí hậu, thời tiết"
+  },
+  {
+    "rank": 182,
+    "unit": 4,
+    "word": "commence",
+    "partOfSpeech": "v",
+    "ipa": "/kəˈmens/",
+    "meaningVi": "bắt đầu, mở đầu, khởi đầu"
+  },
+  {
+    "rank": 183,
+    "unit": 4,
+    "word": "commission",
+    "partOfSpeech": "n",
+    "ipa": "/kəˈmɪʃ.ən/",
+    "meaningVi": "hội đồng, ủy ban, tiền hoa hồng"
+  },
+  {
+    "rank": 184,
+    "unit": 4,
+    "word": "committee",
+    "partOfSpeech": "n",
+    "ipa": "/kəˈmɪt̬.i/",
+    "meaningVi": "ủy ban"
+  },
+  {
+    "rank": 185,
+    "unit": 4,
+    "word": "commonly",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈkɑː.mən.li/",
+    "meaningVi": "thông thường, bình thường"
+  },
+  {
+    "rank": 186,
+    "unit": 4,
+    "word": "commute",
+    "partOfSpeech": "v",
+    "ipa": "/kəˈmjuːt/",
+    "meaningVi": "thay đổi cho nhau, di chuyển đều đặn bằng tàu,; xe..."
+  },
+  {
+    "rank": 187,
+    "unit": 4,
+    "word": "commuter",
+    "partOfSpeech": "n",
+    "ipa": "/kəˈmjuː.t̬ɚ/",
+    "meaningVi": "người đi lại bằng vé tháng trên tàu, xe..."
+  },
+  {
+    "rank": 188,
+    "unit": 4,
+    "word": "company",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkʌm.pə.ni/",
+    "meaningVi": "công ty, bạn bè, bằng hữu"
+  },
+  {
+    "rank": 189,
+    "unit": 4,
+    "word": "compare",
+    "partOfSpeech": "v",
+    "ipa": "/kəmˈper/",
+    "meaningVi": "so sánh, đối chiếu"
+  },
+  {
+    "rank": 190,
+    "unit": 4,
+    "word": "compatible",
+    "partOfSpeech": "adj",
+    "ipa": "/kəmˈpæt̬.ə.bəl/",
+    "meaningVi": "tương thích, phù hợp"
+  },
+  {
+    "rank": 191,
+    "unit": 4,
+    "word": "compensate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈkɑːm.pən.seɪt/",
+    "meaningVi": "đền bù, bồi thường"
+  },
+  {
+    "rank": 192,
+    "unit": 4,
+    "word": "compensation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌkɑːm.penˈseɪ.ʃən/",
+    "meaningVi": "sự đền bù, vật bồi thường"
+  },
+  {
+    "rank": 193,
+    "unit": 4,
+    "word": "competent",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈkɑːm.pə.t̬ənt/",
+    "meaningVi": "có khả năng, đủ trình độ"
+  },
+  {
+    "rank": 194,
+    "unit": 4,
+    "word": "competitive",
+    "partOfSpeech": "adj",
+    "ipa": "/kəmˈpet̬.ə.t̬ɪv/",
+    "meaningVi": "có tính cạnh tranh, ganh đua"
+  },
+  {
+    "rank": 195,
+    "unit": 4,
+    "word": "competitor",
+    "partOfSpeech": "n",
+    "ipa": "/kəmˈpet̬.ə.t̬ɚ/",
+    "meaningVi": "người cạnh tranh, đối thủ"
+  },
+  {
+    "rank": 196,
+    "unit": 4,
+    "word": "complain",
+    "partOfSpeech": "v",
+    "ipa": "/kəmˈpleɪn/",
+    "meaningVi": "kêu ca, phàn nàn, oán trách"
+  },
+  {
+    "rank": 197,
+    "unit": 4,
+    "word": "complaint",
+    "partOfSpeech": "n",
+    "ipa": "/kəmˈpleɪnt/",
+    "meaningVi": "lời than phiền, lời phàn nàn"
+  },
+  {
+    "rank": 198,
+    "unit": 4,
+    "word": "complete",
+    "partOfSpeech": "adj",
+    "ipa": "/kəmˈpliːt/",
+    "meaningVi": "đầy đủ, hoàn thiện"
+  },
+  {
+    "rank": 199,
+    "unit": 4,
+    "word": "complex",
+    "partOfSpeech": "n, adj",
+    "ipa": "/ˈkɑːm.pleks/ /kɑːmˈpleks/",
+    "meaningVi": "khu phức hợp; phức tạp"
+  },
+  {
+    "rank": 200,
+    "unit": 4,
+    "word": "complexity",
+    "partOfSpeech": "n",
+    "ipa": "/kəmˈplek.sə.t̬i/",
+    "meaningVi": "sự phức tạp"
+  },
+  {
+    "rank": 201,
+    "unit": 5,
+    "word": "compliment",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkɑːm.plə.mənt/",
+    "meaningVi": "lời khen, sự ca tụng"
+  },
+  {
+    "rank": 202,
+    "unit": 5,
+    "word": "complimentary",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌkɑːm.pləˈmen.t̬ɚ.i/",
+    "meaningVi": "ngợi khen, đánh giá cao"
+  },
+  {
+    "rank": 203,
+    "unit": 5,
+    "word": "comply",
+    "partOfSpeech": "v",
+    "ipa": "/kəmˈplaɪ/",
+    "meaningVi": "tuân theo, làm theo"
+  },
+  {
+    "rank": 204,
+    "unit": 5,
+    "word": "comprehensive",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌkɑːm.prəˈhen.sɪv/",
+    "meaningVi": "toàn diện, thông minh"
+  },
+  {
+    "rank": 205,
+    "unit": 5,
+    "word": "compromise",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈkɑːm.prə.maɪz/",
+    "meaningVi": "sự thỏa hiệp; dàn xếp, thỏa hiệp"
+  },
+  {
+    "rank": 206,
+    "unit": 5,
+    "word": "compulsory",
+    "partOfSpeech": "adj",
+    "ipa": "/kəmˈpʌl.sɚ.i/",
+    "meaningVi": "bắt buộc, ép buộc"
+  },
+  {
+    "rank": 207,
+    "unit": 5,
+    "word": "concede",
+    "partOfSpeech": "v",
+    "ipa": "/kənˈsiːd/",
+    "meaningVi": "thừa nhận"
+  },
+  {
+    "rank": 208,
+    "unit": 5,
+    "word": "concern",
+    "partOfSpeech": "n, v",
+    "ipa": "/kənˈsɝːn/",
+    "meaningVi": "mối bận tâm, chuyện đáng lo; liên quan, dính líu; tới"
+  },
+  {
+    "rank": 209,
+    "unit": 5,
+    "word": "conclude",
+    "partOfSpeech": "v",
+    "ipa": "/kənˈkluːd/",
+    "meaningVi": "kết thúc, chấm dứt, kết luận"
+  },
+  {
+    "rank": 210,
+    "unit": 5,
+    "word": "conclusion",
+    "partOfSpeech": "n",
+    "ipa": "/kənˈkluː.ʒən/",
+    "meaningVi": "kết luận"
+  },
+  {
+    "rank": 211,
+    "unit": 5,
+    "word": "concourse",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkɑːn.kɔːrs/",
+    "meaningVi": "đám đông, sự tụ họp"
+  },
+  {
+    "rank": 212,
+    "unit": 5,
+    "word": "condition",
+    "partOfSpeech": "n, v",
+    "ipa": "/kənˈdɪʃ.ən/",
+    "meaningVi": "điều kiện, tình cảnh, tình trạng; là điều kiện của,; tùy thuộc vào"
+  },
+  {
+    "rank": 213,
+    "unit": 5,
+    "word": "conduct",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈkɑːn.dʌkt/ /kənˈdʌkt/",
+    "meaningVi": "hạnh kiểm, đạo đức; tiến hành, chỉ đạo"
+  },
+  {
+    "rank": 214,
+    "unit": 5,
+    "word": "confirmation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌkɑːn.fɚˈmeɪ.ʃən/",
+    "meaningVi": "sự xác nhận, chứng thực"
+  },
+  {
+    "rank": 215,
+    "unit": 5,
+    "word": "confusion",
+    "partOfSpeech": "n",
+    "ipa": "/kənˈfjuː.ʒən/",
+    "meaningVi": "sự bối rối, khó hiểu"
+  },
+  {
+    "rank": 216,
+    "unit": 5,
+    "word": "connect",
+    "partOfSpeech": "v",
+    "ipa": "/kəˈnekt/",
+    "meaningVi": "nối lại, kết nối"
+  },
+  {
+    "rank": 217,
+    "unit": 5,
+    "word": "consequence",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkɑːn.sə.kwəns/",
+    "meaningVi": "hậu quả, kết quả"
+  },
+  {
+    "rank": 218,
+    "unit": 5,
+    "word": "considerable",
+    "partOfSpeech": "adj",
+    "ipa": "/kənˈsɪd.ɚ.ə.bəl/",
+    "meaningVi": "đáng kể, lớn lao"
+  },
+  {
+    "rank": 219,
+    "unit": 5,
+    "word": "consignment",
+    "partOfSpeech": "n",
+    "ipa": "/kənˈsaɪn.mənt/",
+    "meaningVi": "hoạt động gửi hàng để bán"
+  },
+  {
+    "rank": 220,
+    "unit": 5,
+    "word": "consistently",
+    "partOfSpeech": "adv",
+    "ipa": "/kənˈsɪs.tənt.li/",
+    "meaningVi": "kiên định, trước sau như một, đồng nhất"
+  },
+  {
+    "rank": 221,
+    "unit": 5,
+    "word": "constant",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈkɑːn.stənt/",
+    "meaningVi": "liên tục, liên tiếp, kiên trì"
+  },
+  {
+    "rank": 222,
+    "unit": 5,
+    "word": "consultant",
+    "partOfSpeech": "n",
+    "ipa": "/kənˈsʌl.tənt/",
+    "meaningVi": "tư vấn viên, cố vấn"
+  },
+  {
+    "rank": 223,
+    "unit": 5,
+    "word": "consume",
+    "partOfSpeech": "v",
+    "ipa": "/kənˈsuːm/",
+    "meaningVi": "sử dụng, tiêu dùng, tiêu thụ"
+  },
+  {
+    "rank": 224,
+    "unit": 5,
+    "word": "consumer",
+    "partOfSpeech": "n",
+    "ipa": "/kənˈsuː.mɚ/",
+    "meaningVi": "người tiêu dùng"
+  },
+  {
+    "rank": 225,
+    "unit": 5,
+    "word": "continual",
+    "partOfSpeech": "adj",
+    "ipa": "/kənˈtɪn.ju.əl/",
+    "meaningVi": "liên tục, liên miên"
+  },
+  {
+    "rank": 226,
+    "unit": 5,
+    "word": "continue",
+    "partOfSpeech": "v",
+    "ipa": "/kənˈtɪn.juː/",
+    "meaningVi": "tiếp tục, duy trì"
+  },
+  {
+    "rank": 227,
+    "unit": 5,
+    "word": "contribute",
+    "partOfSpeech": "v",
+    "ipa": "/kənˈtrɪb.juːt/",
+    "meaningVi": "đóng góp, góp phần"
+  },
+  {
+    "rank": 228,
+    "unit": 5,
+    "word": "control",
+    "partOfSpeech": "n, v",
+    "ipa": "/kənˈtroʊl/",
+    "meaningVi": "sự điều khiển, cầm lái; điều khiển, chỉ huy,; kiểm soát"
+  },
+  {
+    "rank": 229,
+    "unit": 5,
+    "word": "control panel",
+    "partOfSpeech": "n",
+    "ipa": "/kənˈtroʊl ˌpæn.əl/",
+    "meaningVi": "bảng điều khiển"
+  },
+  {
+    "rank": 230,
+    "unit": 5,
+    "word": "conveniently",
+    "partOfSpeech": "adv",
+    "ipa": "/kənˈviː.ni.ənt.li/",
+    "meaningVi": "thuận tiện, tiện lợi"
+  },
+  {
+    "rank": 231,
+    "unit": 5,
+    "word": "convince",
+    "partOfSpeech": "v",
+    "ipa": "/kənˈvɪns/",
+    "meaningVi": "thuyết phục"
+  },
+  {
+    "rank": 232,
+    "unit": 5,
+    "word": "corporate",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈkɔːr.pɚ.ət/",
+    "meaningVi": "công ty, tập đoàn; (thuộc) đoàn thể"
+  },
+  {
+    "rank": 233,
+    "unit": 5,
+    "word": "corporation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌkɔːr.pəˈreɪ.ʃən/",
+    "meaningVi": "đoàn thể, tập đoàn"
+  },
+  {
+    "rank": 234,
+    "unit": 5,
+    "word": "cost",
+    "partOfSpeech": "n, v",
+    "ipa": "/kɑːst/",
+    "meaningVi": "giá, chi phí; định giá, trả giá"
+  },
+  {
+    "rank": 235,
+    "unit": 5,
+    "word": "counter",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈkaʊn.t̬ɚ/",
+    "meaningVi": "quầy hàng, quầy thu ngân; phản đối, chống lại"
+  },
+  {
+    "rank": 236,
+    "unit": 5,
+    "word": "courier",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkʊr.i.ɚ/",
+    "meaningVi": "người đưa thư, đưa tin"
+  },
+  {
+    "rank": 237,
+    "unit": 5,
+    "word": "cover letter",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkʌv.ə ˌlet.ər/",
+    "meaningVi": "thư trình bày thông tin, nguyện vọng"
+  },
+  {
+    "rank": 238,
+    "unit": 5,
+    "word": "coverage",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkʌv.ɚ.ɪdʒ/",
+    "meaningVi": "mức độ bao phủ, che phủ; bản tin sự kiện"
+  },
+  {
+    "rank": 239,
+    "unit": 5,
+    "word": "coworker",
+    "partOfSpeech": "n",
+    "ipa": "/ˌkoʊˈwɝː.kɚ/",
+    "meaningVi": "đồng nghiệp"
+  },
+  {
+    "rank": 240,
+    "unit": 5,
+    "word": "crash",
+    "partOfSpeech": "n, v",
+    "ipa": "/kræʃ/",
+    "meaningVi": "sự va đập, sụp đổ; rơi vỡ, va đập"
+  },
+  {
+    "rank": 241,
+    "unit": 5,
+    "word": "credentials",
+    "partOfSpeech": "n",
+    "ipa": "/krɪˈden·ʃəlz/",
+    "meaningVi": "giấy ủy nhiệm, chứng chỉ"
+  },
+  {
+    "rank": 242,
+    "unit": 5,
+    "word": "credit",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkred.ɪt/",
+    "meaningVi": "danh tiếng, tín dụng, tín chỉ"
+  },
+  {
+    "rank": 243,
+    "unit": 5,
+    "word": "criterion",
+    "partOfSpeech": "n",
+    "ipa": "/kraɪˈtɪr.i.ən/",
+    "meaningVi": "tiêu chí đánh giá"
+  },
+  {
+    "rank": 244,
+    "unit": 5,
+    "word": "critical",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈkrɪt̬.ɪ.kəl/",
+    "meaningVi": "phê bình, phê phán; nguy kịch"
+  },
+  {
+    "rank": 245,
+    "unit": 5,
+    "word": "criticize",
+    "partOfSpeech": "v",
+    "ipa": "/ˈkrɪt̬.ɪ.saɪz/",
+    "meaningVi": "phê bình, chỉ trích"
+  },
+  {
+    "rank": 246,
+    "unit": 5,
+    "word": "crowd",
+    "partOfSpeech": "n, v",
+    "ipa": "/kraʊd/",
+    "meaningVi": "đám đông, đống; xúm lại, tụ tập"
+  },
+  {
+    "rank": 247,
+    "unit": 5,
+    "word": "crowded",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈkraʊ.dɪd/",
+    "meaningVi": "đông đúc; nhiều, đầy"
+  },
+  {
+    "rank": 248,
+    "unit": 5,
+    "word": "crucial",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈkruː.ʃəl/",
+    "meaningVi": "có tính quyết định, trọng yếu"
+  },
+  {
+    "rank": 249,
+    "unit": 5,
+    "word": "cruise",
+    "partOfSpeech": "n, v",
+    "ipa": "/kruːz/",
+    "meaningVi": "chuyến du lịch, đi chơi trên biển; đi chơi bằng; tàu thủy"
+  },
+  {
+    "rank": 250,
+    "unit": 5,
+    "word": "currency",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkɝː.ən.si/",
+    "meaningVi": "tiền tệ"
+  },
+  {
+    "rank": 251,
+    "unit": 6,
+    "word": "current",
+    "partOfSpeech": "n, adj",
+    "ipa": "/ˈkɝː.ənt/",
+    "meaningVi": "dòng, luồng; hiện tại, hiện thời"
+  },
+  {
+    "rank": 252,
+    "unit": 6,
+    "word": "custom",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkʌs.təm/",
+    "meaningVi": "phong tục, tục lệ"
+  },
+  {
+    "rank": 253,
+    "unit": 6,
+    "word": "customer",
+    "partOfSpeech": "n",
+    "ipa": "/ˈkʌs.tə.mɚ/",
+    "meaningVi": "khách hàng"
+  },
+  {
+    "rank": 254,
+    "unit": 6,
+    "word": "cutting edge",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌkʌt̬.ɪŋ ˈedʒ/",
+    "meaningVi": "đột phá, vượt trội"
+  },
+  {
+    "rank": 255,
+    "unit": 6,
+    "word": "cycle",
+    "partOfSpeech": "n",
+    "ipa": "/ˈsaɪ.kəl/",
+    "meaningVi": "chu kỳ, chu trình"
+  },
+  {
+    "rank": 256,
+    "unit": 6,
+    "word": "daily",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈdeɪ.li/",
+    "meaningVi": "hằng ngày"
+  },
+  {
+    "rank": 257,
+    "unit": 6,
+    "word": "damage",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdæm.ɪdʒ/",
+    "meaningVi": "mối gây hại; làm hại, hư hỏng"
+  },
+  {
+    "rank": 258,
+    "unit": 6,
+    "word": "deadline",
+    "partOfSpeech": "n",
+    "ipa": "/ˈded.laɪn/",
+    "meaningVi": "hạn cuối, hạn hoàn thành"
+  },
+  {
+    "rank": 259,
+    "unit": 6,
+    "word": "deal",
+    "partOfSpeech": "n, v",
+    "ipa": "/diːl/",
+    "meaningVi": "thỏa thuận mua bán; giải quyết, đối phó"
+  },
+  {
+    "rank": 260,
+    "unit": 6,
+    "word": "debit",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdeb.ɪt/",
+    "meaningVi": "món nợ; ghi nợ"
+  },
+  {
+    "rank": 261,
+    "unit": 6,
+    "word": "debt",
+    "partOfSpeech": "n",
+    "ipa": "/det/",
+    "meaningVi": "khoản nợ"
+  },
+  {
+    "rank": 262,
+    "unit": 6,
+    "word": "decision",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈsɪʒ.ən/",
+    "meaningVi": "quyết định"
+  },
+  {
+    "rank": 263,
+    "unit": 6,
+    "word": "decorate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈdek.ər.eɪt/",
+    "meaningVi": "trang trí, trang hoàng"
+  },
+  {
+    "rank": 264,
+    "unit": 6,
+    "word": "decrease",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdiː.kriːs/",
+    "meaningVi": "sự sụt giảm; làm giảm đi"
+  },
+  {
+    "rank": 265,
+    "unit": 6,
+    "word": "dedicate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈded.ə.keɪt/",
+    "meaningVi": "cống hiến, tận hiến"
+  },
+  {
+    "rank": 266,
+    "unit": 6,
+    "word": "deduct",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈdʌkt/",
+    "meaningVi": "khấu trừ, trừ đi"
+  },
+  {
+    "rank": 267,
+    "unit": 6,
+    "word": "definite",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈdef.ən.ət/",
+    "meaningVi": "xác định rõ, rõ ràng"
+  },
+  {
+    "rank": 268,
+    "unit": 6,
+    "word": "definitely",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈdef.ən.ət.li/",
+    "meaningVi": "rõ ràng, dứt khoát, chắc chắn"
+  },
+  {
+    "rank": 269,
+    "unit": 6,
+    "word": "degree",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈɡriː/",
+    "meaningVi": "mức độ, trình độ, cấp bậc; độ, nhiệt độ"
+  },
+  {
+    "rank": 270,
+    "unit": 6,
+    "word": "delay",
+    "partOfSpeech": "n, v",
+    "ipa": "/dɪˈleɪ/",
+    "meaningVi": "sự chậm trễ, trì hoãn; làm chậm, hoãn lại"
+  },
+  {
+    "rank": 271,
+    "unit": 6,
+    "word": "delighted",
+    "partOfSpeech": "adj",
+    "ipa": "/dɪˈlaɪ.t̬ɪd/",
+    "meaningVi": "hài lòng, vui mừng"
+  },
+  {
+    "rank": 272,
+    "unit": 6,
+    "word": "deliver",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈlɪv.ɚ/",
+    "meaningVi": "phân phối, giao hàng, đem tới; phát biểu"
+  },
+  {
+    "rank": 273,
+    "unit": 6,
+    "word": "delivery",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈlɪv.ɚ.i/",
+    "meaningVi": "sự phân phát, giao hàng; sự phát biểu"
+  },
+  {
+    "rank": 274,
+    "unit": 6,
+    "word": "demand",
+    "partOfSpeech": "n, v",
+    "ipa": "/dɪˈmænd/",
+    "meaningVi": "sự đòi hỏi; yêu cầu"
+  },
+  {
+    "rank": 275,
+    "unit": 6,
+    "word": "demanding",
+    "partOfSpeech": "adj",
+    "ipa": "/dɪˈmæn.dɪŋ/",
+    "meaningVi": "yêu cầu cao, đòi hỏi khắt khe"
+  },
+  {
+    "rank": 276,
+    "unit": 6,
+    "word": "demonstrate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈdem.ən.streɪt/",
+    "meaningVi": "làm mẫu, giải thích; biểu tình"
+  },
+  {
+    "rank": 277,
+    "unit": 6,
+    "word": "depart",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈpɑːrt/",
+    "meaningVi": "rời đi; từ giã"
+  },
+  {
+    "rank": 278,
+    "unit": 6,
+    "word": "department",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈpɑːrt.mənt/",
+    "meaningVi": "khoa, bộ"
+  },
+  {
+    "rank": 279,
+    "unit": 6,
+    "word": "depend",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈpend/",
+    "meaningVi": "phụ thuộc, lệ thuộc"
+  },
+  {
+    "rank": 280,
+    "unit": 6,
+    "word": "dependence",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈpen.dəns/",
+    "meaningVi": "sự phụ thuộc"
+  },
+  {
+    "rank": 281,
+    "unit": 6,
+    "word": "deposit",
+    "partOfSpeech": "n, v",
+    "ipa": "/dɪˈpɑː.zɪt/",
+    "meaningVi": "tiền cọc; đặt cọc"
+  },
+  {
+    "rank": 282,
+    "unit": 6,
+    "word": "description",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈskrɪp.ʃən/",
+    "meaningVi": "bản mô tả, sự mô tả"
+  },
+  {
+    "rank": 283,
+    "unit": 6,
+    "word": "designate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈdez.ɪɡ.neɪt/",
+    "meaningVi": "chỉ định, bổ nhiệm"
+  },
+  {
+    "rank": 284,
+    "unit": 6,
+    "word": "dessert",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈzɝːt/",
+    "meaningVi": "món tráng miệng"
+  },
+  {
+    "rank": 285,
+    "unit": 6,
+    "word": "destination",
+    "partOfSpeech": "n",
+    "ipa": "/ˌdes.təˈneɪ.ʃən/",
+    "meaningVi": "đích đến, điểm đến; dự định"
+  },
+  {
+    "rank": 286,
+    "unit": 6,
+    "word": "detail",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈdiː.teɪl/",
+    "meaningVi": "chi tiết, tiểu tiết; trình bày chi tiết, làm rõ"
+  },
+  {
+    "rank": 287,
+    "unit": 6,
+    "word": "detailed",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈdiː.teɪld/",
+    "meaningVi": "chi tiết, cụ thể"
+  },
+  {
+    "rank": 288,
+    "unit": 6,
+    "word": "detect",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈtekt/",
+    "meaningVi": "dò ra, tìm ra, phát hiện"
+  },
+  {
+    "rank": 289,
+    "unit": 6,
+    "word": "deterioration",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˌtɪr.i.əˈreɪ.ʃən/",
+    "meaningVi": "sự hư hại, xuống cấp, sa đọa"
+  },
+  {
+    "rank": 290,
+    "unit": 6,
+    "word": "determine",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈtɝː.mɪn/",
+    "meaningVi": "xác định rõ, định rõ; quyết định, quyết tâm"
+  },
+  {
+    "rank": 291,
+    "unit": 6,
+    "word": "determined",
+    "partOfSpeech": "adj",
+    "ipa": "/dɪˈtɝː.mɪnd/",
+    "meaningVi": "quyết tâm, kiên quyết"
+  },
+  {
+    "rank": 292,
+    "unit": 6,
+    "word": "develop",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈvel.əp/",
+    "meaningVi": "phát triển, tiến triển"
+  },
+  {
+    "rank": 293,
+    "unit": 6,
+    "word": "developer",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈvel.ə.pɚ/",
+    "meaningVi": "người phát triển, lập trình viên"
+  },
+  {
+    "rank": 294,
+    "unit": 6,
+    "word": "development",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈvel.əp.mənt/",
+    "meaningVi": "sự phát triển"
+  },
+  {
+    "rank": 295,
+    "unit": 6,
+    "word": "device",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈvaɪs/",
+    "meaningVi": "thiết bị, máy móc; phương sách"
+  },
+  {
+    "rank": 296,
+    "unit": 6,
+    "word": "diagnose",
+    "partOfSpeech": "v",
+    "ipa": "/ˌdaɪ.əɡˈnoʊz/",
+    "meaningVi": "chẩn đoán"
+  },
+  {
+    "rank": 297,
+    "unit": 6,
+    "word": "differential",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌdɪf.əˈren.ʃəl/",
+    "meaningVi": "khác biệt, chênh lệch"
+  },
+  {
+    "rank": 298,
+    "unit": 6,
+    "word": "diligent",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈdɪl.ə.dʒənt/",
+    "meaningVi": "chăm chỉ, cần cù"
+  },
+  {
+    "rank": 299,
+    "unit": 6,
+    "word": "director",
+    "partOfSpeech": "n",
+    "ipa": "/daɪˈrek.tɚ/ /dɪˈrek.tɚ/",
+    "meaningVi": "giám đốc, người điều hành, đạo diễn"
+  },
+  {
+    "rank": 300,
+    "unit": 6,
+    "word": "disagree",
+    "partOfSpeech": "v",
+    "ipa": "/ˌdɪs.əˈɡriː/",
+    "meaningVi": "bất đồng, không khớp với nhau"
+  },
+  {
+    "rank": 301,
+    "unit": 7,
+    "word": "disagreement",
+    "partOfSpeech": "n",
+    "ipa": "/ˌdɪs.əˈɡriː.mənt/",
+    "meaningVi": "sự bất đồng, mối bất hòa, mâu thuẫn"
+  },
+  {
+    "rank": 302,
+    "unit": 7,
+    "word": "disappointing",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌdɪs.əˈpɔɪn.t̬ɪŋ/",
+    "meaningVi": "đáng thất vọng"
+  },
+  {
+    "rank": 303,
+    "unit": 7,
+    "word": "disconnect",
+    "partOfSpeech": "v",
+    "ipa": "/ˌdɪs.kəˈnekt/",
+    "meaningVi": "ngắt kết nối"
+  },
+  {
+    "rank": 304,
+    "unit": 7,
+    "word": "discount",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈdɪs.kaʊnt/",
+    "meaningVi": "sự giảm giá, chiết khấu; giảm giá, bớt giá"
+  },
+  {
+    "rank": 305,
+    "unit": 7,
+    "word": "discrepancy",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈskrep.ən.si/",
+    "meaningVi": "khác biệt, chênh lệch, điểm không đồng nhất"
+  },
+  {
+    "rank": 306,
+    "unit": 7,
+    "word": "discrimination",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˌskrɪm.əˈneɪ.ʃən/",
+    "meaningVi": "sự phân biệt đối xử"
+  },
+  {
+    "rank": 307,
+    "unit": 7,
+    "word": "discuss",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈskʌs/",
+    "meaningVi": "thảo luận, tranh luận"
+  },
+  {
+    "rank": 308,
+    "unit": 7,
+    "word": "discussion",
+    "partOfSpeech": "n",
+    "ipa": "/dɪˈskʌʃ.ən/",
+    "meaningVi": "cuộc tranh luận, thảo luận"
+  },
+  {
+    "rank": 309,
+    "unit": 7,
+    "word": "dish",
+    "partOfSpeech": "n",
+    "ipa": "/dɪʃ/",
+    "meaningVi": "đĩa đựng thức ăn, món ăn"
+  },
+  {
+    "rank": 310,
+    "unit": 7,
+    "word": "dismiss",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈsmɪs/",
+    "meaningVi": "giải tán, thải hồi"
+  },
+  {
+    "rank": 311,
+    "unit": 7,
+    "word": "dismissive",
+    "partOfSpeech": "adj",
+    "ipa": "/dɪˈsmɪs.ɪv/",
+    "meaningVi": "thô bạo, tùy tiện"
+  },
+  {
+    "rank": 312,
+    "unit": 7,
+    "word": "display",
+    "partOfSpeech": "n, v",
+    "ipa": "/dɪˈspleɪ/",
+    "meaningVi": "sự bày biện; trưng bày, phô diễn"
+  },
+  {
+    "rank": 313,
+    "unit": 7,
+    "word": "disposable",
+    "partOfSpeech": "adj",
+    "ipa": "/dɪˈspoʊ.zə.bəl/",
+    "meaningVi": "dùng một lần, sẵn có để dùng"
+  },
+  {
+    "rank": 314,
+    "unit": 7,
+    "word": "dispose",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈspoʊz/",
+    "meaningVi": "vứt bỏ, giải quyết"
+  },
+  {
+    "rank": 315,
+    "unit": 7,
+    "word": "dispute",
+    "partOfSpeech": "n, v",
+    "ipa": "/dɪˈspjuːt/ /ˈdɪs.pjuːt/",
+    "meaningVi": "cuộc bàn cãi, cuộc tranh luận; tranh luận"
+  },
+  {
+    "rank": 316,
+    "unit": 7,
+    "word": "disruption",
+    "partOfSpeech": "n",
+    "ipa": "/dɪsˈrʌp.ʃən/",
+    "meaningVi": "sự phá vỡ, đập gãy"
+  },
+  {
+    "rank": 317,
+    "unit": 7,
+    "word": "distinctive",
+    "partOfSpeech": "adj",
+    "ipa": "/dɪˈstɪŋk.tɪv/",
+    "meaningVi": "đặc biệt, độc đáo"
+  },
+  {
+    "rank": 318,
+    "unit": 7,
+    "word": "distinguish",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈstɪŋ.ɡwɪʃ/",
+    "meaningVi": "phân biệt, nhận ra"
+  },
+  {
+    "rank": 319,
+    "unit": 7,
+    "word": "distribute",
+    "partOfSpeech": "v",
+    "ipa": "/dɪˈstrɪb.juːt/",
+    "meaningVi": "phân phát, phân bổ"
+  },
+  {
+    "rank": 320,
+    "unit": 7,
+    "word": "distribution",
+    "partOfSpeech": "n",
+    "ipa": "/ˌdɪs.trɪˈbjuː.ʃən/",
+    "meaningVi": "sự phân phát"
+  },
+  {
+    "rank": 321,
+    "unit": 7,
+    "word": "dividend",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdɪv.ə.dend/ /ˈdɪv.ə.dənd/",
+    "meaningVi": "số bị chia"
+  },
+  {
+    "rank": 322,
+    "unit": 7,
+    "word": "document",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdɑː.kjə.mənt/",
+    "meaningVi": "văn kiện, tài liệu; dẫn chứng tư liệu"
+  },
+  {
+    "rank": 323,
+    "unit": 7,
+    "word": "donate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈdoʊ.neɪt/",
+    "meaningVi": "quyên góp, đóng góp"
+  },
+  {
+    "rank": 324,
+    "unit": 7,
+    "word": "donation",
+    "partOfSpeech": "n",
+    "ipa": "/doʊˈneɪ.ʃən/",
+    "meaningVi": "sự quyên góp, sự hiến tặng"
+  },
+  {
+    "rank": 325,
+    "unit": 7,
+    "word": "double",
+    "partOfSpeech": "n, adj, adv",
+    "ipa": "/ˈdʌb.əl/",
+    "meaningVi": "nhân đôi, gấp dôi"
+  },
+  {
+    "rank": 326,
+    "unit": 7,
+    "word": "download",
+    "partOfSpeech": "v",
+    "ipa": "/ˈdaʊn.loʊd/",
+    "meaningVi": "tải xuống"
+  },
+  {
+    "rank": 327,
+    "unit": 7,
+    "word": "downsize",
+    "partOfSpeech": "v",
+    "ipa": "/ˈdaʊn.saɪz/",
+    "meaningVi": "cắt giảm"
+  },
+  {
+    "rank": 328,
+    "unit": 7,
+    "word": "downturn",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdaʊn.tɝːn/",
+    "meaningVi": "sự suy sụp"
+  },
+  {
+    "rank": 329,
+    "unit": 7,
+    "word": "downward",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈdaʊn.wɚd/",
+    "meaningVi": "trở xuống, trở về sau"
+  },
+  {
+    "rank": 330,
+    "unit": 7,
+    "word": "drastically",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈdræs.tɪ.kəl.i/",
+    "meaningVi": "mạnh mẽ, quyết liệt"
+  },
+  {
+    "rank": 331,
+    "unit": 7,
+    "word": "draw",
+    "partOfSpeech": "v",
+    "ipa": "/drɑː/",
+    "meaningVi": "kéo, lôi, thu hút; vẽ"
+  },
+  {
+    "rank": 332,
+    "unit": 7,
+    "word": "drawer",
+    "partOfSpeech": "n",
+    "ipa": "/drɑː/",
+    "meaningVi": "ngăn kéo"
+  },
+  {
+    "rank": 333,
+    "unit": 7,
+    "word": "drive",
+    "partOfSpeech": "n, v",
+    "ipa": "/draɪv/",
+    "meaningVi": "cuộc đua; lái xe"
+  },
+  {
+    "rank": 334,
+    "unit": 7,
+    "word": "dull",
+    "partOfSpeech": "adj",
+    "ipa": "/dʌl/",
+    "meaningVi": "chậm hiểu, đần độn; cùn"
+  },
+  {
+    "rank": 335,
+    "unit": 7,
+    "word": "duration",
+    "partOfSpeech": "n",
+    "ipa": "/djʊəˈreɪ.ʃən/",
+    "meaningVi": "khoảng thời gian, thời hạn"
+  },
+  {
+    "rank": 336,
+    "unit": 7,
+    "word": "duty-free",
+    "partOfSpeech": "adj, adv",
+    "ipa": "/ˌduː.t̬iˈfriː/",
+    "meaningVi": "miễn thuế"
+  },
+  {
+    "rank": 337,
+    "unit": 7,
+    "word": "earn",
+    "partOfSpeech": "v",
+    "ipa": "/ɝːn/",
+    "meaningVi": "kiếm được, giành được"
+  },
+  {
+    "rank": 338,
+    "unit": 7,
+    "word": "earnings",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɝː.nɪŋz/",
+    "meaningVi": "số tiền kiếm được"
+  },
+  {
+    "rank": 339,
+    "unit": 7,
+    "word": "economical",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌiː.kəˈnɑː.mɪ.kəl/ /ek.əˈnɑː.mɪ.kəl/",
+    "meaningVi": "tiết kiệm, kinh tế"
+  },
+  {
+    "rank": 340,
+    "unit": 7,
+    "word": "economize",
+    "partOfSpeech": "v",
+    "ipa": "/iˈkɑː.nə.maɪz/",
+    "meaningVi": "tiết kiệm"
+  },
+  {
+    "rank": 341,
+    "unit": 7,
+    "word": "economy",
+    "partOfSpeech": "n",
+    "ipa": "/iˈkɑː.nə.mi/",
+    "meaningVi": "nền kinh tế"
+  },
+  {
+    "rank": 342,
+    "unit": 7,
+    "word": "effective",
+    "partOfSpeech": "adj",
+    "ipa": "/əˈfek.tɪv/",
+    "meaningVi": "hiệu quả, có hiệu lực"
+  },
+  {
+    "rank": 343,
+    "unit": 7,
+    "word": "effectively",
+    "partOfSpeech": "adv",
+    "ipa": "/əˈfek.tɪv.li/",
+    "meaningVi": "có hiệu quả"
+  },
+  {
+    "rank": 344,
+    "unit": 7,
+    "word": "effectiveness",
+    "partOfSpeech": "n",
+    "ipa": "/əˈfek.tɪv.nəs/",
+    "meaningVi": "sự hiệu quả"
+  },
+  {
+    "rank": 345,
+    "unit": 7,
+    "word": "efficiency",
+    "partOfSpeech": "n",
+    "ipa": "/ɪˈfɪʃ.ən.si/",
+    "meaningVi": "năng lực, hiệu suất, năng suất"
+  },
+  {
+    "rank": 346,
+    "unit": 7,
+    "word": "efficient",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪˈfɪʃ.ənt/",
+    "meaningVi": "năng suất cao, hiệu suất tốt"
+  },
+  {
+    "rank": 347,
+    "unit": 7,
+    "word": "efficiently",
+    "partOfSpeech": "adv",
+    "ipa": "/ɪˈfɪʃ.ənt.li/",
+    "meaningVi": "có hiệu nghiệm"
+  },
+  {
+    "rank": 348,
+    "unit": 7,
+    "word": "elderly",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈel.dɚ.li/",
+    "meaningVi": "có tuổi, lớn tuổi"
+  },
+  {
+    "rank": 349,
+    "unit": 7,
+    "word": "elevator",
+    "partOfSpeech": "n",
+    "ipa": "/ˈel.ə.veɪ.t̬ɚ/",
+    "meaningVi": "thang máy, máy nâng"
+  },
+  {
+    "rank": 350,
+    "unit": 7,
+    "word": "embark",
+    "partOfSpeech": "v",
+    "ipa": "/ɪmˈbɑːrk/",
+    "meaningVi": "bắt đầu, lên đường, dấn thân vào"
+  },
+  {
+    "rank": 351,
+    "unit": 8,
+    "word": "emergency",
+    "partOfSpeech": "n",
+    "ipa": "/ɪˈmɝː.dʒən.si/",
+    "meaningVi": "trường hợp khẩn cấp"
+  },
+  {
+    "rank": 352,
+    "unit": 8,
+    "word": "emphasize",
+    "partOfSpeech": "v",
+    "ipa": "/ˈem.fə.saɪz/",
+    "meaningVi": "nhấn mạnh"
+  },
+  {
+    "rank": 353,
+    "unit": 8,
+    "word": "employer",
+    "partOfSpeech": "n",
+    "ipa": "/ɪmˈplɔɪ.ɚ/",
+    "meaningVi": "người làm chủ, người sử dụng lao động"
+  },
+  {
+    "rank": 354,
+    "unit": 8,
+    "word": "employment",
+    "partOfSpeech": "n",
+    "ipa": "/ɪmˈplɔɪ.mənt/",
+    "meaningVi": "việc làm, sự thuê người làm"
+  },
+  {
+    "rank": 355,
+    "unit": 8,
+    "word": "enable",
+    "partOfSpeech": "v",
+    "ipa": "/ɪˈneɪ.bəl/",
+    "meaningVi": "cho phép, làm cho có khả năng làm gì đó"
+  },
+  {
+    "rank": 356,
+    "unit": 8,
+    "word": "enclose",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈkloʊz/",
+    "meaningVi": "vây quanh, rào quanh, gửi kèm"
+  },
+  {
+    "rank": 357,
+    "unit": 8,
+    "word": "encourage",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈkɝː.ɪdʒ/",
+    "meaningVi": "động viên, cổ vũ"
+  },
+  {
+    "rank": 358,
+    "unit": 8,
+    "word": "endure",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈdʊr/",
+    "meaningVi": "chịu đựng, cam chịu"
+  },
+  {
+    "rank": 359,
+    "unit": 8,
+    "word": "engineer",
+    "partOfSpeech": "n",
+    "ipa": "/ˌen.dʒɪˈnɪr/",
+    "meaningVi": "kỹ sư"
+  },
+  {
+    "rank": 360,
+    "unit": 8,
+    "word": "engineering",
+    "partOfSpeech": "n",
+    "ipa": "/ˌen.dʒɪˈnɪr.ɪŋ/",
+    "meaningVi": "công việc kỹ sư"
+  },
+  {
+    "rank": 361,
+    "unit": 8,
+    "word": "enhance",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈhæns/",
+    "meaningVi": "làm tăng thêm, đề cao, đẩy mạnh"
+  },
+  {
+    "rank": 362,
+    "unit": 8,
+    "word": "enlighten",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈlaɪ.t̬ən/",
+    "meaningVi": "làm sáng tỏ, khai sáng"
+  },
+  {
+    "rank": 363,
+    "unit": 8,
+    "word": "enroll",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈrəʊl/",
+    "meaningVi": "đăng ký, ghi tên"
+  },
+  {
+    "rank": 364,
+    "unit": 8,
+    "word": "ensure",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈʃʊr/",
+    "meaningVi": "bảo đảm, chắc chắn"
+  },
+  {
+    "rank": 365,
+    "unit": 8,
+    "word": "enterprise",
+    "partOfSpeech": "n",
+    "ipa": "/ˈen.t̬ɚ.praɪz/",
+    "meaningVi": "xí nghiệp, doanh nghiệp"
+  },
+  {
+    "rank": 366,
+    "unit": 8,
+    "word": "enthusiastic",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪnˌθuː.ziˈæs.tɪk/",
+    "meaningVi": "nhiệt tình, hứng khởi"
+  },
+  {
+    "rank": 367,
+    "unit": 8,
+    "word": "enthusiastically",
+    "partOfSpeech": "adv",
+    "ipa": "/ɪnˌθuː.ziˈæs.tɪ.kəl.i/",
+    "meaningVi": "hăng say, nhiệt tình"
+  },
+  {
+    "rank": 368,
+    "unit": 8,
+    "word": "entitlement",
+    "partOfSpeech": "n",
+    "ipa": "/ɪnˈtaɪ.t̬əl.mənt/",
+    "meaningVi": "quyền hạn, sự được phép làm"
+  },
+  {
+    "rank": 369,
+    "unit": 8,
+    "word": "entrée",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɑːn.treɪ/",
+    "meaningVi": "món chính; sự gia nhập, thâm nhập, tiến vào"
+  },
+  {
+    "rank": 370,
+    "unit": 8,
+    "word": "environment",
+    "partOfSpeech": "n",
+    "ipa": "/ɪnˈvaɪ.rən.mənt/",
+    "meaningVi": "môi trường"
+  },
+  {
+    "rank": 371,
+    "unit": 8,
+    "word": "environmental",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪnˌvaɪ.rənˈmen.t̬əl/",
+    "meaningVi": "(thuộc) môi trường"
+  },
+  {
+    "rank": 372,
+    "unit": 8,
+    "word": "equivalent",
+    "partOfSpeech": "adj, n",
+    "ipa": "/ɪˈkwɪv.əl.ənt/",
+    "meaningVi": "tương đương; vật tương đương"
+  },
+  {
+    "rank": 373,
+    "unit": 8,
+    "word": "essential",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪˈsen.ʃəl/",
+    "meaningVi": "(thuộc) bản chất, cốt lõi"
+  },
+  {
+    "rank": 374,
+    "unit": 8,
+    "word": "estimate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈes.tə.meɪt/",
+    "meaningVi": "ước tính, dự đoán"
+  },
+  {
+    "rank": 375,
+    "unit": 8,
+    "word": "evaluate",
+    "partOfSpeech": "v",
+    "ipa": "/ɪˈvæl.ju.eɪt/",
+    "meaningVi": "ước lượng, đánh giá"
+  },
+  {
+    "rank": 376,
+    "unit": 8,
+    "word": "evolve",
+    "partOfSpeech": "v",
+    "ipa": "/ɪˈvɑːlv/",
+    "meaningVi": "tiến hóa"
+  },
+  {
+    "rank": 377,
+    "unit": 8,
+    "word": "event",
+    "partOfSpeech": "n",
+    "ipa": "/ɪˈvent/",
+    "meaningVi": "sự kiện, sự việc"
+  },
+  {
+    "rank": 378,
+    "unit": 8,
+    "word": "evidence",
+    "partOfSpeech": "n",
+    "ipa": "/ˈev.ə.dəns/",
+    "meaningVi": "bằng chứng, chứng cớ"
+  },
+  {
+    "rank": 379,
+    "unit": 8,
+    "word": "exact",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪɡˈzækt/",
+    "meaningVi": "chính xác, đúng"
+  },
+  {
+    "rank": 380,
+    "unit": 8,
+    "word": "examination",
+    "partOfSpeech": "n",
+    "ipa": "/ɪɡˌzæm.əˈneɪ.ʃən/",
+    "meaningVi": "sự khám xét, kỳ thi"
+  },
+  {
+    "rank": 381,
+    "unit": 8,
+    "word": "examine",
+    "partOfSpeech": "v",
+    "ipa": "/ɪɡˈzæm.ɪn/",
+    "meaningVi": "khảo sát, kiểm tra"
+  },
+  {
+    "rank": 382,
+    "unit": 8,
+    "word": "excel",
+    "partOfSpeech": "v",
+    "ipa": "/ɪkˈsel/",
+    "meaningVi": "hơn, vượt trội"
+  },
+  {
+    "rank": 383,
+    "unit": 8,
+    "word": "excellent",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈek.səl.ənt/",
+    "meaningVi": "xuất sắc, ưu tú"
+  },
+  {
+    "rank": 384,
+    "unit": 8,
+    "word": "executive",
+    "partOfSpeech": "adj, n",
+    "ipa": "/ɪɡˈzek.jə.t̬ɪv/",
+    "meaningVi": "(thuộc) chấp hành, sự thi hành; tổ chức hành; pháp"
+  },
+  {
+    "rank": 385,
+    "unit": 8,
+    "word": "exhibit",
+    "partOfSpeech": "v",
+    "ipa": "/ɪɡˈzɪb.ɪt/",
+    "meaningVi": "trưng bày, triển lãm"
+  },
+  {
+    "rank": 386,
+    "unit": 8,
+    "word": "expand",
+    "partOfSpeech": "v",
+    "ipa": "/ɪkˈspænd/",
+    "meaningVi": "mở rộng, nở phồng"
+  },
+  {
+    "rank": 387,
+    "unit": 8,
+    "word": "expansion",
+    "partOfSpeech": "n",
+    "ipa": "/ɪkˈspæn.ʃən/",
+    "meaningVi": "sử mở rộng, giãn nở"
+  },
+  {
+    "rank": 388,
+    "unit": 8,
+    "word": "expect",
+    "partOfSpeech": "v",
+    "ipa": "/ɪkˈspekt/",
+    "meaningVi": "chờ đợi, trông chờ"
+  },
+  {
+    "rank": 389,
+    "unit": 8,
+    "word": "expectation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌek.spekˈteɪ.ʃən/",
+    "meaningVi": "sự mong chờ, ngóng đợi"
+  },
+  {
+    "rank": 390,
+    "unit": 8,
+    "word": "expenditure",
+    "partOfSpeech": "n",
+    "ipa": "/ɪkˈspen.də.tʃɚ/",
+    "meaningVi": "sự tiêu dùng, phí tổn"
+  },
+  {
+    "rank": 391,
+    "unit": 8,
+    "word": "expense",
+    "partOfSpeech": "n",
+    "ipa": "/ɪkˈspens/",
+    "meaningVi": "chi phí, sự tiêu dùng"
+  },
+  {
+    "rank": 392,
+    "unit": 8,
+    "word": "expensive",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪkˈspen.sɪv/",
+    "meaningVi": "đắt tiền, đắt đỏ"
+  },
+  {
+    "rank": 393,
+    "unit": 8,
+    "word": "experience",
+    "partOfSpeech": "n",
+    "ipa": "/ɪkˈspɪr.i.əns/",
+    "meaningVi": "trải nghiệm, kinh nghiệm"
+  },
+  {
+    "rank": 394,
+    "unit": 8,
+    "word": "experienced",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪkˈspɪə.ri.ənst/",
+    "meaningVi": "người từng trải, người có kinh nghiệm"
+  },
+  {
+    "rank": 395,
+    "unit": 8,
+    "word": "experiment",
+    "partOfSpeech": "n, v",
+    "ipa": "/ɪkˈsper.ə.mənt/",
+    "meaningVi": "thí nghiệm, thử nghiệm"
+  },
+  {
+    "rank": 396,
+    "unit": 8,
+    "word": "exploration",
+    "partOfSpeech": "n",
+    "ipa": "/ˌek.spləˈreɪ.ʃən/",
+    "meaningVi": "cuộc thăm dò, thám hiểm"
+  },
+  {
+    "rank": 397,
+    "unit": 8,
+    "word": "express",
+    "partOfSpeech": "n, v",
+    "ipa": "/ɪkˈspres/",
+    "meaningVi": "công văn hỏa tốc; trình bày, diễn đạt"
+  },
+  {
+    "rank": 398,
+    "unit": 8,
+    "word": "extend",
+    "partOfSpeech": "v",
+    "ipa": "/ɪkˈstend/",
+    "meaningVi": "duỗi thẳng, nới rộng, gia hạn"
+  },
+  {
+    "rank": 399,
+    "unit": 8,
+    "word": "extension",
+    "partOfSpeech": "n",
+    "ipa": "/ɪkˈsten.ʃən/",
+    "meaningVi": "sự mở rộng, gia hạn"
+  },
+  {
+    "rank": 400,
+    "unit": 8,
+    "word": "external",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪkˈstɝː.nəl/",
+    "meaningVi": "bên ngoài, đối ngoại"
+  },
+  {
+    "rank": 401,
+    "unit": 9,
+    "word": "facility",
+    "partOfSpeech": "n",
+    "ipa": "/fəˈsɪl.ə.t̬i/",
+    "meaningVi": "điều kiện thuận lợi, sự dễ dàng, thuận lợi"
+  },
+  {
+    "rank": 402,
+    "unit": 9,
+    "word": "factor",
+    "partOfSpeech": "n",
+    "ipa": "/ˈfæk.tɚ/",
+    "meaningVi": "nhân tố"
+  },
+  {
+    "rank": 403,
+    "unit": 9,
+    "word": "factory",
+    "partOfSpeech": "n",
+    "ipa": "/ˈfæk.tɚ.i/",
+    "meaningVi": "nhà máy, xí nghiệp"
+  },
+  {
+    "rank": 404,
+    "unit": 9,
+    "word": "fail",
+    "partOfSpeech": "v",
+    "ipa": "/feɪl/",
+    "meaningVi": "thất bại, trượt (kì thi)"
+  },
+  {
+    "rank": 405,
+    "unit": 9,
+    "word": "failure",
+    "partOfSpeech": "n",
+    "ipa": "/ˈfeɪ.ljɚ/",
+    "meaningVi": "sự thất bại"
+  },
+  {
+    "rank": 406,
+    "unit": 9,
+    "word": "fair",
+    "partOfSpeech": "n, adj",
+    "ipa": "/fer/",
+    "meaningVi": "hội chợ, phiên chợ; công bằng, không thiên vị"
+  },
+  {
+    "rank": 407,
+    "unit": 9,
+    "word": "famed",
+    "partOfSpeech": "adj",
+    "ipa": "/feɪmd/",
+    "meaningVi": "nổi tiếng, lừng danh"
+  },
+  {
+    "rank": 408,
+    "unit": 9,
+    "word": "fare",
+    "partOfSpeech": "n, v",
+    "ipa": "/fer/",
+    "meaningVi": "tiền xe, tiền vé; đi đường, đi du lịch"
+  },
+  {
+    "rank": 409,
+    "unit": 9,
+    "word": "fault",
+    "partOfSpeech": "n",
+    "ipa": "/fɑːlt/",
+    "meaningVi": "lỗi, sai lầm"
+  },
+  {
+    "rank": 410,
+    "unit": 9,
+    "word": "faulty",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈfɑːl.t̬i/",
+    "meaningVi": "có thiếu sót, mắc khuyết điểm"
+  },
+  {
+    "rank": 411,
+    "unit": 9,
+    "word": "favor",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈfeɪ.vɚ/",
+    "meaningVi": "thiện ý, sự yêu mến; ưu đãi, thiên vị"
+  },
+  {
+    "rank": 412,
+    "unit": 9,
+    "word": "fax",
+    "partOfSpeech": "n",
+    "ipa": "/fæks/",
+    "meaningVi": "bản fax"
+  },
+  {
+    "rank": 413,
+    "unit": 9,
+    "word": "feature",
+    "partOfSpeech": "n",
+    "ipa": "/ˈfiː.tʃɚ/",
+    "meaningVi": "nét, đặc điểm"
+  },
+  {
+    "rank": 414,
+    "unit": 9,
+    "word": "fee",
+    "partOfSpeech": "n",
+    "ipa": "/fiː/",
+    "meaningVi": "lệ phí, tiền thù lao"
+  },
+  {
+    "rank": 415,
+    "unit": 9,
+    "word": "feedback",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈfiːd.bæk/",
+    "meaningVi": "phản hồi, góp ý"
+  },
+  {
+    "rank": 416,
+    "unit": 9,
+    "word": "figure",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈfɪɡ.jɚ/",
+    "meaningVi": "hình dáng, nhân vật; đánh giá, tính toán"
+  },
+  {
+    "rank": 417,
+    "unit": 9,
+    "word": "file",
+    "partOfSpeech": "n",
+    "ipa": "/faɪl/",
+    "meaningVi": "hồ sơ, túi đựng tài liệu"
+  },
+  {
+    "rank": 418,
+    "unit": 9,
+    "word": "fill",
+    "partOfSpeech": "v",
+    "ipa": "/fɪl/",
+    "meaningVi": "làm đầy, nhồi nhét"
+  },
+  {
+    "rank": 419,
+    "unit": 9,
+    "word": "final",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈfaɪ.nəl/",
+    "meaningVi": "cuối cùng"
+  },
+  {
+    "rank": 420,
+    "unit": 9,
+    "word": "finance",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈfaɪ.næns/",
+    "meaningVi": "tài chính; hỗ trợ tài chính"
+  },
+  {
+    "rank": 421,
+    "unit": 9,
+    "word": "financial",
+    "partOfSpeech": "adj",
+    "ipa": "/faɪˈnæn.ʃəl/ /fəˈnæn.ʃəl/",
+    "meaningVi": "(thuộc) tài chính"
+  },
+  {
+    "rank": 422,
+    "unit": 9,
+    "word": "fix",
+    "partOfSpeech": "n, v",
+    "ipa": "/fɪks/",
+    "meaningVi": "sửa chữa; gắn chặt, cố định"
+  },
+  {
+    "rank": 423,
+    "unit": 9,
+    "word": "flexible",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈflek.sə.bəl/",
+    "meaningVi": "linh hoạt, không cố định"
+  },
+  {
+    "rank": 424,
+    "unit": 9,
+    "word": "flight",
+    "partOfSpeech": "n",
+    "ipa": "/flaɪt/",
+    "meaningVi": "chuyến bay, sự rút chạy"
+  },
+  {
+    "rank": 425,
+    "unit": 9,
+    "word": "flight attendant",
+    "partOfSpeech": "n",
+    "ipa": "/ˈflaɪt əˌten.dənt/",
+    "meaningVi": "tiếp viên hàng không"
+  },
+  {
+    "rank": 426,
+    "unit": 9,
+    "word": "fluctuate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈflʌk.tʃu.eɪt/",
+    "meaningVi": "dao động, lên xuống"
+  },
+  {
+    "rank": 427,
+    "unit": 9,
+    "word": "fluctuation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌflʌk.tʃuˈeɪ.ʃən/",
+    "meaningVi": "sự dao động"
+  },
+  {
+    "rank": 428,
+    "unit": 9,
+    "word": "focus",
+    "partOfSpeech": "v, n",
+    "ipa": "/ˈfoʊ.kəs/",
+    "meaningVi": "tập trung"
+  },
+  {
+    "rank": 429,
+    "unit": 9,
+    "word": "focused",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈfoʊ.kəst/",
+    "meaningVi": "tập trung, chú ý"
+  },
+  {
+    "rank": 430,
+    "unit": 9,
+    "word": "fold",
+    "partOfSpeech": "v, n",
+    "ipa": "/foʊld/",
+    "meaningVi": "gấp, vén; nếp gấp"
+  },
+  {
+    "rank": 431,
+    "unit": 9,
+    "word": "folder",
+    "partOfSpeech": "n",
+    "ipa": "/ˈfoʊl.dɚ/",
+    "meaningVi": "bìa cứng, xấp tài liệu"
+  },
+  {
+    "rank": 432,
+    "unit": 9,
+    "word": "force",
+    "partOfSpeech": "n",
+    "ipa": "/fɔːrs/",
+    "meaningVi": "sức mạnh, quyền lực"
+  },
+  {
+    "rank": 433,
+    "unit": 9,
+    "word": "forecast",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈfɔːr.kæst/",
+    "meaningVi": "dự đoán, tiên đoán"
+  },
+  {
+    "rank": 434,
+    "unit": 9,
+    "word": "foreign",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈfɔːr.ən/",
+    "meaningVi": "nước ngoài, ngoại quốc"
+  },
+  {
+    "rank": 435,
+    "unit": 9,
+    "word": "forget",
+    "partOfSpeech": "v",
+    "ipa": "/fɚˈɡet/",
+    "meaningVi": "quên"
+  },
+  {
+    "rank": 436,
+    "unit": 9,
+    "word": "forgetful",
+    "partOfSpeech": "adj",
+    "ipa": "/fɚˈɡet.fəl/",
+    "meaningVi": "tính hay quên, có trí nhớ tồi"
+  },
+  {
+    "rank": 437,
+    "unit": 9,
+    "word": "form",
+    "partOfSpeech": "n",
+    "ipa": "/fɔːrm/",
+    "meaningVi": "dáng hình; tạo hình"
+  },
+  {
+    "rank": 438,
+    "unit": 9,
+    "word": "forward",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈfɔːr.wɚd/",
+    "meaningVi": "về phía trước, tiến lên"
+  },
+  {
+    "rank": 439,
+    "unit": 9,
+    "word": "frank",
+    "partOfSpeech": "adj",
+    "ipa": "/fræŋk/",
+    "meaningVi": "ngay thẳng, bộc trực"
+  },
+  {
+    "rank": 440,
+    "unit": 9,
+    "word": "frankly",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈfræŋ.kli/",
+    "meaningVi": "thẳng thắn"
+  },
+  {
+    "rank": 441,
+    "unit": 9,
+    "word": "fuel",
+    "partOfSpeech": "n",
+    "ipa": "/ˈfjuː.əl/",
+    "meaningVi": "chất đốt, nhiên liệu"
+  },
+  {
+    "rank": 442,
+    "unit": 9,
+    "word": "fulfill",
+    "partOfSpeech": "v",
+    "ipa": "/fʊlˈfɪl/",
+    "meaningVi": "làm đầy"
+  },
+  {
+    "rank": 443,
+    "unit": 9,
+    "word": "function",
+    "partOfSpeech": "v, n",
+    "ipa": "/ˈfʌŋk.ʃən/",
+    "meaningVi": "hoạt động; chức năng"
+  },
+  {
+    "rank": 444,
+    "unit": 9,
+    "word": "functional",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈfʌŋk.ʃən.əl/",
+    "meaningVi": "(thuộc) chức năng"
+  },
+  {
+    "rank": 445,
+    "unit": 9,
+    "word": "fundraising",
+    "partOfSpeech": "n",
+    "ipa": "/ˈfʌndˌreɪ.zɪŋ/",
+    "meaningVi": "sự huy động vốn"
+  },
+  {
+    "rank": 446,
+    "unit": 9,
+    "word": "furniture",
+    "partOfSpeech": "n",
+    "ipa": "/ˈfɝː.nɪ.tʃɚ/",
+    "meaningVi": "đồ đạc"
+  },
+  {
+    "rank": 447,
+    "unit": 9,
+    "word": "further",
+    "partOfSpeech": "adj, adv",
+    "ipa": "/ˈfɝː.ðɚ/",
+    "meaningVi": "xa hơn, kỹ hơn"
+  },
+  {
+    "rank": 448,
+    "unit": 9,
+    "word": "gesture",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdʒes.tʃɚ/",
+    "meaningVi": "điệu bộ, cử chỉ"
+  },
+  {
+    "rank": 449,
+    "unit": 9,
+    "word": "goal",
+    "partOfSpeech": "n",
+    "ipa": "/ɡoʊl/",
+    "meaningVi": "khung thành, cầu môn; mục tiêu"
+  },
+  {
+    "rank": 450,
+    "unit": 9,
+    "word": "goods",
+    "partOfSpeech": "n",
+    "ipa": "/ɡʊdz/",
+    "meaningVi": "của cải, hàng hóa"
+  },
+  {
+    "rank": 451,
+    "unit": 10,
+    "word": "gradually",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈɡrædʒ.u.ə.li/",
+    "meaningVi": "dần dần, từ từ"
+  },
+  {
+    "rank": 452,
+    "unit": 10,
+    "word": "grievance",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɡriː.vəns/",
+    "meaningVi": "lời than trách"
+  },
+  {
+    "rank": 453,
+    "unit": 10,
+    "word": "grill",
+    "partOfSpeech": "n, v",
+    "ipa": "/ɡrɪl/",
+    "meaningVi": "chả nướng; nướng, thiêu đốt"
+  },
+  {
+    "rank": 454,
+    "unit": 10,
+    "word": "growth",
+    "partOfSpeech": "n",
+    "ipa": "/ɡroʊθ/",
+    "meaningVi": "sự tăng trưởng, mức độ tăng trưởng"
+  },
+  {
+    "rank": 455,
+    "unit": 10,
+    "word": "guarantee",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˌɡer.ənˈtiː/",
+    "meaningVi": "sự đảm bảo; cam kết"
+  },
+  {
+    "rank": 456,
+    "unit": 10,
+    "word": "guideline",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɡaɪd.laɪn/",
+    "meaningVi": "quy tắc, nguyên tắc"
+  },
+  {
+    "rank": 457,
+    "unit": 10,
+    "word": "haggle",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈhæɡ.əl/",
+    "meaningVi": "sự mặc cả; tranh cãi"
+  },
+  {
+    "rank": 458,
+    "unit": 10,
+    "word": "handle",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈhæn.dəl/",
+    "meaningVi": "cán cầm, tay cầm; xử lý"
+  },
+  {
+    "rank": 459,
+    "unit": 10,
+    "word": "handy",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈhæn.di/",
+    "meaningVi": "thuận tiện, sẵn tiện"
+  },
+  {
+    "rank": 460,
+    "unit": 10,
+    "word": "harbor",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈhɑː.bər/",
+    "meaningVi": "bến cảng; che giấu; nuôi dưỡng"
+  },
+  {
+    "rank": 461,
+    "unit": 10,
+    "word": "harmful",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈhɑːrm.fəl/",
+    "meaningVi": "gây tai hại, có hại"
+  },
+  {
+    "rank": 462,
+    "unit": 10,
+    "word": "hazardous",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈhæz.ɚ.dəs/",
+    "meaningVi": "mạo hiểm, nguy hiểm"
+  },
+  {
+    "rank": 463,
+    "unit": 10,
+    "word": "head office",
+    "partOfSpeech": "n",
+    "ipa": "/ˌhed ˈɑː.fɪs/",
+    "meaningVi": "cơ quan đầu não, tổng công ty"
+  },
+  {
+    "rank": 464,
+    "unit": 10,
+    "word": "headquarters",
+    "partOfSpeech": "n",
+    "ipa": "/ˈhedˌkwɔːr.t̬ɚz/",
+    "meaningVi": "sở chỉ huy, bộ chỉ huy"
+  },
+  {
+    "rank": 465,
+    "unit": 10,
+    "word": "hesitate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈhez.ə.teɪt/",
+    "meaningVi": "do dự, ngập ngừng"
+  },
+  {
+    "rank": 466,
+    "unit": 10,
+    "word": "hesitation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌhez.əˈteɪ.ʃən/",
+    "meaningVi": "sự ngập ngừng, do dự"
+  },
+  {
+    "rank": 467,
+    "unit": 10,
+    "word": "hide",
+    "partOfSpeech": "n, v",
+    "ipa": "/haɪd/",
+    "meaningVi": "che giấu, che đậy"
+  },
+  {
+    "rank": 468,
+    "unit": 10,
+    "word": "highlight",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈhaɪ.laɪt/",
+    "meaningVi": "điểm nổi bật; làm nổi bật"
+  },
+  {
+    "rank": 469,
+    "unit": 10,
+    "word": "highly",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈhaɪ.li/",
+    "meaningVi": "rất, lắm, tốt"
+  },
+  {
+    "rank": 470,
+    "unit": 10,
+    "word": "hike",
+    "partOfSpeech": "n",
+    "ipa": "/haɪk/",
+    "meaningVi": "cuộc đi bộ, cuộc hành quân; đi bộ đường dài"
+  },
+  {
+    "rank": 471,
+    "unit": 10,
+    "word": "hire",
+    "partOfSpeech": "n, v",
+    "ipa": "/haɪr/",
+    "meaningVi": "sự thuê; thuê, mướn"
+  },
+  {
+    "rank": 472,
+    "unit": 10,
+    "word": "hold",
+    "partOfSpeech": "n, v",
+    "ipa": "/hoʊld/",
+    "meaningVi": "sự cầm, nắm; cầm, giữ"
+  },
+  {
+    "rank": 473,
+    "unit": 10,
+    "word": "host",
+    "partOfSpeech": "n, v",
+    "ipa": "/hoʊst/",
+    "meaningVi": "chủ nhà, người chủ trì; tổ chức, đăng cai"
+  },
+  {
+    "rank": 474,
+    "unit": 10,
+    "word": "identification",
+    "partOfSpeech": "n",
+    "ipa": "/aɪˌden.t̬ə.fəˈkeɪ.ʃən/",
+    "meaningVi": "sự phát hiện, nhận diện"
+  },
+  {
+    "rank": 475,
+    "unit": 10,
+    "word": "identify",
+    "partOfSpeech": "v",
+    "ipa": "/aɪˈden.t̬ə.faɪ/",
+    "meaningVi": "nhận diện, nhận biết"
+  },
+  {
+    "rank": 476,
+    "unit": 10,
+    "word": "imaginative",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪˈmædʒ.ə.nə.t̬ɪv/",
+    "meaningVi": "tưởng tượng, không có thực"
+  },
+  {
+    "rank": 477,
+    "unit": 10,
+    "word": "immediate",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪˈmiː.di.ət/",
+    "meaningVi": "ngay lập tức, trực tiếp"
+  },
+  {
+    "rank": 478,
+    "unit": 10,
+    "word": "immediately",
+    "partOfSpeech": "adv",
+    "ipa": "/ɪˈmiː.di.ət.li/",
+    "meaningVi": "ngay lập tức, tức thì"
+  },
+  {
+    "rank": 479,
+    "unit": 10,
+    "word": "impact",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈɪm.pækt/",
+    "meaningVi": "tác động, ảnh hưởng"
+  },
+  {
+    "rank": 480,
+    "unit": 10,
+    "word": "impatient",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪmˈpeɪ.ʃənt/",
+    "meaningVi": "thiếu kiên nhẫn"
+  },
+  {
+    "rank": 481,
+    "unit": 10,
+    "word": "impersonate",
+    "partOfSpeech": "v",
+    "ipa": "/ɪmˈpɝː.sən.eɪt/",
+    "meaningVi": "mạo danh, đóng vai, nhại lại"
+  },
+  {
+    "rank": 482,
+    "unit": 10,
+    "word": "implement",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈɪm.plə.ment/",
+    "meaningVi": "dụng cụ, phương tiện; thi hành, thực hiện, áp; dụng"
+  },
+  {
+    "rank": 483,
+    "unit": 10,
+    "word": "imply",
+    "partOfSpeech": "v",
+    "ipa": "/ɪmˈplaɪ/",
+    "meaningVi": "ngụ ý, ý nói"
+  },
+  {
+    "rank": 484,
+    "unit": 10,
+    "word": "impression",
+    "partOfSpeech": "n",
+    "ipa": "/ɪmˈpreʃ.ən/",
+    "meaningVi": "ấn tượng; dấu vết"
+  },
+  {
+    "rank": 485,
+    "unit": 10,
+    "word": "improper",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪmˈprɑː.pɚ/",
+    "meaningVi": "không thích hợp, không phù hợp"
+  },
+  {
+    "rank": 486,
+    "unit": 10,
+    "word": "improve",
+    "partOfSpeech": "v",
+    "ipa": "/ɪmˈpruːv/",
+    "meaningVi": "cải thiện"
+  },
+  {
+    "rank": 487,
+    "unit": 10,
+    "word": "improvement",
+    "partOfSpeech": "n",
+    "ipa": "/ɪmˈpruːv.mənt/",
+    "meaningVi": "sự cải thiện, cải tiến"
+  },
+  {
+    "rank": 488,
+    "unit": 10,
+    "word": "incentive",
+    "partOfSpeech": "adj, n",
+    "ipa": "/ɪnˈsen.t̬ɪv/",
+    "meaningVi": "khuyến khích; sự khích lệ, thúc đẩy"
+  },
+  {
+    "rank": 489,
+    "unit": 10,
+    "word": "inclined",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪnˈklaɪnd/",
+    "meaningVi": "có thiên hướng, khuynh hướng"
+  },
+  {
+    "rank": 490,
+    "unit": 10,
+    "word": "include",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈkluːd/",
+    "meaningVi": "bao gồm, gồm có"
+  },
+  {
+    "rank": 491,
+    "unit": 10,
+    "word": "inclusion",
+    "partOfSpeech": "n",
+    "ipa": "/ɪnˈkluː.ʒən/",
+    "meaningVi": "sự bao gồm, tính vào"
+  },
+  {
+    "rank": 492,
+    "unit": 10,
+    "word": "income",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɪn.kʌm/",
+    "meaningVi": "thu nhập, lợi tức"
+  },
+  {
+    "rank": 493,
+    "unit": 10,
+    "word": "inconvenience",
+    "partOfSpeech": "n",
+    "ipa": "/ˌɪn.kənˈviːn.jəns/",
+    "meaningVi": "sự bất tiện, phiền hà"
+  },
+  {
+    "rank": 494,
+    "unit": 10,
+    "word": "increase",
+    "partOfSpeech": "v, n",
+    "ipa": "/ɪnˈkriːs/",
+    "meaningVi": "sự tăng lên; tăng thêm"
+  },
+  {
+    "rank": 495,
+    "unit": 10,
+    "word": "indicate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈɪn.də.keɪt/",
+    "meaningVi": "chỉ ra, chứng tỏ, biểu thị"
+  },
+  {
+    "rank": 496,
+    "unit": 10,
+    "word": "indication",
+    "partOfSpeech": "n",
+    "ipa": "/ˌɪn.dəˈkeɪ.ʃən/",
+    "meaningVi": "sự biểu thị, biểu lộ"
+  },
+  {
+    "rank": 497,
+    "unit": 10,
+    "word": "individual",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˌɪn.dəˈvɪdʒ.u.əl/",
+    "meaningVi": "cá nhân; riêng lẻ, tách biệt"
+  },
+  {
+    "rank": 498,
+    "unit": 10,
+    "word": "individually",
+    "partOfSpeech": "adv",
+    "ipa": "/ˌɪn.dəˈvɪdʒ.u.ə.li/",
+    "meaningVi": "riêng lẻ"
+  },
+  {
+    "rank": 499,
+    "unit": 10,
+    "word": "inexperienced",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌɪn.ɪkˈspɪr.i.ənst/",
+    "meaningVi": "thiếu kinh nghiệm"
+  },
+  {
+    "rank": 500,
+    "unit": 10,
+    "word": "infer",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈfɝː/",
+    "meaningVi": "suy ra, kết luận"
+  },
+  {
+    "rank": 501,
+    "unit": 11,
+    "word": "inflate",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈfleɪt/",
+    "meaningVi": "bơm phồng, thổi phồng"
+  },
+  {
+    "rank": 502,
+    "unit": 11,
+    "word": "inflation",
+    "partOfSpeech": "n",
+    "ipa": "/ɪnˈfleɪ.ʃən/",
+    "meaningVi": "sự bơm phồng, lạm phát"
+  },
+  {
+    "rank": 503,
+    "unit": 11,
+    "word": "influence",
+    "partOfSpeech": "v",
+    "ipa": "/ˈɪn.flu.əns/",
+    "meaningVi": "ảnh hưởng, uy lực; chi phối, tác động"
+  },
+  {
+    "rank": 504,
+    "unit": 11,
+    "word": "influential",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌɪn.fluˈen.ʃəl/",
+    "meaningVi": "có ảnh hưởng, có tác dụng"
+  },
+  {
+    "rank": 505,
+    "unit": 11,
+    "word": "information",
+    "partOfSpeech": "n",
+    "ipa": "/ˌɪn.fɚˈmeɪ.ʃən/",
+    "meaningVi": "thông tin"
+  },
+  {
+    "rank": 506,
+    "unit": 11,
+    "word": "input",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɪn.pʊt/",
+    "meaningVi": "dữ liệu đầu vào"
+  },
+  {
+    "rank": 507,
+    "unit": 11,
+    "word": "inquiry",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɪŋ.kwɚ.i/",
+    "meaningVi": "sự điều tra, thẩm vấn"
+  },
+  {
+    "rank": 508,
+    "unit": 11,
+    "word": "install",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈstɑːl/",
+    "meaningVi": "cài đặt, tải xuống"
+  },
+  {
+    "rank": 509,
+    "unit": 11,
+    "word": "installation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌɪn.stəˈleɪ.ʃən/",
+    "meaningVi": "sự cài đặt"
+  },
+  {
+    "rank": 510,
+    "unit": 11,
+    "word": "insurance",
+    "partOfSpeech": "n",
+    "ipa": "/ɪnˈʃɜ.r.əns/",
+    "meaningVi": "sự bảo hiểm, hợp đồng bảo hiểm"
+  },
+  {
+    "rank": 511,
+    "unit": 11,
+    "word": "insure",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈʃʊr/",
+    "meaningVi": "bảo hiểm, đảm bảo"
+  },
+  {
+    "rank": 512,
+    "unit": 11,
+    "word": "intend",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈtend/",
+    "meaningVi": "định, có ý định"
+  },
+  {
+    "rank": 513,
+    "unit": 11,
+    "word": "intention",
+    "partOfSpeech": "n",
+    "ipa": "/ɪnˈten.ʃən/",
+    "meaningVi": "dự định, ý định"
+  },
+  {
+    "rank": 514,
+    "unit": 11,
+    "word": "intently",
+    "partOfSpeech": "adv",
+    "ipa": "/ɪnˈtent.li/",
+    "meaningVi": "chăm chú, chú ý"
+  },
+  {
+    "rank": 515,
+    "unit": 11,
+    "word": "intern",
+    "partOfSpeech": "n",
+    "ipa": "/ɪnˈtɝːn/",
+    "meaningVi": "thực tập sinh"
+  },
+  {
+    "rank": 516,
+    "unit": 11,
+    "word": "internal",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪnˈtɝː.nəl/",
+    "meaningVi": "bên trong, nội bộ"
+  },
+  {
+    "rank": 517,
+    "unit": 11,
+    "word": "international",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌɪn.t̬ɚˈnæʃ.ən.əl/",
+    "meaningVi": "quốc tế, đa quốc gia"
+  },
+  {
+    "rank": 518,
+    "unit": 11,
+    "word": "internship",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɪn.tɝːn.ʃɪp/",
+    "meaningVi": "kỳ thực tập"
+  },
+  {
+    "rank": 519,
+    "unit": 11,
+    "word": "interrupt",
+    "partOfSpeech": "v",
+    "ipa": "/ˌɪn.t̬əˈrʌpt/",
+    "meaningVi": "làm gián đoạn, ngắt quãng"
+  },
+  {
+    "rank": 520,
+    "unit": 11,
+    "word": "interview",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈɪn.t̬ɚ.vjuː/",
+    "meaningVi": "phỏng vấn"
+  },
+  {
+    "rank": 521,
+    "unit": 11,
+    "word": "invaluable",
+    "partOfSpeech": "adj",
+    "ipa": "/ɪnˈvæl.jə.bəl/",
+    "meaningVi": "vô giá"
+  },
+  {
+    "rank": 522,
+    "unit": 11,
+    "word": "invent",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈvent/",
+    "meaningVi": "phát minh, sáng chế"
+  },
+  {
+    "rank": 523,
+    "unit": 11,
+    "word": "invention",
+    "partOfSpeech": "n",
+    "ipa": "/ɪnˈven.ʃən/",
+    "meaningVi": "sự phát minh, sáng kiến, sáng chế"
+  },
+  {
+    "rank": 524,
+    "unit": 11,
+    "word": "inventory",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɪn.vən.tɔːr.i/",
+    "meaningVi": "sự kiểm kê, bản kiểm kê"
+  },
+  {
+    "rank": 525,
+    "unit": 11,
+    "word": "invest",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈvest/",
+    "meaningVi": "đầu tư"
+  },
+  {
+    "rank": 526,
+    "unit": 11,
+    "word": "investigation",
+    "partOfSpeech": "n",
+    "ipa": "/ɪnˌves.təˈɡeɪ.ʃən/",
+    "meaningVi": "sự điều tra, nghiên cứu"
+  },
+  {
+    "rank": 527,
+    "unit": 11,
+    "word": "investment",
+    "partOfSpeech": "n",
+    "ipa": "/ɪnˈvest.mənt/",
+    "meaningVi": "sự đầu tư, vốn đầu tư"
+  },
+  {
+    "rank": 528,
+    "unit": 11,
+    "word": "invite",
+    "partOfSpeech": "v",
+    "ipa": "/ɪnˈvaɪt/",
+    "meaningVi": "mời, rủ; lôi cuốn, hấp dẫn"
+  },
+  {
+    "rank": 529,
+    "unit": 11,
+    "word": "invoice",
+    "partOfSpeech": "n",
+    "ipa": "/ˈɪn.vɔɪs/",
+    "meaningVi": "hóa đơn"
+  },
+  {
+    "rank": 530,
+    "unit": 11,
+    "word": "isolate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈaɪ.sə.leɪt/",
+    "meaningVi": "cô lập, cách ly"
+  },
+  {
+    "rank": 531,
+    "unit": 11,
+    "word": "item",
+    "partOfSpeech": "n",
+    "ipa": "/ˈaɪ.t̬əm/",
+    "meaningVi": "món đồ; tin tức"
+  },
+  {
+    "rank": 532,
+    "unit": 11,
+    "word": "itemize",
+    "partOfSpeech": "v",
+    "ipa": "/ˈaɪ.t̬ə.maɪz/",
+    "meaningVi": "trình bày thành từng khoản, từng món"
+  },
+  {
+    "rank": 533,
+    "unit": 11,
+    "word": "itinerary",
+    "partOfSpeech": "n",
+    "ipa": "/aɪˈtɪn.ə.rer.i/",
+    "meaningVi": "hành trình, lịch trình"
+  },
+  {
+    "rank": 534,
+    "unit": 11,
+    "word": "jealous",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈdʒel.əs/",
+    "meaningVi": "ghen ghét, đố kỵ"
+  },
+  {
+    "rank": 535,
+    "unit": 11,
+    "word": "jeopardize",
+    "partOfSpeech": "v",
+    "ipa": "/ˈdʒep.ɚ.daɪz/",
+    "meaningVi": "gây nguy hại, đe dọa"
+  },
+  {
+    "rank": 536,
+    "unit": 11,
+    "word": "jeopardy",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdʒep.ɚ.di/",
+    "meaningVi": "nguy cơ, sự nguy hiểm"
+  },
+  {
+    "rank": 537,
+    "unit": 11,
+    "word": "jobless",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈdʒɑːb.ləs/",
+    "meaningVi": "thất nghiệp, không có việc làm"
+  },
+  {
+    "rank": 538,
+    "unit": 11,
+    "word": "join",
+    "partOfSpeech": "v",
+    "ipa": "/dʒɔɪn/",
+    "meaningVi": "nối, ghép; tham gia"
+  },
+  {
+    "rank": 539,
+    "unit": 11,
+    "word": "joint",
+    "partOfSpeech": "n, adj",
+    "ipa": "/dʒɔɪnt/",
+    "meaningVi": "mối nối, khớp; chung"
+  },
+  {
+    "rank": 540,
+    "unit": 11,
+    "word": "journal",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdʒɝː.nəl/",
+    "meaningVi": "báo, tạp chí"
+  },
+  {
+    "rank": 541,
+    "unit": 11,
+    "word": "journey",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdʒɝː.ni/",
+    "meaningVi": "cuộc hành trình"
+  },
+  {
+    "rank": 542,
+    "unit": 11,
+    "word": "judge",
+    "partOfSpeech": "n, v",
+    "ipa": "/dʒʌdʒ/",
+    "meaningVi": "quan toàn, thẩm phán, người phán xử; xét xử,; phân xử"
+  },
+  {
+    "rank": 543,
+    "unit": 11,
+    "word": "justice",
+    "partOfSpeech": "n",
+    "ipa": "/ˈdʒʌs.tɪs/",
+    "meaningVi": "sự công bằng, luật pháp"
+  },
+  {
+    "rank": 544,
+    "unit": 11,
+    "word": "justification",
+    "partOfSpeech": "n",
+    "ipa": "/ˌdʒʌs.tə.fəˈkeɪ.ʃən/",
+    "meaningVi": "sự bào chữa, biện hộ"
+  },
+  {
+    "rank": 545,
+    "unit": 11,
+    "word": "justify",
+    "partOfSpeech": "v",
+    "ipa": "/ˈdʒʌs.tə.faɪ/",
+    "meaningVi": "bào chữa, phân bua, biện hộ"
+  },
+  {
+    "rank": 546,
+    "unit": 11,
+    "word": "keen",
+    "partOfSpeech": "adj",
+    "ipa": "/kiːn/",
+    "meaningVi": "say mê, ham thích"
+  },
+  {
+    "rank": 547,
+    "unit": 11,
+    "word": "keep",
+    "partOfSpeech": "v",
+    "ipa": "/kiːp/",
+    "meaningVi": "giữ lại, giam giữ"
+  },
+  {
+    "rank": 548,
+    "unit": 11,
+    "word": "knowledge",
+    "partOfSpeech": "n",
+    "ipa": "/ˈnɑː.lɪdʒ/",
+    "meaningVi": "kiến thức, sự hiểu biết"
+  },
+  {
+    "rank": 549,
+    "unit": 11,
+    "word": "knowledgeable",
+    "partOfSpeech": "adj",
+    "ipa": "/´nɔlidʒəbl/",
+    "meaningVi": "thông thạo, thành thạo, am tường"
+  },
+  {
+    "rank": 550,
+    "unit": 11,
+    "word": "label",
+    "partOfSpeech": "n",
+    "ipa": "/'leɪbl/",
+    "meaningVi": "nhãn, nhãn hiệu"
+  },
+  {
+    "rank": 551,
+    "unit": 12,
+    "word": "labor",
+    "partOfSpeech": "n",
+    "ipa": "/'leibə/",
+    "meaningVi": "lao động, công việc chân tay"
+  },
+  {
+    "rank": 552,
+    "unit": 12,
+    "word": "lack",
+    "partOfSpeech": "n, v",
+    "ipa": "/læk/",
+    "meaningVi": "sự thiếu, thiếu sót"
+  },
+  {
+    "rank": 553,
+    "unit": 12,
+    "word": "landlord",
+    "partOfSpeech": "n",
+    "ipa": "/'lændlɔ:d/",
+    "meaningVi": "chủ nhà (nhà cho thuê)"
+  },
+  {
+    "rank": 554,
+    "unit": 12,
+    "word": "laptop",
+    "partOfSpeech": "n",
+    "ipa": "/´læp¸tɔp/",
+    "meaningVi": "máy tính"
+  },
+  {
+    "rank": 555,
+    "unit": 12,
+    "word": "launch",
+    "partOfSpeech": "n",
+    "ipa": "/lɔ:ntʃ/",
+    "meaningVi": "Xuồng lớn"
+  },
+  {
+    "rank": 556,
+    "unit": 12,
+    "word": "law",
+    "partOfSpeech": "n",
+    "ipa": "/lɑː/",
+    "meaningVi": "luật, nội quy, quy định"
+  },
+  {
+    "rank": 557,
+    "unit": 12,
+    "word": "lay",
+    "partOfSpeech": "n",
+    "ipa": "/lei/",
+    "meaningVi": "bài thơ ngắn, bài vè ngắn"
+  },
+  {
+    "rank": 558,
+    "unit": 12,
+    "word": "leak",
+    "partOfSpeech": "n",
+    "ipa": "/li:k/",
+    "meaningVi": "lỗ thủng, lỗ rò, khe hở"
+  },
+  {
+    "rank": 559,
+    "unit": 12,
+    "word": "lean",
+    "partOfSpeech": "n",
+    "ipa": "/li:n/",
+    "meaningVi": "độ nghiêng, độ dốc"
+  },
+  {
+    "rank": 560,
+    "unit": 12,
+    "word": "lease",
+    "partOfSpeech": "n",
+    "ipa": "/li:s/",
+    "meaningVi": "hợp đồng cho thuê (bất động sản)"
+  },
+  {
+    "rank": 561,
+    "unit": 12,
+    "word": "leisure",
+    "partOfSpeech": "n",
+    "ipa": "/ˈliʒər , ˈlɛʒər/",
+    "meaningVi": "thì giờ rỗi rãi, lúc thư nhàn"
+  },
+  {
+    "rank": 562,
+    "unit": 12,
+    "word": "lend",
+    "partOfSpeech": "v",
+    "ipa": "/lend/",
+    "meaningVi": "cho vay, cho mượn"
+  },
+  {
+    "rank": 563,
+    "unit": 12,
+    "word": "liability",
+    "partOfSpeech": "n",
+    "ipa": "/,laiə'biliti/",
+    "meaningVi": "trách nhiệm pháp lý, nghĩa vụ pháp lý"
+  },
+  {
+    "rank": 564,
+    "unit": 12,
+    "word": "license",
+    "partOfSpeech": "n",
+    "ipa": "/lái:sn/",
+    "meaningVi": "bản quyền"
+  },
+  {
+    "rank": 565,
+    "unit": 12,
+    "word": "licensing",
+    "partOfSpeech": "n",
+    "ipa": "/ˈlaɪ.sən.sɪŋ/",
+    "meaningVi": "sự cấp giấy phép"
+  },
+  {
+    "rank": 566,
+    "unit": 12,
+    "word": "lie",
+    "partOfSpeech": "n",
+    "ipa": "/lai/",
+    "meaningVi": "sự nói dối, sự nói láo, sự nói điêu, sự dối trá"
+  },
+  {
+    "rank": 567,
+    "unit": 12,
+    "word": "limited",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈlɪmɪtɪd/",
+    "meaningVi": "hạn chế, có giới hạn"
+  },
+  {
+    "rank": 568,
+    "unit": 12,
+    "word": "limousine",
+    "partOfSpeech": "n",
+    "ipa": "/´limə¸zi:n/",
+    "meaningVi": "xe hơi"
+  },
+  {
+    "rank": 569,
+    "unit": 12,
+    "word": "list",
+    "partOfSpeech": "n",
+    "ipa": "/list/",
+    "meaningVi": "danh sách, sổ, bản kê khai"
+  },
+  {
+    "rank": 570,
+    "unit": 12,
+    "word": "livestock",
+    "partOfSpeech": "n",
+    "ipa": "/´laiv¸stɔk/",
+    "meaningVi": "vật nuôi, thú nuôi"
+  },
+  {
+    "rank": 571,
+    "unit": 12,
+    "word": "loan",
+    "partOfSpeech": "n",
+    "ipa": "/ləʊn/",
+    "meaningVi": "sự vay nợ"
+  },
+  {
+    "rank": 572,
+    "unit": 12,
+    "word": "lobby",
+    "partOfSpeech": "n",
+    "ipa": "/lɒb.i/",
+    "meaningVi": "hành lang"
+  },
+  {
+    "rank": 573,
+    "unit": 12,
+    "word": "local",
+    "partOfSpeech": "adj",
+    "ipa": "/'ləʊk(ə)l/",
+    "meaningVi": "địa phương"
+  },
+  {
+    "rank": 574,
+    "unit": 12,
+    "word": "locate",
+    "partOfSpeech": "v",
+    "ipa": "/loʊˈkeɪt/",
+    "meaningVi": "trụ sở ở, nằm ở"
+  },
+  {
+    "rank": 575,
+    "unit": 12,
+    "word": "log on",
+    "partOfSpeech": "v",
+    "ipa": "/lɔg/",
+    "meaningVi": "kết nối với hệ thống"
+  },
+  {
+    "rank": 576,
+    "unit": 12,
+    "word": "log",
+    "partOfSpeech": "n",
+    "ipa": "/lɔg/",
+    "meaningVi": "khúc gỗ mới đốn hạ"
+  },
+  {
+    "rank": 577,
+    "unit": 12,
+    "word": "loyal",
+    "partOfSpeech": "adj",
+    "ipa": "/'lɔiəl/",
+    "meaningVi": "trung thành, trung nghĩa, trung kiên"
+  },
+  {
+    "rank": 578,
+    "unit": 12,
+    "word": "luggage",
+    "partOfSpeech": "n",
+    "ipa": "/'lʌgiʤ/",
+    "meaningVi": "hành lý"
+  },
+  {
+    "rank": 579,
+    "unit": 12,
+    "word": "luxurious",
+    "partOfSpeech": "adj",
+    "ipa": "/lʌg´zjuəriəs/",
+    "meaningVi": "sang trọng, lộng lẫy; xa hoa"
+  },
+  {
+    "rank": 580,
+    "unit": 12,
+    "word": "luxury",
+    "partOfSpeech": "n",
+    "ipa": "/lʌk.ʃər.i/",
+    "meaningVi": "sự xa xỉ, sự xa hoa"
+  },
+  {
+    "rank": 581,
+    "unit": 12,
+    "word": "maintain",
+    "partOfSpeech": "v",
+    "ipa": "/mein´tein/",
+    "meaningVi": "giữ gìn, duy trì; bảo vệ"
+  },
+  {
+    "rank": 582,
+    "unit": 12,
+    "word": "maintenance",
+    "partOfSpeech": "n",
+    "ipa": "/´meintənəns/",
+    "meaningVi": "sự giữ gìn, sự duy trì; sự bảo vệ"
+  },
+  {
+    "rank": 583,
+    "unit": 12,
+    "word": "major",
+    "partOfSpeech": "n",
+    "ipa": "/ˈmeɪdʒər/",
+    "meaningVi": "chuyên đề"
+  },
+  {
+    "rank": 584,
+    "unit": 12,
+    "word": "manage",
+    "partOfSpeech": "v",
+    "ipa": "/'mænɪʤ/",
+    "meaningVi": "quản lý"
+  },
+  {
+    "rank": 585,
+    "unit": 12,
+    "word": "managerial",
+    "partOfSpeech": "adj",
+    "ipa": "/¸mæni´dʒiəriəl/",
+    "meaningVi": "(thuộc) người quản lý, (thuộc) giám đốc"
+  },
+  {
+    "rank": 586,
+    "unit": 12,
+    "word": "mandatory",
+    "partOfSpeech": "adj",
+    "ipa": "/'mændətəri/",
+    "meaningVi": "có tính cách bắt buộc"
+  },
+  {
+    "rank": 587,
+    "unit": 12,
+    "word": "manufacture",
+    "partOfSpeech": "n",
+    "ipa": "/,mænju'fæktʃə/",
+    "meaningVi": "sự chế tạo, sự sản xuất"
+  },
+  {
+    "rank": 588,
+    "unit": 12,
+    "word": "manufacturing",
+    "partOfSpeech": "n",
+    "ipa": "/¸mænju´fæktʃəriη/",
+    "meaningVi": "sự sản xuất; sự chế tạo; sự gia công"
+  },
+  {
+    "rank": 589,
+    "unit": 12,
+    "word": "marketing",
+    "partOfSpeech": "n",
+    "ipa": "/'mɑ:kitiɳ/",
+    "meaningVi": "tiếp thị"
+  },
+  {
+    "rank": 590,
+    "unit": 12,
+    "word": "mechanic",
+    "partOfSpeech": "n",
+    "ipa": "/məˈkænɪk/",
+    "meaningVi": "thợ máy, công nhân cơ khí"
+  },
+  {
+    "rank": 591,
+    "unit": 12,
+    "word": "medical",
+    "partOfSpeech": "adj",
+    "ipa": "/'medikə/",
+    "meaningVi": "(thuộc) y học"
+  },
+  {
+    "rank": 592,
+    "unit": 12,
+    "word": "medication",
+    "partOfSpeech": "n",
+    "ipa": "/ˌmɛdɪˈkeɪʃən/",
+    "meaningVi": "sự bốc thuốc, sự cho thuốc"
+  },
+  {
+    "rank": 593,
+    "unit": 12,
+    "word": "medicine",
+    "partOfSpeech": "n",
+    "ipa": "/'medisn/",
+    "meaningVi": "y học"
+  },
+  {
+    "rank": 594,
+    "unit": 12,
+    "word": "meeting",
+    "partOfSpeech": "n",
+    "ipa": "/'mi:tiɳ/",
+    "meaningVi": "(chính trị) cuộc mít tinh, cuộc biểu tình"
+  },
+  {
+    "rank": 595,
+    "unit": 12,
+    "word": "membership",
+    "partOfSpeech": "n",
+    "ipa": "/'membəʃip/",
+    "meaningVi": "tư cách hội viên, địa vị hội viên"
+  },
+  {
+    "rank": 596,
+    "unit": 12,
+    "word": "memorandum",
+    "partOfSpeech": "n",
+    "ipa": "/¸memə´rændəm/",
+    "meaningVi": "bản ghi nhớ"
+  },
+  {
+    "rank": 597,
+    "unit": 12,
+    "word": "mention",
+    "partOfSpeech": "n",
+    "ipa": "/'menʃn/",
+    "meaningVi": "sự kể ra, sự nói đến, sự đề cập"
+  },
+  {
+    "rank": 598,
+    "unit": 12,
+    "word": "merchandise",
+    "partOfSpeech": "n",
+    "ipa": "/´mə:tʃən¸daiz/",
+    "meaningVi": "hàng hóa"
+  },
+  {
+    "rank": 599,
+    "unit": 12,
+    "word": "mere",
+    "partOfSpeech": "n",
+    "ipa": "/miə/",
+    "meaningVi": "ao hồ"
+  },
+  {
+    "rank": 600,
+    "unit": 12,
+    "word": "merge",
+    "partOfSpeech": "v",
+    "ipa": "/mə:dʤ/",
+    "meaningVi": "hoà vào; kết hợp; hợp nhất"
+  },
+  {
+    "rank": 601,
+    "unit": 13,
+    "word": "merger",
+    "partOfSpeech": "n",
+    "ipa": "/´mə:dʒə/",
+    "meaningVi": "sự liên doanh liên kết"
+  },
+  {
+    "rank": 602,
+    "unit": 13,
+    "word": "mileage",
+    "partOfSpeech": "n",
+    "ipa": "/´mailidʒ/",
+    "meaningVi": "tổng số dặm đã đi được"
+  },
+  {
+    "rank": 603,
+    "unit": 13,
+    "word": "million",
+    "partOfSpeech": "n",
+    "ipa": "/´miljən/",
+    "meaningVi": "một triệu"
+  },
+  {
+    "rank": 604,
+    "unit": 13,
+    "word": "mimic",
+    "partOfSpeech": "adj",
+    "ipa": "/´mimik/",
+    "meaningVi": "giả; bắt chước"
+  },
+  {
+    "rank": 605,
+    "unit": 13,
+    "word": "mishear",
+    "partOfSpeech": "v",
+    "ipa": "/¸mis´hiə/",
+    "meaningVi": "nghe lầm"
+  },
+  {
+    "rank": 606,
+    "unit": 13,
+    "word": "misleading",
+    "partOfSpeech": "adj",
+    "ipa": "/mis´li:diη/",
+    "meaningVi": "làm cho lạc đường, làm cho lạc lối"
+  },
+  {
+    "rank": 607,
+    "unit": 13,
+    "word": "misrepresent",
+    "partOfSpeech": "v",
+    "ipa": "/¸misrepri´zent/",
+    "meaningVi": "trình bày sai, miêu tả sai"
+  },
+  {
+    "rank": 608,
+    "unit": 13,
+    "word": "monitor",
+    "partOfSpeech": "n",
+    "ipa": "/'mɔnitə/",
+    "meaningVi": "lớp trưởng, cán bộ lớp (ở trường học)"
+  },
+  {
+    "rank": 609,
+    "unit": 13,
+    "word": "monument",
+    "partOfSpeech": "n",
+    "ipa": "/'mɔnjumənt/",
+    "meaningVi": "vật kỷ niệm, đài kỷ niệm, bia kỷ niệm"
+  },
+  {
+    "rank": 610,
+    "unit": 13,
+    "word": "moral",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈmɔːr.əl/",
+    "meaningVi": "(thuộc) đạo đức, phẩm hạnh; tinh thần; bài học, lời răn dạy"
+  },
+  {
+    "rank": 611,
+    "unit": 13,
+    "word": "mortgage",
+    "partOfSpeech": "n",
+    "ipa": "/'mɔ:gidʤ/",
+    "meaningVi": "cầm cố, thế chấp"
+  },
+  {
+    "rank": 612,
+    "unit": 13,
+    "word": "motivate",
+    "partOfSpeech": "v",
+    "ipa": "/´mouti¸veit/",
+    "meaningVi": "thúc đẩy, làm động cơ thúc đẩy"
+  },
+  {
+    "rank": 613,
+    "unit": 13,
+    "word": "motivation",
+    "partOfSpeech": "n",
+    "ipa": "/,mouti'veiʃn/",
+    "meaningVi": "sự thúc đẩy, động cơ thúc đẩy"
+  },
+  {
+    "rank": 614,
+    "unit": 13,
+    "word": "napkin",
+    "partOfSpeech": "n",
+    "ipa": "/'næpkin/",
+    "meaningVi": "khăn ăn"
+  },
+  {
+    "rank": 615,
+    "unit": 13,
+    "word": "narrow",
+    "partOfSpeech": "adj",
+    "ipa": "/'nærou/",
+    "meaningVi": "hẹp, chật hẹp, eo hẹp"
+  },
+  {
+    "rank": 616,
+    "unit": 13,
+    "word": "narrowing",
+    "partOfSpeech": "n",
+    "ipa": "/'nærouwiŋ/",
+    "meaningVi": "sự thu hẹp, sự co hẹp"
+  },
+  {
+    "rank": 617,
+    "unit": 13,
+    "word": "neighborhood",
+    "partOfSpeech": "n",
+    "ipa": "/ˈneɪbərˌhʊd/",
+    "meaningVi": "hàng xóm"
+  },
+  {
+    "rank": 618,
+    "unit": 13,
+    "word": "network",
+    "partOfSpeech": "n",
+    "ipa": "/'netwə:k/",
+    "meaningVi": "lưới, đồ dùng kiểu lưới"
+  },
+  {
+    "rank": 619,
+    "unit": 13,
+    "word": "nominate",
+    "partOfSpeech": "v",
+    "ipa": "/'nɔmineit/",
+    "meaningVi": "chỉ định, chọn, bổ nhiệm"
+  },
+  {
+    "rank": 620,
+    "unit": 13,
+    "word": "nomination",
+    "partOfSpeech": "n",
+    "ipa": "/,nɔmi'neiʃn/",
+    "meaningVi": "sự chỉ định, sự bổ nhiệm"
+  },
+  {
+    "rank": 621,
+    "unit": 13,
+    "word": "notice",
+    "partOfSpeech": "n",
+    "ipa": "/'nəƱtis/",
+    "meaningVi": "thông tri, yết thị, thông báo"
+  },
+  {
+    "rank": 622,
+    "unit": 13,
+    "word": "notify",
+    "partOfSpeech": "v",
+    "ipa": "/nəʊ.tɪ.faɪ/",
+    "meaningVi": "báo, khai báo; thông báo"
+  },
+  {
+    "rank": 623,
+    "unit": 13,
+    "word": "objection",
+    "partOfSpeech": "n",
+    "ipa": "/əb'ʤekʃn/",
+    "meaningVi": "sự phản đối, sự chống đối"
+  },
+  {
+    "rank": 624,
+    "unit": 13,
+    "word": "objective",
+    "partOfSpeech": "adj",
+    "ipa": "/əb´dʒektiv/",
+    "meaningVi": "khách quan"
+  },
+  {
+    "rank": 625,
+    "unit": 13,
+    "word": "obligation",
+    "partOfSpeech": "n",
+    "ipa": "/,ɔbli'geiʃn/",
+    "meaningVi": "nghĩa vụ; bổn phận"
+  },
+  {
+    "rank": 626,
+    "unit": 13,
+    "word": "oblige",
+    "partOfSpeech": "v",
+    "ipa": "/ə'blaiʤ/",
+    "meaningVi": "bắt buộc, cưỡng bách; đặt nghĩa vụ cho"
+  },
+  {
+    "rank": 627,
+    "unit": 13,
+    "word": "obtain",
+    "partOfSpeech": "v",
+    "ipa": "/əb'teɪn/",
+    "meaningVi": "đạt được, giành được, thu được"
+  },
+  {
+    "rank": 628,
+    "unit": 13,
+    "word": "obviously",
+    "partOfSpeech": "adv",
+    "ipa": "/'ɔbviəsli/",
+    "meaningVi": "một cách rõ ràng; có thể thấy được"
+  },
+  {
+    "rank": 629,
+    "unit": 13,
+    "word": "occupation",
+    "partOfSpeech": "n",
+    "ipa": "/,ɔkju'peiʃn/",
+    "meaningVi": "sự chiếm giữ, sự chiếm đóng"
+  },
+  {
+    "rank": 630,
+    "unit": 13,
+    "word": "occur",
+    "partOfSpeech": "v",
+    "ipa": "/ə'kə:/",
+    "meaningVi": "xảy ra, xảy đến, xuất hiện, tìm thấy"
+  },
+  {
+    "rank": 631,
+    "unit": 13,
+    "word": "officer",
+    "partOfSpeech": "n",
+    "ipa": "/´ɔfisə/",
+    "meaningVi": "sĩ quan"
+  },
+  {
+    "rank": 632,
+    "unit": 13,
+    "word": "official",
+    "partOfSpeech": "adj",
+    "ipa": "/ə'fiʃəl/",
+    "meaningVi": "(thuộc) chính quyền; (thuộc) văn phòng"
+  },
+  {
+    "rank": 633,
+    "unit": 13,
+    "word": "onward",
+    "partOfSpeech": "adj",
+    "ipa": "/'ɔnwəd/",
+    "meaningVi": "về phía trước, tiến lên, hướng tới"
+  },
+  {
+    "rank": 634,
+    "unit": 13,
+    "word": "operate",
+    "partOfSpeech": "v",
+    "ipa": "/'ɔpəreit/",
+    "meaningVi": "hoạt động; đang làm việc, thi hành (máy...)"
+  },
+  {
+    "rank": 635,
+    "unit": 13,
+    "word": "operation",
+    "partOfSpeech": "n",
+    "ipa": "/,ɔpə'reiʃn/",
+    "meaningVi": "sự hoạt động; quá trình hoạt động"
+  },
+  {
+    "rank": 636,
+    "unit": 13,
+    "word": "opinion",
+    "partOfSpeech": "n",
+    "ipa": "/ə'pinjən/",
+    "meaningVi": "ý kiến, quan điểm"
+  },
+  {
+    "rank": 637,
+    "unit": 13,
+    "word": "opportunity",
+    "partOfSpeech": "n",
+    "ipa": "/ɒpərˈtyunɪti/",
+    "meaningVi": "cơ hội, thời cơ, dịp may"
+  },
+  {
+    "rank": 638,
+    "unit": 13,
+    "word": "optimistic",
+    "partOfSpeech": "adj",
+    "ipa": "/¸ɔpti´mistik/",
+    "meaningVi": "lạc quan, yêu đời"
+  },
+  {
+    "rank": 639,
+    "unit": 13,
+    "word": "order",
+    "partOfSpeech": "n",
+    "ipa": "/'ɔ:də/",
+    "meaningVi": "thứ, bậc, ngôi, hàng, cấp, loại, giai cấp"
+  },
+  {
+    "rank": 640,
+    "unit": 13,
+    "word": "organization",
+    "partOfSpeech": "n",
+    "ipa": "/,ɔ:gənai'zeiʃn/",
+    "meaningVi": "sự tổ chức, sự cấu tạo"
+  },
+  {
+    "rank": 641,
+    "unit": 13,
+    "word": "organize",
+    "partOfSpeech": "v",
+    "ipa": "/´ɔ:gə¸naiz/",
+    "meaningVi": "tổ chức, cấu tạo, thiết lập"
+  },
+  {
+    "rank": 642,
+    "unit": 13,
+    "word": "organized",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈɔːr.ɡən.aɪzd/",
+    "meaningVi": "có trật tự, ngăn nắp, hữu hiệu"
+  },
+  {
+    "rank": 643,
+    "unit": 13,
+    "word": "outline",
+    "partOfSpeech": "n",
+    "ipa": "/´aut¸lain/",
+    "meaningVi": "nét phác thảo, đề cương; sự vạch ra những nét; chính"
+  },
+  {
+    "rank": 644,
+    "unit": 13,
+    "word": "outlook",
+    "partOfSpeech": "n",
+    "ipa": "/´aut¸luk/",
+    "meaningVi": "quang cảnh, viễn cảnh"
+  },
+  {
+    "rank": 645,
+    "unit": 13,
+    "word": "outstanding",
+    "partOfSpeech": "adj",
+    "ipa": "/¸aut´stændiη/",
+    "meaningVi": "nổi bật, đáng chú ý; nổi tiếng, vượt trội"
+  },
+  {
+    "rank": 646,
+    "unit": 13,
+    "word": "overall",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈoʊvərˌɔl/",
+    "meaningVi": "toàn bộ, toàn thể, bao gồm mọi thứ"
+  },
+  {
+    "rank": 647,
+    "unit": 13,
+    "word": "overdraft",
+    "partOfSpeech": "n",
+    "ipa": "/´ouvə¸dra:ft/",
+    "meaningVi": "số tiền chi trội; số tiền rút quá số tiền gửi"
+  },
+  {
+    "rank": 648,
+    "unit": 13,
+    "word": "overtime",
+    "partOfSpeech": "adj",
+    "ipa": "/´ouvətaim/",
+    "meaningVi": "quá giờ, ngoài giờ (quy định)"
+  },
+  {
+    "rank": 649,
+    "unit": 13,
+    "word": "overview",
+    "partOfSpeech": "n",
+    "ipa": "/´ouvə¸vju:/",
+    "meaningVi": "sự khái quát; miêu tả chung, ngắn gọn"
+  },
+  {
+    "rank": 650,
+    "unit": 13,
+    "word": "owe",
+    "partOfSpeech": "v",
+    "ipa": "/ou/",
+    "meaningVi": "nợ, hàm ơn"
+  },
+  {
+    "rank": 651,
+    "unit": 14,
+    "word": "package",
+    "partOfSpeech": "v",
+    "ipa": "/pæk.ɪdʒ/",
+    "meaningVi": "đóng gói, đóng kiện, xếp vào bao bì"
+  },
+  {
+    "rank": 652,
+    "unit": 14,
+    "word": "package",
+    "partOfSpeech": "n",
+    "ipa": "/pæk.ɪdʒ/",
+    "meaningVi": "gói đồ, bưu kiện; hộp để đóng hàng, thùng hàng"
+  },
+  {
+    "rank": 653,
+    "unit": 14,
+    "word": "parcel",
+    "partOfSpeech": "n",
+    "ipa": "/'pɑ:s(ə)l/",
+    "meaningVi": "gói; bưu kiện"
+  },
+  {
+    "rank": 654,
+    "unit": 14,
+    "word": "parking",
+    "partOfSpeech": "n",
+    "ipa": "/ˈpɑːr.kɪŋ/",
+    "meaningVi": "bãi đỗ xe"
+  },
+  {
+    "rank": 655,
+    "unit": 14,
+    "word": "participant",
+    "partOfSpeech": "n",
+    "ipa": "/pa:´tisipənt/",
+    "meaningVi": "người tham gia, người tham dự"
+  },
+  {
+    "rank": 656,
+    "unit": 14,
+    "word": "particularly",
+    "partOfSpeech": "adv",
+    "ipa": "/pə´tikjuləli/",
+    "meaningVi": "đặc biệt, đặc thù; cá biệt, riêng biệt"
+  },
+  {
+    "rank": 657,
+    "unit": 14,
+    "word": "passenger",
+    "partOfSpeech": "n",
+    "ipa": "/'pæsindʤə/",
+    "meaningVi": "hành khách (đi tàu xe...)"
+  },
+  {
+    "rank": 658,
+    "unit": 14,
+    "word": "patent",
+    "partOfSpeech": "adj",
+    "ipa": "/'peitənt/",
+    "meaningVi": "tài tình, khéo léo, tinh xảo"
+  },
+  {
+    "rank": 659,
+    "unit": 14,
+    "word": "patented",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈpeɪtəntɪd, ˈpætəntɪd/",
+    "meaningVi": "đã có bằng sáng chế, môn bài"
+  },
+  {
+    "rank": 660,
+    "unit": 14,
+    "word": "patience",
+    "partOfSpeech": "n",
+    "ipa": "/´peiʃəns/",
+    "meaningVi": "tính kiên nhẫn, tính nhẫn nại; sự bền chí"
+  },
+  {
+    "rank": 661,
+    "unit": 14,
+    "word": "payment",
+    "partOfSpeech": "n",
+    "ipa": "/'peim(ə)nt/",
+    "meaningVi": "sự trả tiền, số tiền trả; sự bồi thường, tiền bồi; thường"
+  },
+  {
+    "rank": 662,
+    "unit": 14,
+    "word": "perform",
+    "partOfSpeech": "v",
+    "ipa": "/pə´fɔ:m/",
+    "meaningVi": "biểu diễn, trình diễn (kịch, điệu nhảy...); đóng"
+  },
+  {
+    "rank": 663,
+    "unit": 14,
+    "word": "performance",
+    "partOfSpeech": "n",
+    "ipa": "/pə'fɔ:məns/",
+    "meaningVi": "sự biểu diễn, việc đóng (phim, kịch...); cuộc; biểu diễn"
+  },
+  {
+    "rank": 664,
+    "unit": 14,
+    "word": "permanent",
+    "partOfSpeech": "adj",
+    "ipa": "/'pə:mənənt/",
+    "meaningVi": "lâu dài, vĩnh cửu; thường xuyên"
+  },
+  {
+    "rank": 665,
+    "unit": 14,
+    "word": "permission",
+    "partOfSpeech": "n",
+    "ipa": "/pə'miʃn/",
+    "meaningVi": "sự cho phép, sự chấp nhận; giấy phép"
+  },
+  {
+    "rank": 666,
+    "unit": 14,
+    "word": "permit",
+    "partOfSpeech": "v",
+    "ipa": "/'pər'mɪt/",
+    "meaningVi": "cho phép, cho cơ hội; thừa nhận"
+  },
+  {
+    "rank": 667,
+    "unit": 14,
+    "word": "personal",
+    "partOfSpeech": "adj",
+    "ipa": "/'pə:snl/",
+    "meaningVi": "cá nhân, tư, riêng"
+  },
+  {
+    "rank": 668,
+    "unit": 14,
+    "word": "personalized",
+    "partOfSpeech": "v",
+    "ipa": "/´pə:sənə¸laiz/",
+    "meaningVi": "cá nhân hoá"
+  },
+  {
+    "rank": 669,
+    "unit": 14,
+    "word": "personnel",
+    "partOfSpeech": "n",
+    "ipa": "/¸pə:sə´nel/",
+    "meaningVi": "nhân viên, công chức (cơ quan, nhà máy...)"
+  },
+  {
+    "rank": 670,
+    "unit": 14,
+    "word": "persuade",
+    "partOfSpeech": "v",
+    "ipa": "/pə'sweid/",
+    "meaningVi": "thuyết phục"
+  },
+  {
+    "rank": 671,
+    "unit": 14,
+    "word": "pessimistic",
+    "partOfSpeech": "adj",
+    "ipa": "/¸pesi´mistik/",
+    "meaningVi": "bi quan, yếm thế"
+  },
+  {
+    "rank": 672,
+    "unit": 14,
+    "word": "plant",
+    "partOfSpeech": "n",
+    "ipa": "/plænt , plɑnt/",
+    "meaningVi": "thực vật"
+  },
+  {
+    "rank": 673,
+    "unit": 14,
+    "word": "platform",
+    "partOfSpeech": "n",
+    "ipa": "/'plætfɔ:m/",
+    "meaningVi": "nền, bục, bệ"
+  },
+  {
+    "rank": 674,
+    "unit": 14,
+    "word": "pleasant",
+    "partOfSpeech": "adj",
+    "ipa": "/'plezənt/",
+    "meaningVi": "vui vẻ, dễ thương (người...)"
+  },
+  {
+    "rank": 675,
+    "unit": 14,
+    "word": "plow",
+    "partOfSpeech": "n",
+    "ipa": "/plau/",
+    "meaningVi": "cái cày; công cụ giống như cái cày"
+  },
+  {
+    "rank": 676,
+    "unit": 14,
+    "word": "plug",
+    "partOfSpeech": "n",
+    "ipa": "/plʌg/",
+    "meaningVi": "phích cắm; ổ cắm điện"
+  },
+  {
+    "rank": 677,
+    "unit": 14,
+    "word": "plumber",
+    "partOfSpeech": "n",
+    "ipa": "/´plʌmə/",
+    "meaningVi": "thợ hàn chì, thợ ống nước"
+  },
+  {
+    "rank": 678,
+    "unit": 14,
+    "word": "point",
+    "partOfSpeech": "n",
+    "ipa": "/pɔint/",
+    "meaningVi": "điểm"
+  },
+  {
+    "rank": 679,
+    "unit": 14,
+    "word": "pointless",
+    "partOfSpeech": "adj",
+    "ipa": "/´pɔintlis/",
+    "meaningVi": "vô nghĩa, không ý vị, lạc lõng"
+  },
+  {
+    "rank": 680,
+    "unit": 14,
+    "word": "policy",
+    "partOfSpeech": "n",
+    "ipa": "/pɔlisi/",
+    "meaningVi": "chính sách (của chính phủ, đảng...)"
+  },
+  {
+    "rank": 681,
+    "unit": 14,
+    "word": "polite",
+    "partOfSpeech": "adj",
+    "ipa": "/pəˈlaɪt/",
+    "meaningVi": "lễ phép, có lễ độ; lịch sự, lịch thiệp"
+  },
+  {
+    "rank": 682,
+    "unit": 14,
+    "word": "politician",
+    "partOfSpeech": "n",
+    "ipa": "/,pɒlə'tɪʃn/",
+    "meaningVi": "nhà chính trị; chính khách"
+  },
+  {
+    "rank": 683,
+    "unit": 14,
+    "word": "politics",
+    "partOfSpeech": "n",
+    "ipa": "/'pɔlitiks/",
+    "meaningVi": "hoạt động chính trị, công việc chính trị"
+  },
+  {
+    "rank": 684,
+    "unit": 14,
+    "word": "poll",
+    "partOfSpeech": "n",
+    "ipa": "/poul/",
+    "meaningVi": "sự bầu cử; số phiếu bầu"
+  },
+  {
+    "rank": 685,
+    "unit": 14,
+    "word": "pollute",
+    "partOfSpeech": "v",
+    "ipa": "/pəˈlut/",
+    "meaningVi": "làm ô nhiễm, làm nhơ bẩn (nước...)"
+  },
+  {
+    "rank": 686,
+    "unit": 14,
+    "word": "popular",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈpɑːpjələr/",
+    "meaningVi": "được nhiều người ưa chuộng, được nhiều người; ngưỡng mộ"
+  },
+  {
+    "rank": 687,
+    "unit": 14,
+    "word": "popularity",
+    "partOfSpeech": "n",
+    "ipa": "/ˌpɒpyəˈlærɪti/",
+    "meaningVi": "tính đại chúng; tính phổ biến"
+  },
+  {
+    "rank": 688,
+    "unit": 14,
+    "word": "position",
+    "partOfSpeech": "n",
+    "ipa": "/pəˈzɪʃən/",
+    "meaningVi": "vị trí, chỗ (của một vật gì)"
+  },
+  {
+    "rank": 689,
+    "unit": 14,
+    "word": "postpone",
+    "partOfSpeech": "v",
+    "ipa": "/pəʊst pəʊn/",
+    "meaningVi": "hoãn lại, trì hoãn"
+  },
+  {
+    "rank": 690,
+    "unit": 14,
+    "word": "postponement",
+    "partOfSpeech": "n",
+    "ipa": "/poust´pounmənt/",
+    "meaningVi": "sự trì hoãn; trường hợp bị trì hoãn"
+  },
+  {
+    "rank": 691,
+    "unit": 14,
+    "word": "potential",
+    "partOfSpeech": "adj",
+    "ipa": "/pəˈtenʃl/",
+    "meaningVi": "tiềm năng; tiềm tàng"
+  },
+  {
+    "rank": 692,
+    "unit": 14,
+    "word": "power",
+    "partOfSpeech": "n",
+    "ipa": "/ˈpauə(r)/",
+    "meaningVi": "khả năng; tài năng, năng lực"
+  },
+  {
+    "rank": 693,
+    "unit": 14,
+    "word": "practical",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈpræktɪkəl/",
+    "meaningVi": "thực hành (đối với lý thuyết)"
+  },
+  {
+    "rank": 694,
+    "unit": 14,
+    "word": "practically",
+    "partOfSpeech": "adv",
+    "ipa": "/´præktikəli/",
+    "meaningVi": "về mặt thực hành (đối với lý thuyết)"
+  },
+  {
+    "rank": 695,
+    "unit": 14,
+    "word": "predict",
+    "partOfSpeech": "v",
+    "ipa": "/pri'dikt/",
+    "meaningVi": "nói trước, tiên đoán, dự đoán"
+  },
+  {
+    "rank": 696,
+    "unit": 14,
+    "word": "predictable",
+    "partOfSpeech": "adj",
+    "ipa": "/pri'diktəbl/",
+    "meaningVi": "có thể đoán trước, có thể dự đoán, dự báo"
+  },
+  {
+    "rank": 697,
+    "unit": 14,
+    "word": "prefer",
+    "partOfSpeech": "v",
+    "ipa": "/pri'fə:/",
+    "meaningVi": "thích hơn, ưa hơn"
+  },
+  {
+    "rank": 698,
+    "unit": 14,
+    "word": "preference",
+    "partOfSpeech": "n",
+    "ipa": "/'prefərəns/",
+    "meaningVi": "sở thích; sự thích hơn, sự ưa hơn"
+  },
+  {
+    "rank": 699,
+    "unit": 14,
+    "word": "premises",
+    "partOfSpeech": "n",
+    "ipa": "/'premis/",
+    "meaningVi": "biệt thự"
+  },
+  {
+    "rank": 700,
+    "unit": 14,
+    "word": "present",
+    "partOfSpeech": "n",
+    "ipa": "/prezənt/",
+    "meaningVi": "hiện tại, hiện thời, hiện giờ, hiện nay"
+  },
+  {
+    "rank": 701,
+    "unit": 15,
+    "word": "press",
+    "partOfSpeech": "n",
+    "ipa": "/pres/",
+    "meaningVi": "sự ép, sự nén, sự bóp, sự ấn"
+  },
+  {
+    "rank": 702,
+    "unit": 15,
+    "word": "prevent",
+    "partOfSpeech": "v",
+    "ipa": "/pri'vent/",
+    "meaningVi": "ngăn cản; ngăn chặn, ngăn ngừa"
+  },
+  {
+    "rank": 703,
+    "unit": 15,
+    "word": "prevention",
+    "partOfSpeech": "n",
+    "ipa": "/pri'ven∫n/",
+    "meaningVi": "sự ngăn cản, sự ngăn trở"
+  },
+  {
+    "rank": 704,
+    "unit": 15,
+    "word": "priceless",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈpraɪslɪs/",
+    "meaningVi": "vô giá; không định giá được"
+  },
+  {
+    "rank": 705,
+    "unit": 15,
+    "word": "principle",
+    "partOfSpeech": "n",
+    "ipa": "/ˈprɪntsɪpl/",
+    "meaningVi": "gốc, nguồn gốc, yếu tố cơ bản"
+  },
+  {
+    "rank": 706,
+    "unit": 15,
+    "word": "priority",
+    "partOfSpeech": "n",
+    "ipa": "/prai´ɔriti/",
+    "meaningVi": "sự ưu thế (về cấp bậc); quyền ưu tiên"
+  },
+  {
+    "rank": 707,
+    "unit": 15,
+    "word": "private",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈpraɪvɪt/",
+    "meaningVi": "riêng, tư, cá nhân"
+  },
+  {
+    "rank": 708,
+    "unit": 15,
+    "word": "probability",
+    "partOfSpeech": "n",
+    "ipa": "/ˌprɒbəˈbɪlɪti/",
+    "meaningVi": "sự có thể có, khả năng có thể xảy ra"
+  },
+  {
+    "rank": 709,
+    "unit": 15,
+    "word": "probably",
+    "partOfSpeech": "adv",
+    "ipa": "/´prɔbəbli/",
+    "meaningVi": "có khả năng, có lẽ, có thể"
+  },
+  {
+    "rank": 710,
+    "unit": 15,
+    "word": "probationary",
+    "partOfSpeech": "adj",
+    "ipa": "/prə´beiʃənəri/",
+    "meaningVi": "đang trong thời gian thử thách"
+  },
+  {
+    "rank": 711,
+    "unit": 15,
+    "word": "process",
+    "partOfSpeech": "n",
+    "ipa": "/'prouses/",
+    "meaningVi": "quá trình, sự tiến triển"
+  },
+  {
+    "rank": 712,
+    "unit": 15,
+    "word": "profession",
+    "partOfSpeech": "n",
+    "ipa": "/prə´feʃ(ə)n/",
+    "meaningVi": "nghề, nghề nghiệp"
+  },
+  {
+    "rank": 713,
+    "unit": 15,
+    "word": "professional",
+    "partOfSpeech": "adj",
+    "ipa": "/prə'feʃənl/",
+    "meaningVi": "(thuộc) nghề, (thuộc) nghề nghiệp; có tay nghề"
+  },
+  {
+    "rank": 714,
+    "unit": 15,
+    "word": "profile",
+    "partOfSpeech": "n",
+    "ipa": "/´proufail/",
+    "meaningVi": "tiểu sử sơ lược; mô tả sơ lược"
+  },
+  {
+    "rank": 715,
+    "unit": 15,
+    "word": "profit",
+    "partOfSpeech": "n",
+    "ipa": "/ˈprɒfɪt/",
+    "meaningVi": "thuận lợi; lợi ích, bổ ích"
+  },
+  {
+    "rank": 716,
+    "unit": 15,
+    "word": "profitability",
+    "partOfSpeech": "n",
+    "ipa": "/'prɔfitə'biləti/",
+    "meaningVi": "sự có lợi, sự có ích; sự thuận lợi"
+  },
+  {
+    "rank": 717,
+    "unit": 15,
+    "word": "profitable",
+    "partOfSpeech": "adj",
+    "ipa": "/´prɑ:fɪtəbl/",
+    "meaningVi": "có lợi, có ích; thuận lợi"
+  },
+  {
+    "rank": 718,
+    "unit": 15,
+    "word": "progressive",
+    "partOfSpeech": "adj",
+    "ipa": "/prəˈgrɛsɪv/",
+    "meaningVi": "tiến lên, tiến tới"
+  },
+  {
+    "rank": 719,
+    "unit": 15,
+    "word": "prohibit",
+    "partOfSpeech": "v",
+    "ipa": "/proʊ'hɪbɪt/",
+    "meaningVi": "cấm, ngăn cấm"
+  },
+  {
+    "rank": 720,
+    "unit": 15,
+    "word": "project",
+    "partOfSpeech": "n",
+    "ipa": "/ˈprɒdʒɛkt/",
+    "meaningVi": "đề án, dự án; kế hoạch"
+  },
+  {
+    "rank": 721,
+    "unit": 15,
+    "word": "promote",
+    "partOfSpeech": "v",
+    "ipa": "/prəˈmoʊt/",
+    "meaningVi": "thăng chức, thăng cấp; đề bạt"
+  },
+  {
+    "rank": 722,
+    "unit": 15,
+    "word": "promotion",
+    "partOfSpeech": "n",
+    "ipa": "/prə'mou∫n/",
+    "meaningVi": "sự thăng chức, sự đề bạt"
+  },
+  {
+    "rank": 723,
+    "unit": 15,
+    "word": "promptly",
+    "partOfSpeech": "adv",
+    "ipa": "/´prɔmptli/",
+    "meaningVi": "mau lẹ, nhanh chóng; ngay lập tức"
+  },
+  {
+    "rank": 724,
+    "unit": 15,
+    "word": "properly",
+    "partOfSpeech": "adv",
+    "ipa": "/´prɔpəli/",
+    "meaningVi": "đúng đắn, hợp thức, hợp lệ"
+  },
+  {
+    "rank": 725,
+    "unit": 15,
+    "word": "property",
+    "partOfSpeech": "n",
+    "ipa": "/'prɔpəti/",
+    "meaningVi": "tài sản, của cải, vật sở hữu, người giàu có"
+  },
+  {
+    "rank": 726,
+    "unit": 15,
+    "word": "protect",
+    "partOfSpeech": "v",
+    "ipa": "/prə'tekt/",
+    "meaningVi": "bảo vệ, bảo hộ, che chở"
+  },
+  {
+    "rank": 727,
+    "unit": 15,
+    "word": "protection",
+    "partOfSpeech": "n",
+    "ipa": "/prə'tek∫n/",
+    "meaningVi": "sự bảo vệ, sự bảo hộ, sự che chở"
+  },
+  {
+    "rank": 728,
+    "unit": 15,
+    "word": "publicity",
+    "partOfSpeech": "n",
+    "ipa": "/pʌb'lɪsətɪ /",
+    "meaningVi": "sự công khai"
+  },
+  {
+    "rank": 729,
+    "unit": 15,
+    "word": "publicize",
+    "partOfSpeech": "v",
+    "ipa": "/´pʌbli¸saiz/",
+    "meaningVi": "đưa ra công khai; làm cho thiên hạ biết đến"
+  },
+  {
+    "rank": 730,
+    "unit": 15,
+    "word": "purchase",
+    "partOfSpeech": "n",
+    "ipa": "/'pə:t∫əs/",
+    "meaningVi": "sự mua, tậu; vật mua được, vật tậu được"
+  },
+  {
+    "rank": 731,
+    "unit": 15,
+    "word": "purpose",
+    "partOfSpeech": "n",
+    "ipa": "/'pɜ:pəs/",
+    "meaningVi": "mục đích, ý định"
+  },
+  {
+    "rank": 732,
+    "unit": 15,
+    "word": "pursue",
+    "partOfSpeech": "v",
+    "ipa": "/pə'sju:/",
+    "meaningVi": "đuổi theo, đuổi bắt, truy nã, truy kích"
+  },
+  {
+    "rank": 733,
+    "unit": 15,
+    "word": "qualification",
+    "partOfSpeech": "n",
+    "ipa": "/,kwalifi'keiSn/",
+    "meaningVi": "phẩm chất, năng lực"
+  },
+  {
+    "rank": 734,
+    "unit": 15,
+    "word": "qualified",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈkwɒləˌfaɪd/",
+    "meaningVi": "đủ tư cách, khả năng, điều kiện"
+  },
+  {
+    "rank": 735,
+    "unit": 15,
+    "word": "qualify",
+    "partOfSpeech": "v",
+    "ipa": "/'´kwɔli¸fai/",
+    "meaningVi": "đủ tư cách, khả năng, điều kiện"
+  },
+  {
+    "rank": 736,
+    "unit": 15,
+    "word": "questionnaire",
+    "partOfSpeech": "n",
+    "ipa": "/ˌkwɛstʃəˈnɛər/",
+    "meaningVi": "bản câu hỏi (để điều tra, để thăm dò ý kiến)"
+  },
+  {
+    "rank": 737,
+    "unit": 15,
+    "word": "quotation",
+    "partOfSpeech": "n",
+    "ipa": "/kwou'teiʃn/",
+    "meaningVi": "sự trích dẫn, sự được trích dẫn"
+  },
+  {
+    "rank": 738,
+    "unit": 15,
+    "word": "quote",
+    "partOfSpeech": "n",
+    "ipa": "/kwout/",
+    "meaningVi": "lời trích dẫn; đoạn trích dẫn"
+  },
+  {
+    "rank": 739,
+    "unit": 15,
+    "word": "range",
+    "partOfSpeech": "n",
+    "ipa": "/reɪndʒ/",
+    "meaningVi": "dãy, hàng"
+  },
+  {
+    "rank": 740,
+    "unit": 15,
+    "word": "rare",
+    "partOfSpeech": "adj",
+    "ipa": "/reə/",
+    "meaningVi": "hiếm, hiếm có, ít có"
+  },
+  {
+    "rank": 741,
+    "unit": 15,
+    "word": "rate",
+    "partOfSpeech": "n",
+    "ipa": "/reit/",
+    "meaningVi": "tỷ lệ"
+  },
+  {
+    "rank": 742,
+    "unit": 15,
+    "word": "rational",
+    "partOfSpeech": "adj",
+    "ipa": "/´ræʃənəl/",
+    "meaningVi": "có lý trí, dựa trên lý trí"
+  },
+  {
+    "rank": 743,
+    "unit": 15,
+    "word": "raw",
+    "partOfSpeech": "adj",
+    "ipa": "/rɔ:/",
+    "meaningVi": "sống, thô"
+  },
+  {
+    "rank": 744,
+    "unit": 15,
+    "word": "reach",
+    "partOfSpeech": "n",
+    "ipa": "/ri:tʃ/",
+    "meaningVi": "sự chìa ra, sự trải ra"
+  },
+  {
+    "rank": 745,
+    "unit": 15,
+    "word": "realize",
+    "partOfSpeech": "v",
+    "ipa": "/'riəlaiz/",
+    "meaningVi": "thấy rõ, hiểu rõ, nhận thức rõ (việc gì...)"
+  },
+  {
+    "rank": 746,
+    "unit": 15,
+    "word": "rearrange",
+    "partOfSpeech": "v",
+    "ipa": "/'ri:ə'reindʤ/",
+    "meaningVi": "sắp xếp lại, bố trí lại, sắp đặt lại"
+  },
+  {
+    "rank": 747,
+    "unit": 15,
+    "word": "reasonable",
+    "partOfSpeech": "adj",
+    "ipa": "/´ri:zənəbl/",
+    "meaningVi": "có lý, hợp lý"
+  },
+  {
+    "rank": 748,
+    "unit": 15,
+    "word": "reasonably",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈriː.zən.ə.bli/",
+    "meaningVi": "hợp lý"
+  },
+  {
+    "rank": 749,
+    "unit": 15,
+    "word": "receipt",
+    "partOfSpeech": "n",
+    "ipa": "/ri´si:t/",
+    "meaningVi": "công thức (làm bánh, nấu món ăn...)"
+  },
+  {
+    "rank": 750,
+    "unit": 15,
+    "word": "receive",
+    "partOfSpeech": "v",
+    "ipa": "/ri'si:v/",
+    "meaningVi": "nhận, lĩnh, thu"
+  },
+  {
+    "rank": 751,
+    "unit": 16,
+    "word": "recent",
+    "partOfSpeech": "adj",
+    "ipa": "/´ri:sənt/",
+    "meaningVi": "gần đây, xảy ra gần đây, mới đây"
+  },
+  {
+    "rank": 752,
+    "unit": 16,
+    "word": "reception",
+    "partOfSpeech": "n",
+    "ipa": "/ri'sep∫n/",
+    "meaningVi": "sự nhận, sự thu nhận, sự lĩnh"
+  },
+  {
+    "rank": 753,
+    "unit": 16,
+    "word": "receptive",
+    "partOfSpeech": "adj",
+    "ipa": "/ri'septiv/",
+    "meaningVi": "dễ tiếp thu, dễ lĩnh hội"
+  },
+  {
+    "rank": 754,
+    "unit": 16,
+    "word": "recipe",
+    "partOfSpeech": "n",
+    "ipa": "/´resəpi/",
+    "meaningVi": "công thức làm món ăn"
+  },
+  {
+    "rank": 755,
+    "unit": 16,
+    "word": "recognize",
+    "partOfSpeech": "v",
+    "ipa": "/'rekəgnaiz/",
+    "meaningVi": "công nhận, thừa nhận, chấp nhận"
+  },
+  {
+    "rank": 756,
+    "unit": 16,
+    "word": "recommend",
+    "partOfSpeech": "v",
+    "ipa": "/rekə'mend/",
+    "meaningVi": "giới thiệu, tiến cử (người, vật...)"
+  },
+  {
+    "rank": 757,
+    "unit": 16,
+    "word": "recommendation",
+    "partOfSpeech": "n",
+    "ipa": "/¸rekəmen´deiʃən/",
+    "meaningVi": "sự giới thiệu, sự tiến cử"
+  },
+  {
+    "rank": 758,
+    "unit": 16,
+    "word": "recruit",
+    "partOfSpeech": "v",
+    "ipa": "/ri'kru:t/",
+    "meaningVi": "tuyển, chiêu mộ (lính mới); tìm thêm"
+  },
+  {
+    "rank": 759,
+    "unit": 16,
+    "word": "recruitment",
+    "partOfSpeech": "n",
+    "ipa": "/ ri'kru;tm(ə)nt/",
+    "meaningVi": "sự tuyển mộ (lính), sự lấy thêm"
+  },
+  {
+    "rank": 760,
+    "unit": 16,
+    "word": "reduce",
+    "partOfSpeech": "v",
+    "ipa": "/ri'dju:s/",
+    "meaningVi": "thu nhỏ, làm giảm bớt"
+  },
+  {
+    "rank": 761,
+    "unit": 16,
+    "word": "reduction",
+    "partOfSpeech": "n",
+    "ipa": "/ri´dʌkʃən/",
+    "meaningVi": "sự thu nhỏ, sự giảm bớt"
+  },
+  {
+    "rank": 762,
+    "unit": 16,
+    "word": "redundant",
+    "partOfSpeech": "adj",
+    "ipa": "/ri'dʌndənt/",
+    "meaningVi": "thừa, dư"
+  },
+  {
+    "rank": 763,
+    "unit": 16,
+    "word": "refrigerator",
+    "partOfSpeech": "n",
+    "ipa": "/rɪˈfrɪdʒ.ər.eɪ.tər/",
+    "meaningVi": "tủ lạnh"
+  },
+  {
+    "rank": 764,
+    "unit": 16,
+    "word": "refund",
+    "partOfSpeech": "n, v",
+    "ipa": "/ˈrifʌnd/",
+    "meaningVi": "trả lại, sự trả lại"
+  },
+  {
+    "rank": 765,
+    "unit": 16,
+    "word": "refundable",
+    "partOfSpeech": "adj",
+    "ipa": "/ri´fʌndəbl/",
+    "meaningVi": "có thể được trả lại tiền"
+  },
+  {
+    "rank": 766,
+    "unit": 16,
+    "word": "refusal",
+    "partOfSpeech": "n",
+    "ipa": "/ri´fju:zl/",
+    "meaningVi": "sự từ chối, sự khước từ; sự bị từ chối"
+  },
+  {
+    "rank": 767,
+    "unit": 16,
+    "word": "refuse",
+    "partOfSpeech": "v",
+    "ipa": "/rɪˈfyuz/",
+    "meaningVi": "từ chối, khước từ, cự tuyệt"
+  },
+  {
+    "rank": 768,
+    "unit": 16,
+    "word": "regarding",
+    "partOfSpeech": "n",
+    "ipa": "/ri´ga:diη/",
+    "meaningVi": "về ( ai/cái gì), về việc, đối với (vấn đề...)"
+  },
+  {
+    "rank": 769,
+    "unit": 16,
+    "word": "regardless",
+    "partOfSpeech": "adv",
+    "ipa": "/ri´ga:dlis/",
+    "meaningVi": "bất chấp, không đếm xỉa tới, không chú ý tới"
+  },
+  {
+    "rank": 770,
+    "unit": 16,
+    "word": "regional",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈridʒənl/",
+    "meaningVi": "(thuộc) vùng; địa phương"
+  },
+  {
+    "rank": 771,
+    "unit": 16,
+    "word": "registration",
+    "partOfSpeech": "n",
+    "ipa": "/,redʤis'treiʃn/",
+    "meaningVi": "sự đăng ký, sự ghi vào sổ"
+  },
+  {
+    "rank": 772,
+    "unit": 16,
+    "word": "regret",
+    "partOfSpeech": "n, v",
+    "ipa": "/ri'gret/",
+    "meaningVi": "hối tiếc; sự ân hận"
+  },
+  {
+    "rank": 773,
+    "unit": 16,
+    "word": "regular",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈreɡ.jə.lɚ/",
+    "meaningVi": "đều đặn, thường xuyên"
+  },
+  {
+    "rank": 774,
+    "unit": 16,
+    "word": "regularly",
+    "partOfSpeech": "adv",
+    "ipa": "/´regjuləli/",
+    "meaningVi": "đều đặn, thường xuyên"
+  },
+  {
+    "rank": 775,
+    "unit": 16,
+    "word": "regulate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈreɡ.jə.leɪt/",
+    "meaningVi": "điều khiển"
+  },
+  {
+    "rank": 776,
+    "unit": 16,
+    "word": "reject",
+    "partOfSpeech": "n, v",
+    "ipa": "/'ri:ʤekt/",
+    "meaningVi": "vật bị loại, vật bỏ đi, vật không được chọn"
+  },
+  {
+    "rank": 777,
+    "unit": 16,
+    "word": "relax",
+    "partOfSpeech": "v",
+    "ipa": "/rɪˈlæks/",
+    "meaningVi": "thư giãn, nghỉ ngơi"
+  },
+  {
+    "rank": 778,
+    "unit": 16,
+    "word": "relaxation",
+    "partOfSpeech": "n",
+    "ipa": "/¸ri:læk´seiʃən/",
+    "meaningVi": "sự dịu đi, sự bớt căng thẳng"
+  },
+  {
+    "rank": 779,
+    "unit": 16,
+    "word": "release",
+    "partOfSpeech": "v",
+    "ipa": "/rɪˈliːs/",
+    "meaningVi": "thả ra, trả lại tự do"
+  },
+  {
+    "rank": 780,
+    "unit": 16,
+    "word": "relevant",
+    "partOfSpeech": "adj",
+    "ipa": "/´reləvənt/",
+    "meaningVi": "thích đáng, thích hợp; xác đáng"
+  },
+  {
+    "rank": 781,
+    "unit": 16,
+    "word": "remain",
+    "partOfSpeech": "v",
+    "ipa": "/rɪˈmeɪn/",
+    "meaningVi": "duy trì"
+  },
+  {
+    "rank": 782,
+    "unit": 16,
+    "word": "remarkable",
+    "partOfSpeech": "adj",
+    "ipa": "/ri'ma:kəb(ə)l/",
+    "meaningVi": "đáng chú ý, đáng để ý"
+  },
+  {
+    "rank": 783,
+    "unit": 16,
+    "word": "remind",
+    "partOfSpeech": "v",
+    "ipa": "/rɪˈmaɪnd/",
+    "meaningVi": "nhắc lại, nhớ lại"
+  },
+  {
+    "rank": 784,
+    "unit": 16,
+    "word": "reminder",
+    "partOfSpeech": "n",
+    "ipa": "/ri´maində/",
+    "meaningVi": "vật làm nhớ lại, cái làm nhớ lại"
+  },
+  {
+    "rank": 785,
+    "unit": 16,
+    "word": "remittance",
+    "partOfSpeech": "n",
+    "ipa": "/ri´mitəns/",
+    "meaningVi": "sự gửi tiền, sự gửi hàng"
+  },
+  {
+    "rank": 786,
+    "unit": 16,
+    "word": "remove",
+    "partOfSpeech": "v",
+    "ipa": "/ri'mu:v/",
+    "meaningVi": "dời đi, di chuyển, dọn, cất dọn"
+  },
+  {
+    "rank": 787,
+    "unit": 16,
+    "word": "remuneration",
+    "partOfSpeech": "n",
+    "ipa": "/rɪˌmjuː.nəˈreɪ.ʃən/",
+    "meaningVi": "tiền thù lao, tiền trả công"
+  },
+  {
+    "rank": 788,
+    "unit": 16,
+    "word": "renovate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈrɛnəˌveɪt/",
+    "meaningVi": "nâng cấp, cải tiến, đổi mới, sửa chữa lại"
+  },
+  {
+    "rank": 789,
+    "unit": 16,
+    "word": "renovation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌren.əˈveɪ.ʃən/",
+    "meaningVi": "sự nâng cấp, sự cải tiến"
+  },
+  {
+    "rank": 790,
+    "unit": 16,
+    "word": "rent",
+    "partOfSpeech": "n",
+    "ipa": "/rent/",
+    "meaningVi": "sự thuê mướn"
+  },
+  {
+    "rank": 791,
+    "unit": 16,
+    "word": "repair",
+    "partOfSpeech": "v",
+    "ipa": "/rɪˈper/",
+    "meaningVi": "sửa chữa, sửa đổi"
+  },
+  {
+    "rank": 792,
+    "unit": 16,
+    "word": "repayment",
+    "partOfSpeech": "n",
+    "ipa": "/ri:´peimənt/",
+    "meaningVi": "sự trả lại"
+  },
+  {
+    "rank": 793,
+    "unit": 16,
+    "word": "repetitive",
+    "partOfSpeech": "adj",
+    "ipa": "/rɪˈpet̬.ə.t̬ɪv/",
+    "meaningVi": "có đặc trưng lặp đi lặp lại"
+  },
+  {
+    "rank": 794,
+    "unit": 16,
+    "word": "replace",
+    "partOfSpeech": "v",
+    "ipa": "/rɪpleɪs/",
+    "meaningVi": "thay thế, thay chỗ ai/cái gì"
+  },
+  {
+    "rank": 795,
+    "unit": 16,
+    "word": "replacement",
+    "partOfSpeech": "n",
+    "ipa": "/rɪˈpleɪs.mənt/",
+    "meaningVi": "sự thay thế, vật thay thế"
+  },
+  {
+    "rank": 796,
+    "unit": 16,
+    "word": "report",
+    "partOfSpeech": "n",
+    "ipa": "/ri'pɔ:t/",
+    "meaningVi": "bản báo cáo, bản tường thuật; biên bản"
+  },
+  {
+    "rank": 797,
+    "unit": 16,
+    "word": "represent",
+    "partOfSpeech": "v",
+    "ipa": "/ˌrep.rɪˈzent/",
+    "meaningVi": "miêu tả, hình dung"
+  },
+  {
+    "rank": 798,
+    "unit": 16,
+    "word": "representative",
+    "partOfSpeech": "adj",
+    "ipa": "/,repri'zentətiv/",
+    "meaningVi": "miêu tả, biểu hiện"
+  },
+  {
+    "rank": 799,
+    "unit": 16,
+    "word": "request",
+    "partOfSpeech": "n",
+    "ipa": "/rɪˈkwest/",
+    "meaningVi": "yêu cầu"
+  },
+  {
+    "rank": 800,
+    "unit": 16,
+    "word": "require",
+    "partOfSpeech": "v",
+    "ipa": "/ri'kwaiə(r)/",
+    "meaningVi": "đòi hỏi, yêu cầu; quy định"
+  },
+  {
+    "rank": 801,
+    "unit": 17,
+    "word": "requirement",
+    "partOfSpeech": "n",
+    "ipa": "/rɪˈkwaɪr.mənt/",
+    "meaningVi": "yêu cầu, cần thiết"
+  },
+  {
+    "rank": 802,
+    "unit": 17,
+    "word": "reschedule",
+    "partOfSpeech": "v",
+    "ipa": "/ˌriːˈskedʒ.uːl/",
+    "meaningVi": "lên lịch, sắp xếp lịch"
+  },
+  {
+    "rank": 803,
+    "unit": 17,
+    "word": "rescue",
+    "partOfSpeech": "v",
+    "ipa": "/ˈres.kjuː/",
+    "meaningVi": "cứu ai đó khỏi nguy hiểm"
+  },
+  {
+    "rank": 804,
+    "unit": 17,
+    "word": "resemble",
+    "partOfSpeech": "v",
+    "ipa": "/rɪˈzem.bəl/",
+    "meaningVi": "giống nhau, giống ai đó"
+  },
+  {
+    "rank": 805,
+    "unit": 17,
+    "word": "reservation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌrez.ɚˈveɪ.ʃən/",
+    "meaningVi": "dự phòng"
+  },
+  {
+    "rank": 806,
+    "unit": 17,
+    "word": "resign",
+    "partOfSpeech": "v",
+    "ipa": "/rɪˈzaɪn/",
+    "meaningVi": "bỏ việc, từ chức"
+  },
+  {
+    "rank": 807,
+    "unit": 17,
+    "word": "resist",
+    "partOfSpeech": "v",
+    "ipa": "/rɪˈzɪst/",
+    "meaningVi": "chống lại"
+  },
+  {
+    "rank": 808,
+    "unit": 17,
+    "word": "resolve",
+    "partOfSpeech": "n, v",
+    "ipa": "/rɪ'zɑ:lv/",
+    "meaningVi": "Quyết tâm, ý kiên quyết"
+  },
+  {
+    "rank": 809,
+    "unit": 17,
+    "word": "respect",
+    "partOfSpeech": "n",
+    "ipa": "/riˈspekt/",
+    "meaningVi": "sự kính trọng; sự ngưỡng mộ"
+  },
+  {
+    "rank": 810,
+    "unit": 17,
+    "word": "respectable",
+    "partOfSpeech": "adj",
+    "ipa": "/ris´pektəbl/",
+    "meaningVi": "đáng trọng; đáng kính"
+  },
+  {
+    "rank": 811,
+    "unit": 17,
+    "word": "respond",
+    "partOfSpeech": "v",
+    "ipa": "/ri'spond/",
+    "meaningVi": "hưởng ứng"
+  },
+  {
+    "rank": 812,
+    "unit": 17,
+    "word": "responsibility",
+    "partOfSpeech": "n",
+    "ipa": "/rɪˌspɑːn.səˈbɪl.ə.t̬i/",
+    "meaningVi": "trách nhiệm; sự chịu trách nhiệm; bổn phận; nghĩa vụ"
+  },
+  {
+    "rank": 813,
+    "unit": 17,
+    "word": "responsible",
+    "partOfSpeech": "adj",
+    "ipa": "/ri'spɔnsəbl/",
+    "meaningVi": "chịu trách nhiệm"
+  },
+  {
+    "rank": 814,
+    "unit": 17,
+    "word": "restructure",
+    "partOfSpeech": "v",
+    "ipa": "/ri:´strʌktʃə/",
+    "meaningVi": "cơ cấu lại; tổ chức lại; sắp xếp lại"
+  },
+  {
+    "rank": 815,
+    "unit": 17,
+    "word": "resume",
+    "partOfSpeech": "v",
+    "ipa": "/ri´zju:m/",
+    "meaningVi": "lấy lại, chiếm lại, giành lại; hồi phục lại"
+  },
+  {
+    "rank": 816,
+    "unit": 17,
+    "word": "retail",
+    "partOfSpeech": "n, adv",
+    "ipa": "/ˈriteɪl , rɪˈteɪl/",
+    "meaningVi": "sự bán lẻ, việc bán lẻ"
+  },
+  {
+    "rank": 817,
+    "unit": 17,
+    "word": "retire",
+    "partOfSpeech": "v",
+    "ipa": "/ri´taiə /",
+    "meaningVi": "rời bỏ, đi ra, rút về, lui về (một nơi nào kín; đáo...)"
+  },
+  {
+    "rank": 818,
+    "unit": 17,
+    "word": "retirement",
+    "partOfSpeech": "n",
+    "ipa": "/rɪˈtaɪərmənt/",
+    "meaningVi": "sự ẩn dật, sự về hưu"
+  },
+  {
+    "rank": 819,
+    "unit": 17,
+    "word": "revamp",
+    "partOfSpeech": "v",
+    "ipa": "/ˌriːˈvæmp/",
+    "meaningVi": "tân trang, sửa chữa"
+  },
+  {
+    "rank": 820,
+    "unit": 17,
+    "word": "revise",
+    "partOfSpeech": "v, n",
+    "ipa": "/ri'vaiz/",
+    "meaningVi": "đọc lại, xem lại, duyệt lại, xét lại"
+  },
+  {
+    "rank": 821,
+    "unit": 17,
+    "word": "revised",
+    "partOfSpeech": "v, n",
+    "ipa": "/ri'vaiz/",
+    "meaningVi": "đọc lại, xem lại, duyệt lại, xét lại"
+  },
+  {
+    "rank": 822,
+    "unit": 17,
+    "word": "right",
+    "partOfSpeech": "n",
+    "ipa": "/rait/",
+    "meaningVi": "điều tốt, điều phải, điều đứng đắn"
+  },
+  {
+    "rank": 823,
+    "unit": 17,
+    "word": "rival",
+    "partOfSpeech": "n,adj",
+    "ipa": "/raivl/",
+    "meaningVi": "đối thủ, địch thủ, đối địch, kình địch"
+  },
+  {
+    "rank": 824,
+    "unit": 17,
+    "word": "roadside",
+    "partOfSpeech": "n,adj",
+    "ipa": "/´roud¸said/",
+    "meaningVi": "bờ đường, lề đường"
+  },
+  {
+    "rank": 825,
+    "unit": 17,
+    "word": "roughly",
+    "partOfSpeech": "adv",
+    "ipa": "/'rʌfli/",
+    "meaningVi": "ráp, xù xì, gồ ghề, không bằng phẳng"
+  },
+  {
+    "rank": 826,
+    "unit": 17,
+    "word": "route",
+    "partOfSpeech": "n",
+    "ipa": "/raʊt/",
+    "meaningVi": "tuyến đường; lộ trình; đường đi"
+  },
+  {
+    "rank": 827,
+    "unit": 17,
+    "word": "runway",
+    "partOfSpeech": "n",
+    "ipa": "/´rʌn¸wei/",
+    "meaningVi": "đường băng"
+  },
+  {
+    "rank": 828,
+    "unit": 17,
+    "word": "salary",
+    "partOfSpeech": "n",
+    "ipa": "/ˈsæləri/",
+    "meaningVi": "tiền lương"
+  },
+  {
+    "rank": 829,
+    "unit": 17,
+    "word": "sale",
+    "partOfSpeech": "n",
+    "ipa": "/seil/",
+    "meaningVi": "sự bán, việc bán"
+  },
+  {
+    "rank": 830,
+    "unit": 17,
+    "word": "salvage",
+    "partOfSpeech": "n",
+    "ipa": "/´sælvidʒ/",
+    "meaningVi": "sự cứu hộ; sự cứu chạy (khỏi đám cháy, mưa; lũ..)"
+  },
+  {
+    "rank": 831,
+    "unit": 17,
+    "word": "sample",
+    "partOfSpeech": "n",
+    "ipa": "/´sa:mpl/",
+    "meaningVi": "mẫu; vật mẫu, hàng mẫu"
+  },
+  {
+    "rank": 832,
+    "unit": 17,
+    "word": "satisfactory",
+    "partOfSpeech": "adj",
+    "ipa": "/,sætis'fæktəri/",
+    "meaningVi": "vừa lòng, vừa ý; thoả mãn (tuy không xuất sắc; lắm)"
+  },
+  {
+    "rank": 833,
+    "unit": 17,
+    "word": "satisfied",
+    "partOfSpeech": "adj",
+    "ipa": "/'sætisfaid/",
+    "meaningVi": "cảm thấy hài lòng, cảm thấy vừa ý; thoả mãn"
+  },
+  {
+    "rank": 834,
+    "unit": 17,
+    "word": "satisfy",
+    "partOfSpeech": "v",
+    "ipa": "/'sætisfai/",
+    "meaningVi": "làm thoả mãn, làm hài lòng"
+  },
+  {
+    "rank": 835,
+    "unit": 17,
+    "word": "save",
+    "partOfSpeech": "n",
+    "ipa": "/seiv/",
+    "meaningVi": "cứu nguy, cứu vãn"
+  },
+  {
+    "rank": 836,
+    "unit": 17,
+    "word": "savvy",
+    "partOfSpeech": "n",
+    "ipa": "/ˈsæv.i/",
+    "meaningVi": "sự hiểu biết, nắm rõ"
+  },
+  {
+    "rank": 837,
+    "unit": 17,
+    "word": "scene",
+    "partOfSpeech": "n",
+    "ipa": "/si:n/",
+    "meaningVi": "quang cảnh"
+  },
+  {
+    "rank": 838,
+    "unit": 17,
+    "word": "scenery",
+    "partOfSpeech": "n",
+    "ipa": "/'si:nəri/",
+    "meaningVi": "phong cảnh, cảnh vật"
+  },
+  {
+    "rank": 839,
+    "unit": 17,
+    "word": "schedule",
+    "partOfSpeech": "n",
+    "ipa": "/'skedʒu:l/",
+    "meaningVi": "kế hoạch làm việc, tiến độ thi công"
+  },
+  {
+    "rank": 840,
+    "unit": 17,
+    "word": "scrutinize",
+    "partOfSpeech": "v",
+    "ipa": "/´skru:ti¸naiz/",
+    "meaningVi": "chăm chú, nhìn kỹ; xem xét kỹ lưỡng"
+  },
+  {
+    "rank": 841,
+    "unit": 17,
+    "word": "search",
+    "partOfSpeech": "n,v",
+    "ipa": "/sə:t∫/",
+    "meaningVi": "sự nhìn để tìm, nhìn để tìm, thăm dò"
+  },
+  {
+    "rank": 842,
+    "unit": 17,
+    "word": "secluded",
+    "partOfSpeech": "adj",
+    "ipa": "/si´klu:did/",
+    "meaningVi": "hẻo lánh; không có nhiều người trông thấy"
+  },
+  {
+    "rank": 843,
+    "unit": 17,
+    "word": "secretarial",
+    "partOfSpeech": "adj",
+    "ipa": "/¸sekri´tɛəriəl/",
+    "meaningVi": "(thuộc) thư ký"
+  },
+  {
+    "rank": 844,
+    "unit": 17,
+    "word": "secretary",
+    "partOfSpeech": "n",
+    "ipa": "/'sekrətri/",
+    "meaningVi": "thư ký"
+  },
+  {
+    "rank": 845,
+    "unit": 17,
+    "word": "select",
+    "partOfSpeech": "v",
+    "ipa": "/si´lekt/",
+    "meaningVi": "lựa chọn, chọn lọc, tuyển chọn"
+  },
+  {
+    "rank": 846,
+    "unit": 17,
+    "word": "selection",
+    "partOfSpeech": "n",
+    "ipa": "/si'lekʃn/",
+    "meaningVi": "sự lựa chọn, sự chọn lọc, sự tuyển lựa"
+  },
+  {
+    "rank": 847,
+    "unit": 17,
+    "word": "selective",
+    "partOfSpeech": "adj",
+    "ipa": "/si'lektiv/",
+    "meaningVi": "có tuyển chọn; dựa trên sự tuyển chọn"
+  },
+  {
+    "rank": 848,
+    "unit": 17,
+    "word": "seminar",
+    "partOfSpeech": "n",
+    "ipa": "/¸semi´na:/",
+    "meaningVi": "hội nghị chuyên đề"
+  },
+  {
+    "rank": 849,
+    "unit": 17,
+    "word": "senior",
+    "partOfSpeech": "adj",
+    "ipa": "/'si:niə/",
+    "meaningVi": "nhiều tuổi hơn; cao hơn về cấp bậc (chức; quyền..); lâu năm hơn"
+  },
+  {
+    "rank": 850,
+    "unit": 17,
+    "word": "sequel",
+    "partOfSpeech": "n",
+    "ipa": "/ˈsiː.kwəl/",
+    "meaningVi": "sự tiếp tục, nối tiếp, kết quả"
+  },
+  {
+    "rank": 851,
+    "unit": 18,
+    "word": "serious",
+    "partOfSpeech": "adj",
+    "ipa": "/'siəriəs/",
+    "meaningVi": "đứng đắn, nghiêm trang, nghiêm nghị"
+  },
+  {
+    "rank": 852,
+    "unit": 18,
+    "word": "service",
+    "partOfSpeech": "n",
+    "ipa": "/'sə:vis/",
+    "meaningVi": "sự phục vụ, sự hầu hạ"
+  },
+  {
+    "rank": 853,
+    "unit": 18,
+    "word": "several",
+    "partOfSpeech": "adj",
+    "ipa": "/'sevrəl/",
+    "meaningVi": "vài, riêng, cá nhân; khác nhau"
+  },
+  {
+    "rank": 854,
+    "unit": 18,
+    "word": "shape",
+    "partOfSpeech": "n",
+    "ipa": "/ʃeip/",
+    "meaningVi": "hình, hình dạng, hình thù"
+  },
+  {
+    "rank": 855,
+    "unit": 18,
+    "word": "sharp",
+    "partOfSpeech": "adj",
+    "ipa": "/ʃɑrp/",
+    "meaningVi": "sắc, nhọn, bén"
+  },
+  {
+    "rank": 856,
+    "unit": 18,
+    "word": "shift",
+    "partOfSpeech": "n",
+    "ipa": "/ʃift/",
+    "meaningVi": "sự thay đổi (về vị trí, bản chất, hình dáng..)"
+  },
+  {
+    "rank": 857,
+    "unit": 18,
+    "word": "shine",
+    "partOfSpeech": "n",
+    "ipa": "/ʃain/",
+    "meaningVi": "ánh sáng; ánh nắng; sự chói sáng, độ sáng"
+  },
+  {
+    "rank": 858,
+    "unit": 18,
+    "word": "shipment",
+    "partOfSpeech": "n",
+    "ipa": "/´ʃipmənt/",
+    "meaningVi": "việc gửi hàng; việc chất hàng lên tàu"
+  },
+  {
+    "rank": 859,
+    "unit": 18,
+    "word": "shipping",
+    "partOfSpeech": "n",
+    "ipa": "/ˈʃɪp.ɪŋ/",
+    "meaningVi": "đang chuyển hàng"
+  },
+  {
+    "rank": 860,
+    "unit": 18,
+    "word": "shortage",
+    "partOfSpeech": "n",
+    "ipa": "/ˈʃɔːr.t̬ɪdʒ/",
+    "meaningVi": "sự thiếu sót"
+  },
+  {
+    "rank": 861,
+    "unit": 18,
+    "word": "shuttle",
+    "partOfSpeech": "n",
+    "ipa": "/ˈʃʌt̬.əl/",
+    "meaningVi": "xe đưa đón"
+  },
+  {
+    "rank": 862,
+    "unit": 18,
+    "word": "sightseeing",
+    "partOfSpeech": "n",
+    "ipa": "/ˈsaɪtˌsiː.ɪŋ/",
+    "meaningVi": "tham quan"
+  },
+  {
+    "rank": 863,
+    "unit": 18,
+    "word": "significant",
+    "partOfSpeech": "adj",
+    "ipa": "/sɪɡˈnɪf.ə.kənt/",
+    "meaningVi": "quan trọng"
+  },
+  {
+    "rank": 864,
+    "unit": 18,
+    "word": "simplify",
+    "partOfSpeech": "v",
+    "ipa": "/ˈsɪm.plə.faɪ/",
+    "meaningVi": "đơn giản hóa"
+  },
+  {
+    "rank": 865,
+    "unit": 18,
+    "word": "situation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌsɪtʃ.uˈeɪ.ʃən/",
+    "meaningVi": "tình hình"
+  },
+  {
+    "rank": 866,
+    "unit": 18,
+    "word": "slump",
+    "partOfSpeech": "v",
+    "ipa": "/slʌmp/",
+    "meaningVi": "sự sụt giảm"
+  },
+  {
+    "rank": 867,
+    "unit": 18,
+    "word": "software",
+    "partOfSpeech": "n",
+    "ipa": "/ˈsɑːft.wer/",
+    "meaningVi": "phần mềm"
+  },
+  {
+    "rank": 868,
+    "unit": 18,
+    "word": "solar",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈsoʊ.lɚ/",
+    "meaningVi": "hệ mặt trời"
+  },
+  {
+    "rank": 869,
+    "unit": 18,
+    "word": "spacious",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈspeɪ.ʃəs/",
+    "meaningVi": "rộng rãi"
+  },
+  {
+    "rank": 870,
+    "unit": 18,
+    "word": "spare part",
+    "partOfSpeech": "n",
+    "ipa": "/ˈspeər ˈpɑrt/",
+    "meaningVi": "phụ tùng"
+  },
+  {
+    "rank": 871,
+    "unit": 18,
+    "word": "spare time",
+    "partOfSpeech": "n",
+    "ipa": "/ˈspeər ˈtɑɪm/",
+    "meaningVi": "thời gian rảnh"
+  },
+  {
+    "rank": 872,
+    "unit": 18,
+    "word": "specialize",
+    "partOfSpeech": "v",
+    "ipa": "/ˈspeʃ.ə.laɪz/",
+    "meaningVi": "chuyên môn hóa"
+  },
+  {
+    "rank": 873,
+    "unit": 18,
+    "word": "specialty",
+    "partOfSpeech": "n",
+    "ipa": "/ˈspeʃ.əl.ti/",
+    "meaningVi": "chuyên môn"
+  },
+  {
+    "rank": 874,
+    "unit": 18,
+    "word": "specification",
+    "partOfSpeech": "n",
+    "ipa": "/ˌspes.ə.fəˈkeɪ.ʃən/",
+    "meaningVi": "chi tiết, đặc điểm"
+  },
+  {
+    "rank": 875,
+    "unit": 18,
+    "word": "specify",
+    "partOfSpeech": "v",
+    "ipa": "/ˈspes.ə.faɪ/",
+    "meaningVi": "giải thích, miêu tả"
+  },
+  {
+    "rank": 876,
+    "unit": 18,
+    "word": "spectator",
+    "partOfSpeech": "n",
+    "ipa": "/spekˈteɪ.t̬ɚ/",
+    "meaningVi": "khán giả"
+  },
+  {
+    "rank": 877,
+    "unit": 18,
+    "word": "stable",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈsteɪ.bəl/",
+    "meaningVi": "ổn định"
+  },
+  {
+    "rank": 878,
+    "unit": 18,
+    "word": "stadium",
+    "partOfSpeech": "n",
+    "ipa": "/ˈsteɪ.di.əm/",
+    "meaningVi": "sân vận động"
+  },
+  {
+    "rank": 879,
+    "unit": 18,
+    "word": "staff",
+    "partOfSpeech": "n",
+    "ipa": "/stæf/",
+    "meaningVi": "nhân viên"
+  },
+  {
+    "rank": 880,
+    "unit": 18,
+    "word": "stapler",
+    "partOfSpeech": "n",
+    "ipa": "/ˈsteɪ.plɚ/",
+    "meaningVi": "người phân loại"
+  },
+  {
+    "rank": 881,
+    "unit": 18,
+    "word": "stare",
+    "partOfSpeech": "v",
+    "ipa": "/ster/",
+    "meaningVi": "nhìn chằm chằm"
+  },
+  {
+    "rank": 882,
+    "unit": 18,
+    "word": "starter",
+    "partOfSpeech": "n",
+    "ipa": "/ˈstɑːr.t̬ɚ/",
+    "meaningVi": "người ra lệnh xuất phát, món khai vị"
+  },
+  {
+    "rank": 883,
+    "unit": 18,
+    "word": "stationery",
+    "partOfSpeech": "n",
+    "ipa": "/ˈsteɪ.ʃə.ner.i/",
+    "meaningVi": "đồ dùng văn phòng"
+  },
+  {
+    "rank": 884,
+    "unit": 18,
+    "word": "steep",
+    "partOfSpeech": "adj",
+    "ipa": "/stiːp/",
+    "meaningVi": "quá quắt, không biết điều"
+  },
+  {
+    "rank": 885,
+    "unit": 18,
+    "word": "stock",
+    "partOfSpeech": "n",
+    "ipa": "/stɑːk/",
+    "meaningVi": "kho hàng, kho dự trữ"
+  },
+  {
+    "rank": 886,
+    "unit": 18,
+    "word": "strategic",
+    "partOfSpeech": "adj",
+    "ipa": "/strəˈtiː.dʒɪk/",
+    "meaningVi": "mang tính chiến lược"
+  },
+  {
+    "rank": 887,
+    "unit": 18,
+    "word": "strategy",
+    "partOfSpeech": "v",
+    "ipa": "/'strætəʤɪ/",
+    "meaningVi": "chiến lược"
+  },
+  {
+    "rank": 888,
+    "unit": 18,
+    "word": "streamline",
+    "partOfSpeech": "v",
+    "ipa": "/ˈstriːm.laɪn/",
+    "meaningVi": "dòng nước, luồng không khí"
+  },
+  {
+    "rank": 889,
+    "unit": 18,
+    "word": "strike",
+    "partOfSpeech": "v",
+    "ipa": "/straɪk/",
+    "meaningVi": "đánh đập"
+  },
+  {
+    "rank": 890,
+    "unit": 18,
+    "word": "studio",
+    "partOfSpeech": "n",
+    "ipa": "/ˈstuː.di.oʊ/",
+    "meaningVi": "phòng thu âm"
+  },
+  {
+    "rank": 891,
+    "unit": 18,
+    "word": "stunning",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈstʌn.ɪŋ/",
+    "meaningVi": "tuyệt vời, lộng lẫy"
+  },
+  {
+    "rank": 892,
+    "unit": 18,
+    "word": "submit",
+    "partOfSpeech": "v",
+    "ipa": "/səbˈmɪt/",
+    "meaningVi": "xác nhận, gửi đi"
+  },
+  {
+    "rank": 893,
+    "unit": 18,
+    "word": "subscribe",
+    "partOfSpeech": "v",
+    "ipa": "/səbˈskraɪb/",
+    "meaningVi": "đăng ký"
+  },
+  {
+    "rank": 894,
+    "unit": 18,
+    "word": "subscription",
+    "partOfSpeech": "n",
+    "ipa": "/səbˈskrɪp.ʃən/",
+    "meaningVi": "sự đăng ký"
+  },
+  {
+    "rank": 895,
+    "unit": 18,
+    "word": "subsidiary",
+    "partOfSpeech": "adj",
+    "ipa": "/səbˈsɪd.i.er.i/",
+    "meaningVi": "sự lệ thuộc"
+  },
+  {
+    "rank": 896,
+    "unit": 18,
+    "word": "suffocate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈsʌf.ə.keɪt/",
+    "meaningVi": "làm ngạt, bóp nghẹt"
+  },
+  {
+    "rank": 897,
+    "unit": 18,
+    "word": "suggest",
+    "partOfSpeech": "v",
+    "ipa": "/səˈdʒest/",
+    "meaningVi": "đề xuất"
+  },
+  {
+    "rank": 898,
+    "unit": 18,
+    "word": "suggestion",
+    "partOfSpeech": "n",
+    "ipa": "/səˈdʒes.tʃən/",
+    "meaningVi": "sự đề xuất"
+  },
+  {
+    "rank": 899,
+    "unit": 18,
+    "word": "suit",
+    "partOfSpeech": "n",
+    "ipa": "/suːt/",
+    "meaningVi": "bộ vest"
+  },
+  {
+    "rank": 900,
+    "unit": 18,
+    "word": "suitability",
+    "partOfSpeech": "n",
+    "ipa": "/ˌsuː.t̬əˈbɪl.ə.t̬i/",
+    "meaningVi": "sự thích hợp"
+  },
+  {
+    "rank": 901,
+    "unit": 19,
+    "word": "suitable",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈsuː.t̬ə.bəl/",
+    "meaningVi": "phù hợp , thích hợp"
+  },
+  {
+    "rank": 902,
+    "unit": 19,
+    "word": "supervise",
+    "partOfSpeech": "v",
+    "ipa": "/ˈsuː.pɚ.vaɪz/",
+    "meaningVi": "giám sát"
+  },
+  {
+    "rank": 903,
+    "unit": 19,
+    "word": "supervision",
+    "partOfSpeech": "n",
+    "ipa": "/ˌsuː.pɚˈvɪʒ.ən/",
+    "meaningVi": "sự giám sát"
+  },
+  {
+    "rank": 904,
+    "unit": 19,
+    "word": "supplier",
+    "partOfSpeech": "n",
+    "ipa": "/səˈplaɪ.ɚ/",
+    "meaningVi": "nhà cung cấp"
+  },
+  {
+    "rank": 905,
+    "unit": 19,
+    "word": "supply",
+    "partOfSpeech": "v",
+    "ipa": "/səˈplaɪ/",
+    "meaningVi": "cung cấp"
+  },
+  {
+    "rank": 906,
+    "unit": 19,
+    "word": "support",
+    "partOfSpeech": "v",
+    "ipa": "/səˈpɔːrt/",
+    "meaningVi": "trợ giúp"
+  },
+  {
+    "rank": 907,
+    "unit": 19,
+    "word": "supporter",
+    "partOfSpeech": "n",
+    "ipa": "/səˈpɔːr.t̬ɚ/",
+    "meaningVi": "người trợ giúp"
+  },
+  {
+    "rank": 908,
+    "unit": 19,
+    "word": "surrounding",
+    "partOfSpeech": "adj",
+    "ipa": "/səˈraʊn.dɪŋ/",
+    "meaningVi": "bao quanh"
+  },
+  {
+    "rank": 909,
+    "unit": 19,
+    "word": "suspicious",
+    "partOfSpeech": "adj",
+    "ipa": "/səˈspɪʃ.əs/",
+    "meaningVi": "khả nghi"
+  },
+  {
+    "rank": 910,
+    "unit": 19,
+    "word": "switchboard",
+    "partOfSpeech": "n",
+    "ipa": "/ˈswɪtʃ.bɔːrd/",
+    "meaningVi": "tổng đài"
+  },
+  {
+    "rank": 911,
+    "unit": 19,
+    "word": "systematic",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌsɪs.təˈmæt̬.ɪk/",
+    "meaningVi": "có hệ thống"
+  },
+  {
+    "rank": 912,
+    "unit": 19,
+    "word": "takeover",
+    "partOfSpeech": "n",
+    "ipa": "/ˈteɪkˌoʊ.vɚ/",
+    "meaningVi": "tiếp quản"
+  },
+  {
+    "rank": 913,
+    "unit": 19,
+    "word": "tax",
+    "partOfSpeech": "n",
+    "ipa": "/tæks/",
+    "meaningVi": "thuế"
+  },
+  {
+    "rank": 914,
+    "unit": 19,
+    "word": "technical",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈtek.nɪ.kəl/",
+    "meaningVi": "có tính kỹ thuật"
+  },
+  {
+    "rank": 915,
+    "unit": 19,
+    "word": "technician",
+    "partOfSpeech": "n",
+    "ipa": "/tekˈnɪʃ.ən/",
+    "meaningVi": "kỹ thuật viên"
+  },
+  {
+    "rank": 916,
+    "unit": 19,
+    "word": "temporary",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈtem.pə.rer.i/",
+    "meaningVi": "tạm thời"
+  },
+  {
+    "rank": 917,
+    "unit": 19,
+    "word": "tenant",
+    "partOfSpeech": "n",
+    "ipa": "/ˈten.ənt/",
+    "meaningVi": "người thuê nhà"
+  },
+  {
+    "rank": 918,
+    "unit": 19,
+    "word": "terminate",
+    "partOfSpeech": "v",
+    "ipa": "/ˈtɝː.mə.neɪt/",
+    "meaningVi": "chấm dứt"
+  },
+  {
+    "rank": 919,
+    "unit": 19,
+    "word": "terrible",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈter.ə.bəl/",
+    "meaningVi": "kinh khủng"
+  },
+  {
+    "rank": 920,
+    "unit": 19,
+    "word": "terrific",
+    "partOfSpeech": "adj",
+    "ipa": "/təˈrɪf.ɪk/",
+    "meaningVi": "khủng khiếp"
+  },
+  {
+    "rank": 921,
+    "unit": 19,
+    "word": "theoretical",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌθiː.əˈret̬.kəl/",
+    "meaningVi": "mang tính lý thuyết"
+  },
+  {
+    "rank": 922,
+    "unit": 19,
+    "word": "theory",
+    "partOfSpeech": "n",
+    "ipa": "/ˈθɪr.i/",
+    "meaningVi": "học thuyết"
+  },
+  {
+    "rank": 923,
+    "unit": 19,
+    "word": "thorough",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈθɝː.ə/",
+    "meaningVi": "triệt để"
+  },
+  {
+    "rank": 924,
+    "unit": 19,
+    "word": "tidy",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈtaɪ.di/",
+    "meaningVi": "ngăn nắp"
+  },
+  {
+    "rank": 925,
+    "unit": 19,
+    "word": "tip",
+    "partOfSpeech": "n",
+    "ipa": "/tɪp/",
+    "meaningVi": "tiền boa"
+  },
+  {
+    "rank": 926,
+    "unit": 19,
+    "word": "tour",
+    "partOfSpeech": "n",
+    "ipa": "/tʊr/",
+    "meaningVi": "chuyến du lịch"
+  },
+  {
+    "rank": 927,
+    "unit": 19,
+    "word": "tourism",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtʊr.ɪ.zəm/",
+    "meaningVi": "du lịch"
+  },
+  {
+    "rank": 928,
+    "unit": 19,
+    "word": "tourist",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtʊr.ɪst/",
+    "meaningVi": "du khách"
+  },
+  {
+    "rank": 929,
+    "unit": 19,
+    "word": "towel",
+    "partOfSpeech": "n",
+    "ipa": "/taʊəl/",
+    "meaningVi": "cái khăn lau"
+  },
+  {
+    "rank": 930,
+    "unit": 19,
+    "word": "tower",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtaʊ.ɚ/",
+    "meaningVi": "tòa nhà, tháp"
+  },
+  {
+    "rank": 931,
+    "unit": 19,
+    "word": "track",
+    "partOfSpeech": "n",
+    "ipa": "/træk/",
+    "meaningVi": "con đường"
+  },
+  {
+    "rank": 932,
+    "unit": 19,
+    "word": "trade",
+    "partOfSpeech": "n",
+    "ipa": "/treɪd/",
+    "meaningVi": "sự trao đổi (hàng hóa, vật phẩm)"
+  },
+  {
+    "rank": 933,
+    "unit": 19,
+    "word": "tradition",
+    "partOfSpeech": "n",
+    "ipa": "/trəˈdɪʃ.ən/",
+    "meaningVi": "sự truyền thống"
+  },
+  {
+    "rank": 934,
+    "unit": 19,
+    "word": "traffic",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtræf.ɪk/",
+    "meaningVi": "giao thông"
+  },
+  {
+    "rank": 935,
+    "unit": 19,
+    "word": "training",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtreɪ.nɪŋ/",
+    "meaningVi": "sự huấn luyện, sự đào tạo"
+  },
+  {
+    "rank": 936,
+    "unit": 19,
+    "word": "transfer",
+    "partOfSpeech": "v",
+    "ipa": "/ˈtræns.fɝː/",
+    "meaningVi": "chuyển khoản"
+  },
+  {
+    "rank": 937,
+    "unit": 19,
+    "word": "transform",
+    "partOfSpeech": "v",
+    "ipa": "/trænsˈfɔːrm/",
+    "meaningVi": "biến đổi"
+  },
+  {
+    "rank": 938,
+    "unit": 19,
+    "word": "transformation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌtræns.fɚˈmeɪ.ʃən/",
+    "meaningVi": "sự biến đổi"
+  },
+  {
+    "rank": 939,
+    "unit": 19,
+    "word": "transit",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtræn.zɪt/",
+    "meaningVi": "vận chuyển"
+  },
+  {
+    "rank": 940,
+    "unit": 19,
+    "word": "transportation",
+    "partOfSpeech": "n",
+    "ipa": "/ˌtræn.spɚˈteɪ.ʃən/",
+    "meaningVi": "sự vận chuyển"
+  },
+  {
+    "rank": 941,
+    "unit": 19,
+    "word": "trend",
+    "partOfSpeech": "n",
+    "ipa": "/trend/",
+    "meaningVi": "xu hướng"
+  },
+  {
+    "rank": 942,
+    "unit": 19,
+    "word": "trial",
+    "partOfSpeech": "n",
+    "ipa": "/traɪəl/",
+    "meaningVi": "thử nghiệm"
+  },
+  {
+    "rank": 943,
+    "unit": 19,
+    "word": "triumph",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtraɪ.əmf/",
+    "meaningVi": "chiến thắng"
+  },
+  {
+    "rank": 944,
+    "unit": 19,
+    "word": "trust",
+    "partOfSpeech": "v",
+    "ipa": "/trʌst/",
+    "meaningVi": "tin, tin tưởng"
+  },
+  {
+    "rank": 945,
+    "unit": 19,
+    "word": "turnover",
+    "partOfSpeech": "n",
+    "ipa": "/ˈtɝːnˌoʊ.vɚ/",
+    "meaningVi": "doanh số, doanh thu"
+  },
+  {
+    "rank": 946,
+    "unit": 19,
+    "word": "unconditional",
+    "partOfSpeech": "adj",
+    "ipa": "/ˌʌn.kənˈdɪʃ.ən.əl/",
+    "meaningVi": "vô điều kiện"
+  },
+  {
+    "rank": 947,
+    "unit": 19,
+    "word": "understand",
+    "partOfSpeech": "v",
+    "ipa": "/ˌʌn.dɚˈstænd/",
+    "meaningVi": "hiểu, nắm bắt được"
+  },
+  {
+    "rank": 948,
+    "unit": 19,
+    "word": "unfavorable",
+    "partOfSpeech": "adj",
+    "ipa": "/ʌnˈfeɪ.vər.ə.bəl/",
+    "meaningVi": "không thuận lợi"
+  },
+  {
+    "rank": 949,
+    "unit": 19,
+    "word": "unfortunately",
+    "partOfSpeech": "adj",
+    "ipa": "/ʌnˈfɔːr.tʃən.ət.li/",
+    "meaningVi": "không may mắn"
+  },
+  {
+    "rank": 950,
+    "unit": 19,
+    "word": "uniform",
+    "partOfSpeech": "n",
+    "ipa": "/ˈjuː.nə.fɔːrm/",
+    "meaningVi": "đồng phục"
+  },
+  {
+    "rank": 951,
+    "unit": 20,
+    "word": "unspoiled",
+    "partOfSpeech": "adj",
+    "ipa": "/ʌnˈspɔɪld/",
+    "meaningVi": "hoang sơ"
+  },
+  {
+    "rank": 952,
+    "unit": 20,
+    "word": "unwrap",
+    "partOfSpeech": "v",
+    "ipa": "/ʌnˈræp/",
+    "meaningVi": "bóc, mở"
+  },
+  {
+    "rank": 953,
+    "unit": 20,
+    "word": "upcoming",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈʌpˌkʌm.ɪŋ/",
+    "meaningVi": "sắp xảy ra"
+  },
+  {
+    "rank": 954,
+    "unit": 20,
+    "word": "update",
+    "partOfSpeech": "v",
+    "ipa": "/ʌpˈdeɪt/",
+    "meaningVi": "nâng cấp"
+  },
+  {
+    "rank": 955,
+    "unit": 20,
+    "word": "upgrade",
+    "partOfSpeech": "v",
+    "ipa": "/ʌpˈɡreɪd/",
+    "meaningVi": "nâng cấp"
+  },
+  {
+    "rank": 956,
+    "unit": 20,
+    "word": "upset",
+    "partOfSpeech": "v, adj",
+    "ipa": "/ʌpˈset/",
+    "meaningVi": "buồn bã, lo lắng"
+  },
+  {
+    "rank": 957,
+    "unit": 20,
+    "word": "upstairs",
+    "partOfSpeech": "n",
+    "ipa": "/ʌpˈsterz/",
+    "meaningVi": "tầng trên"
+  },
+  {
+    "rank": 958,
+    "unit": 20,
+    "word": "utility bill",
+    "partOfSpeech": "n",
+    "ipa": "/juːˈtɪl.ə.t̬i/ /bɪl/",
+    "meaningVi": "hóa đơn điện nước"
+  },
+  {
+    "rank": 959,
+    "unit": 20,
+    "word": "vacancy",
+    "partOfSpeech": "n",
+    "ipa": "/ˈveɪ.kən.si/",
+    "meaningVi": "vị trí bỏ trống"
+  },
+  {
+    "rank": 960,
+    "unit": 20,
+    "word": "vacant",
+    "partOfSpeech": "v",
+    "ipa": "/ˈveɪ.kənt/",
+    "meaningVi": "bỏ trống"
+  },
+  {
+    "rank": 961,
+    "unit": 20,
+    "word": "vacation",
+    "partOfSpeech": "n",
+    "ipa": "/veɪˈkeɪ.ʃən/",
+    "meaningVi": "kì nghỉ"
+  },
+  {
+    "rank": 962,
+    "unit": 20,
+    "word": "vaccination",
+    "partOfSpeech": "n",
+    "ipa": "/ˌvæk.səˈneɪ.ʃən/",
+    "meaningVi": "tiêm chủng"
+  },
+  {
+    "rank": 963,
+    "unit": 20,
+    "word": "valuables",
+    "partOfSpeech": "n",
+    "ipa": "/ˈvæl.jə.bəlz/",
+    "meaningVi": "vật có giá trị"
+  },
+  {
+    "rank": 964,
+    "unit": 20,
+    "word": "varied",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈver.ɪd/",
+    "meaningVi": "đa dạng"
+  },
+  {
+    "rank": 965,
+    "unit": 20,
+    "word": "variety",
+    "partOfSpeech": "n",
+    "ipa": "/vəˈraɪ.ə.t̬i/",
+    "meaningVi": "sự đa dạng"
+  },
+  {
+    "rank": 966,
+    "unit": 20,
+    "word": "various",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈver.i.əs/",
+    "meaningVi": "đa dạng"
+  },
+  {
+    "rank": 967,
+    "unit": 20,
+    "word": "vendor",
+    "partOfSpeech": "n",
+    "ipa": "/ˈven.dɚ/",
+    "meaningVi": "người bán"
+  },
+  {
+    "rank": 968,
+    "unit": 20,
+    "word": "venture",
+    "partOfSpeech": "n",
+    "ipa": "/ˈven.tʃɚ/",
+    "meaningVi": "liên doanh"
+  },
+  {
+    "rank": 969,
+    "unit": 20,
+    "word": "venue",
+    "partOfSpeech": "n",
+    "ipa": "/ˈven.juː/",
+    "meaningVi": "địa điểm"
+  },
+  {
+    "rank": 970,
+    "unit": 20,
+    "word": "virus",
+    "partOfSpeech": "n",
+    "ipa": "/ˈvaɪ.rəs/",
+    "meaningVi": "virus"
+  },
+  {
+    "rank": 971,
+    "unit": 20,
+    "word": "vital",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈvaɪ.t̬əl/",
+    "meaningVi": "thiết yếu"
+  },
+  {
+    "rank": 972,
+    "unit": 20,
+    "word": "vivid",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈvɪv.ɪd/",
+    "meaningVi": "chói sáng, rực rỡ, sống động"
+  },
+  {
+    "rank": 973,
+    "unit": 20,
+    "word": "wage",
+    "partOfSpeech": "n",
+    "ipa": "/weɪdʒ/",
+    "meaningVi": "tiền công"
+  },
+  {
+    "rank": 974,
+    "unit": 20,
+    "word": "walkway",
+    "partOfSpeech": "n",
+    "ipa": "/ˈwɑː.kweɪ/",
+    "meaningVi": "lối đi"
+  },
+  {
+    "rank": 975,
+    "unit": 20,
+    "word": "warehouse",
+    "partOfSpeech": "n",
+    "ipa": "/ˈwer.haʊs/",
+    "meaningVi": "kho hàng"
+  },
+  {
+    "rank": 976,
+    "unit": 20,
+    "word": "warn",
+    "partOfSpeech": "v",
+    "ipa": "/wɔːrn/",
+    "meaningVi": "cảnh báo"
+  },
+  {
+    "rank": 977,
+    "unit": 20,
+    "word": "warning",
+    "partOfSpeech": "n",
+    "ipa": "/ˈwɔːr.nɪŋ/",
+    "meaningVi": "sự cảnh báo"
+  },
+  {
+    "rank": 978,
+    "unit": 20,
+    "word": "warrant",
+    "partOfSpeech": "v",
+    "ipa": "/ˈwɔːr.ənt/",
+    "meaningVi": "bảo đảm"
+  },
+  {
+    "rank": 979,
+    "unit": 20,
+    "word": "warranty",
+    "partOfSpeech": "n",
+    "ipa": "/ˈwɔːr.ən.t̬i/",
+    "meaningVi": "sự bảo đảm"
+  },
+  {
+    "rank": 980,
+    "unit": 20,
+    "word": "wastage",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈweɪ.stɪdʒ/",
+    "meaningVi": "lãng phí"
+  },
+  {
+    "rank": 981,
+    "unit": 20,
+    "word": "waterproof",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈwɑː.t̬ɚ.pruːf/",
+    "meaningVi": "chống nước"
+  },
+  {
+    "rank": 982,
+    "unit": 20,
+    "word": "wealth",
+    "partOfSpeech": "adj",
+    "ipa": "/welθ/",
+    "meaningVi": "giàu có"
+  },
+  {
+    "rank": 983,
+    "unit": 20,
+    "word": "website",
+    "partOfSpeech": "n",
+    "ipa": "/ˈweb.saɪt/",
+    "meaningVi": "trang web"
+  },
+  {
+    "rank": 984,
+    "unit": 20,
+    "word": "weight",
+    "partOfSpeech": "n",
+    "ipa": "/weɪt/",
+    "meaningVi": "cân nặng"
+  },
+  {
+    "rank": 985,
+    "unit": 20,
+    "word": "welfare",
+    "partOfSpeech": "n",
+    "ipa": "/ˈwel.fer/",
+    "meaningVi": "phúc lợi"
+  },
+  {
+    "rank": 986,
+    "unit": 20,
+    "word": "wholesale",
+    "partOfSpeech": "v",
+    "ipa": "/ˈhoʊl.seɪl/",
+    "meaningVi": "bán sỉ, bán buôn"
+  },
+  {
+    "rank": 987,
+    "unit": 20,
+    "word": "win",
+    "partOfSpeech": "v",
+    "ipa": "/wɪn/",
+    "meaningVi": "thắng, chiến thắng"
+  },
+  {
+    "rank": 988,
+    "unit": 20,
+    "word": "withdraw",
+    "partOfSpeech": "v",
+    "ipa": "/wɪðˈdrɑː/",
+    "meaningVi": "rút"
+  },
+  {
+    "rank": 989,
+    "unit": 20,
+    "word": "withdrawal",
+    "partOfSpeech": "n",
+    "ipa": "/wɪðˈdrɑː.əl/",
+    "meaningVi": "sự rút ra (tiền)"
+  },
+  {
+    "rank": 990,
+    "unit": 20,
+    "word": "workplace",
+    "partOfSpeech": "n",
+    "ipa": "/ˈwɝːk.pleɪs/",
+    "meaningVi": "nơi làm việc"
+  },
+  {
+    "rank": 991,
+    "unit": 20,
+    "word": "workshop",
+    "partOfSpeech": "n",
+    "ipa": "/ˈwɝːk.ʃɑːp/",
+    "meaningVi": "hội thảo"
+  },
+  {
+    "rank": 992,
+    "unit": 20,
+    "word": "worth",
+    "partOfSpeech": "adj",
+    "ipa": "/wɝːθ/",
+    "meaningVi": "giá trị"
+  },
+  {
+    "rank": 993,
+    "unit": 20,
+    "word": "worthless",
+    "partOfSpeech": "adj",
+    "ipa": "/ˈwɝːθ.ləs/",
+    "meaningVi": "không có giá trị, vô giá trị"
+  },
+  {
+    "rank": 994,
+    "unit": 20,
+    "word": "wrap",
+    "partOfSpeech": "v",
+    "ipa": "/ræp/",
+    "meaningVi": "gói, bọc lại"
+  },
+  {
+    "rank": 995,
+    "unit": 20,
+    "word": "write",
+    "partOfSpeech": "v",
+    "ipa": "/raɪt/",
+    "meaningVi": "viết, sáng tác"
+  },
+  {
+    "rank": 996,
+    "unit": 20,
+    "word": "yearly",
+    "partOfSpeech": "adv",
+    "ipa": "/ˈjɪr.li/",
+    "meaningVi": "hằng năm"
+  },
+  {
+    "rank": 997,
+    "unit": 20,
+    "word": "yield",
+    "partOfSpeech": "v",
+    "ipa": "/jiːld/",
+    "meaningVi": "sản xuất, cung cấp"
+  },
+  {
+    "rank": 998,
+    "unit": 20,
+    "word": "youth",
+    "partOfSpeech": "n",
+    "ipa": "/juːθ/",
+    "meaningVi": "tuổi trẻ, thời thanh xuân"
+  },
+  {
+    "rank": 999,
+    "unit": 20,
+    "word": "zero",
+    "partOfSpeech": "n",
+    "ipa": "/ˈzɪr.oʊ/",
+    "meaningVi": "số 0"
+  },
+  {
+    "rank": 1000,
+    "unit": 20,
+    "word": "zone",
+    "partOfSpeech": "n",
+    "ipa": "/zoʊn/",
+    "meaningVi": "vùng, khu vực"
+  }
+]

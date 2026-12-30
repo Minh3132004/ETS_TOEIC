@@ -170,6 +170,34 @@ export interface VocabStatsDto {
   dictionaryTotal: number;
 }
 
+export interface CommonVocabItemDto {
+  id: number;
+  rank: number;
+  unit: number;
+  word: string;
+  partOfSpeech: string;
+  ipa: string;
+  meaningVi: string;
+  mastered: boolean;
+  savedToFlashcards: boolean;
+}
+
+export interface CommonVocabUnitDto {
+  unit: number;
+  startRank: number;
+  endRank: number;
+  letterRange: string;
+  total: number;
+  mastered: number;
+}
+
+export interface CommonVocabOverviewDto {
+  totalCount: number;
+  masteredCount: number;
+  units: CommonVocabUnitDto[];
+  items: CommonVocabItemDto[];
+}
+
 export interface GroupReviewDto extends GroupExamDto {
   passageVi?: string | null;
 }

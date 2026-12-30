@@ -2,8 +2,12 @@ package com.etstoeic.service;
 
 import com.etstoeic.common.AppException;
 import com.etstoeic.dto.VocabDtos.*;
+import com.etstoeic.entity.CommonVocab;
+import com.etstoeic.entity.UserCommonVocabProgress;
 import com.etstoeic.entity.UserVocab;
 import com.etstoeic.entity.VocabEntry;
+import com.etstoeic.repository.CommonVocabRepository;
+import com.etstoeic.repository.UserCommonVocabProgressRepository;
 import com.etstoeic.repository.UserVocabRepository;
 import com.etstoeic.repository.VocabEntryRepository;
 import org.springframework.data.domain.Page;
@@ -13,18 +17,26 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class VocabService {
     private final VocabEntryRepository vocabEntryRepository;
     private final UserVocabRepository userVocabRepository;
+    private final CommonVocabRepository commonVocabRepository;
+    private final UserCommonVocabProgressRepository commonProgressRepository;
 
-    public VocabService(VocabEntryRepository vocabEntryRepository, UserVocabRepository userVocabRepository) {
+    public VocabService(
+            VocabEntryRepository vocabEntryRepository,
+            UserVocabRepository userVocabRepository,
+            CommonVocabRepository commonVocabRepository,
+            UserCommonVocabProgressRepository commonProgressRepository
+    ) {
         this.vocabEntryRepository = vocabEntryRepository;
         this.userVocabRepository = userVocabRepository;
+        this.commonVocabRepository = commonVocabRepository;
+        this.commonProgressRepository = commonProgressRepository;
     }
 
     @Transactional(readOnly = true)
@@ -37,6 +49,114 @@ public class VocabService {
                         .map(uv -> uv.getWord().toLowerCase()).collect(Collectors.toSet())
                 : Set.of();
         return res.map(v -> toEntryDto(v, saved.contains(v.getWord().toLowerCase())));
+    }
+
+    @Transactional(readOnly = true)
+    public CommonVocabOverviewDto getCommon1000(Integer unit, String q, String pos, String letter, Boolean unlearnedOnly, Long userId) {
+        List<CommonVocab> all = commonVocabRepository.findAllByOrderByRankOrderAsc();
+
+        Set<Long> masteredIds = userId != null
+                ? commonProgressRepository.findByUserIdAndMasteredTrue(userId).stream()
+                        .map(UserCommonVocabProgress::getCommonVocabId).collect(Collectors.toSet())
+                : Set.of();
+
+        Set<String> savedWords = userId != null
+                ? userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                        .map(uv -> uv.getWord().toLowerCase()).collect(Collectors.toSet())
+                : Set.of();
+
+        // Build 20 unit summaries
+        Map<Integer, List<CommonVocab>> byUnit = all.stream()
+                .collect(Collectors.groupingBy(CommonVocab::getUnitNumber, TreeMap::new, Collectors.toList()));
+
+        List<CommonVocabUnitDto> units = new ArrayList<>();
+        for (Map.Entry<Integer, List<CommonVocab>> e : byUnit.entrySet()) {
+            List<CommonVocab> list = e.getValue();
+            int startRank = list.get(0).getRankOrder();
+            int endRank = list.get(list.size() - 1).getRankOrder();
+            String firstChar = list.get(0).getWord().substring(0, 1).toUpperCase();
+            String lastChar = list.get(list.size() - 1).getWord().substring(0, 1).toUpperCase();
+            String letterRange = firstChar.equals(lastChar) ? firstChar : (firstChar + "–" + lastChar);
+            long mCount = list.stream().filter(c -> masteredIds.contains(c.getId())).count();
+            units.add(new CommonVocabUnitDto(e.getKey(), startRank, endRank, letterRange, list.size(), mCount));
+        }
+
+        String qLow = q != null ? q.trim().toLowerCase() : "";
+        String posLow = pos != null ? pos.trim().toLowerCase() : "";
+        String letterUp = letter != null ? letter.trim().toUpperCase() : "";
+
+        List<CommonVocabItemDto> items = all.stream()
+                .filter(c -> unit == null || unit <= 0 || c.getUnitNumber().equals(unit))
+                .filter(c -> qLow.isEmpty()
+                        || c.getWord().toLowerCase().contains(qLow)
+                        || c.getMeaningVi().toLowerCase().contains(qLow))
+                .filter(c -> posLow.isEmpty()
+                        || (c.getPartOfSpeech() != null && c.getPartOfSpeech().toLowerCase().contains(posLow)))
+                .filter(c -> letterUp.isEmpty()
+                        || c.getWord().toUpperCase().startsWith(letterUp))
+                .filter(c -> unlearnedOnly == null || !unlearnedOnly || !masteredIds.contains(c.getId()))
+                .map(c -> new CommonVocabItemDto(
+                        c.getId(),
+                        c.getRankOrder(),
+                        c.getUnitNumber(),
+                        c.getWord(),
+                        c.getPartOfSpeech(),
+                        c.getIpa(),
+                        c.getMeaningVi(),
+                        masteredIds.contains(c.getId()),
+                        savedWords.contains(c.getWord().toLowerCase())
+                ))
+                .toList();
+
+        return new CommonVocabOverviewDto(all.size(), masteredIds.size(), units, items);
+    }
+
+    @Transactional
+    public boolean toggleCommonMastered(Long userId, Long commonVocabId) {
+        if (!commonVocabRepository.existsById(commonVocabId)) {
+            throw AppException.notFound("Không tìm thấy từ vựng");
+        }
+        UserCommonVocabProgress prog = commonProgressRepository
+                .findByUserIdAndCommonVocabId(userId, commonVocabId)
+                .orElseGet(() -> {
+                    UserCommonVocabProgress n = new UserCommonVocabProgress();
+                    n.setUserId(userId);
+                    n.setCommonVocabId(commonVocabId);
+                    n.setMastered(false);
+                    return n;
+                });
+        prog.setMastered(!prog.isMastered());
+        commonProgressRepository.save(prog);
+        return prog.isMastered();
+    }
+
+    @Transactional
+    public int addCommonUnitToFlashcards(Long userId, Integer unit) {
+        List<CommonVocab> words = commonVocabRepository.findByUnitNumberOrderByRankOrderAsc(unit);
+        if (words.isEmpty()) {
+            throw AppException.notFound("Không tìm thấy Bài " + unit);
+        }
+        Set<String> existing = userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                .map(uv -> uv.getWord().toLowerCase()).collect(Collectors.toSet());
+
+        List<UserVocab> toSave = new ArrayList<>();
+        for (CommonVocab cw : words) {
+            if (existing.contains(cw.getWord().toLowerCase())) continue;
+            UserVocab uv = new UserVocab();
+            uv.setUserId(userId);
+            uv.setWord(cw.getWord());
+            uv.setPartOfSpeech(cw.getPartOfSpeech());
+            uv.setIpaUs(cw.getIpa());
+            uv.setIpaUk(cw.getIpa());
+            uv.setMeaningVi(cw.getMeaningVi());
+            uv.setToeicTip("Thuộc bộ 1000 từ vựng TOEIC thông dụng nhất (Bài " + unit + " · #" + cw.getRankOrder() + ")");
+            toSave.add(uv);
+            existing.add(cw.getWord().toLowerCase());
+        }
+        if (!toSave.isEmpty()) {
+            userVocabRepository.saveAll(toSave);
+        }
+        return toSave.size();
     }
 
     @Transactional(readOnly = true)

@@ -9,6 +9,7 @@ import {
   AttemptSummaryDto,
   AuthResponse,
   CollectionDto,
+  CommonVocabOverviewDto,
   TestSummaryDto,
   UserDto,
   UserVocabDto,
@@ -151,6 +152,22 @@ export const api = {
   deleteVocab: (id: number) => apiRequest<void>(`/vocab/notebook/${id}`, { method: 'DELETE' }),
   reviewFlashcard: (id: number, quality: number) =>
     apiRequest<UserVocabDto>(`/vocab/notebook/${id}/review`, { method: 'POST', body: JSON.stringify({ quality }) }),
+
+  // 1000 Common TOEIC Words
+  getCommon1000: (params?: { unit?: number; q?: string; pos?: string; letter?: string; unlearnedOnly?: boolean }) => {
+    const sp = new URLSearchParams();
+    if (params?.unit) sp.set('unit', String(params.unit));
+    if (params?.q) sp.set('q', params.q);
+    if (params?.pos) sp.set('pos', params.pos);
+    if (params?.letter) sp.set('letter', params.letter);
+    if (params?.unlearnedOnly) sp.set('unlearnedOnly', 'true');
+    const qs = sp.toString();
+    return apiRequest<CommonVocabOverviewDto>(`/vocab/common1000${qs ? `?${qs}` : ''}`);
+  },
+  toggleCommonMastered: (id: number) =>
+    apiRequest<{ id: number; mastered: boolean }>(`/vocab/common1000/${id}/toggle-mastered`, { method: 'POST' }),
+  addCommonUnitToFlashcards: (unit: number) =>
+    apiRequest<{ unit: number; addedCount: number }>(`/vocab/common1000/unit/${unit}/add-flashcards`, { method: 'POST' }),
 
   // Analytics
   getAnalytics: () => apiRequest<AnalyticsOverviewDto>('/analytics/overview'),

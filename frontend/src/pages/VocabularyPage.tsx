@@ -20,6 +20,7 @@ import { UserVocabDto, VocabEntryDto } from '@/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { speakWord } from '@/components/VocabCardTable';
+import { CommonVocab1000Panel } from '@/components/CommonVocab1000Panel';
 import {
   DigitRoll,
   Flashcard3D,
@@ -35,7 +36,7 @@ export function VocabularyPage() {
   const queryClient = useQueryClient();
   const pushToast = useToastStore((s) => s.push);
 
-  const [tab, setTab] = useState<'flashcards' | 'notebook' | 'dictionary'>(user ? 'flashcards' : 'dictionary');
+  const [tab, setTab] = useState<'common1000' | 'flashcards' | 'notebook' | 'dictionary'>('common1000');
 
   // Dictionary filters
   const [dictQuery, setDictQuery] = useState('');
@@ -242,11 +243,15 @@ export function VocabularyPage() {
         value={tab}
         onChange={setTab}
         options={[
+          { value: 'common1000', label: '1000 Từ Thông Dụng', badge: '20 bài' },
           { value: 'flashcards', label: 'Ôn tập Flashcard SM-2', badge: user ? dueCards.length : undefined },
           { value: 'notebook', label: 'Sổ từ vựng của tôi', badge: user ? notebook.length : undefined },
           { value: 'dictionary', label: 'Kho từ điển ETS' },
         ]}
       />
+
+      {/* TAB 0: 1000 Common TOEIC Words (20 Units + 3D Flashcards + Mini Quiz) */}
+      {tab === 'common1000' && <CommonVocab1000Panel />}
 
       {/* TAB 1: SM-2 Flashcards */}
       {tab === 'flashcards' && (

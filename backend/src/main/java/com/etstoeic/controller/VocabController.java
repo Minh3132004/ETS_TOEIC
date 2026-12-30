@@ -41,6 +41,37 @@ public class VocabController {
         ));
     }
 
+    @GetMapping("/common1000")
+    public ApiResponse<CommonVocabOverviewDto> common1000(
+            @RequestParam(required = false) Integer unit,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String pos,
+            @RequestParam(required = false) String letter,
+            @RequestParam(required = false) Boolean unlearnedOnly,
+            @AuthenticationPrincipal UserPrincipal user
+    ) {
+        Long userId = user != null ? user.id() : null;
+        return ApiResponse.ok(vocabService.getCommon1000(unit, q, pos, letter, unlearnedOnly, userId));
+    }
+
+    @PostMapping("/common1000/{id}/toggle-mastered")
+    public ApiResponse<Map<String, Object>> toggleCommonMastered(
+            @AuthenticationPrincipal UserPrincipal user,
+            @PathVariable Long id
+    ) {
+        boolean mastered = vocabService.toggleCommonMastered(user.id(), id);
+        return ApiResponse.ok(Map.of("id", id, "mastered", mastered));
+    }
+
+    @PostMapping("/common1000/unit/{unit}/add-flashcards")
+    public ApiResponse<Map<String, Object>> addUnitToFlashcards(
+            @AuthenticationPrincipal UserPrincipal user,
+            @PathVariable Integer unit
+    ) {
+        int added = vocabService.addCommonUnitToFlashcards(user.id(), unit);
+        return ApiResponse.ok("Đã nạp " + added + " từ mới vào Sổ Flashcard SM-2", Map.of("unit", unit, "addedCount", added));
+    }
+
     @GetMapping("/notebook")
     public ApiResponse<List<UserVocabDto>> notebook(@AuthenticationPrincipal UserPrincipal user) {
         return ApiResponse.ok(vocabService.listNotebook(user.id()));

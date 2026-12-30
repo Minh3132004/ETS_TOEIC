@@ -2,6 +2,7 @@ package com.etstoeic.dto;
 
 import jakarta.validation.constraints.*;
 import java.time.Instant;
+import java.util.List;
 
 public final class VocabDtos {
     private VocabDtos() {}
@@ -82,5 +83,33 @@ public final class VocabDtos {
             long dueNow,
             long mastered,
             long dictionaryTotal
+    ) {}
+
+    public record CommonVocabItemDto(
+            Long id,
+            Integer rank,
+            Integer unit,
+            String word,
+            String partOfSpeech,
+            String ipa,
+            String meaningVi,
+            boolean mastered,
+            boolean savedToFlashcards
+    ) {}
+
+    public record CommonVocabUnitDto(
+            Integer unit,
+            Integer startRank,
+            Integer endRank,
+            String letterRange,
+            long total,
+            long mastered
+    ) {}
+
+    public record CommonVocabOverviewDto(
+            long totalCount,
+            long masteredCount,
+            List<CommonVocabUnitDto> units,
+            List<CommonVocabItemDto> items
     ) {}
 }
