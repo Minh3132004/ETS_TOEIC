@@ -69,6 +69,45 @@ public class VocabService {
         return res.map(v -> toEntryDto(v, saved.contains(v.getWord().toLowerCase())));
     }
 
+    @Transactional
+    public int addDictionaryYearToFlashcards(Long userId, int year) {
+        List<VocabEntry> words = vocabEntryRepository.findDistinctByYear(year);
+        if (words.isEmpty()) {
+            throw AppException.notFound("Không tìm thấy từ vựng cho bộ đề năm " + year);
+        }
+        Set<String> existing = userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                .map(uv -> uv.getWord().trim().toLowerCase())
+                .collect(Collectors.toSet());
+
+        List<UserVocab> toSave = new ArrayList<>();
+        for (VocabEntry v : words) {
+            String key = v.getWord() != null ? v.getWord().trim().toLowerCase() : "";
+            if (key.isEmpty() || existing.contains(key)) continue;
+            UserVocab uv = new UserVocab();
+            uv.setUserId(userId);
+            uv.setVocabEntryId(v.getId());
+            uv.setWord(v.getWord().trim());
+            uv.setPartOfSpeech(v.getPartOfSpeech());
+            uv.setCefrLevel(v.getCefrLevel());
+            uv.setIpaUs(v.getIpaUs());
+            uv.setIpaUk(v.getIpaUk());
+            uv.setMeaningVi(v.getMeaningVi() != null && !v.getMeaningVi().isBlank() ? v.getMeaningVi().trim() : v.getWord().trim());
+            uv.setExampleEn(v.getExampleEn());
+            uv.setExampleVi(v.getExampleVi());
+            uv.setCollocations(v.getCollocations());
+            uv.setSynonyms(v.getSynonyms());
+            uv.setAntonyms(v.getAntonyms());
+            uv.setWordFamily(v.getWordFamily());
+            uv.setToeicTip(v.getToeicTip());
+            toSave.add(uv);
+            existing.add(key);
+        }
+        if (!toSave.isEmpty()) {
+            userVocabRepository.saveAll(toSave);
+        }
+        return toSave.size();
+    }
+
     @Transactional(readOnly = true)
     public CommonVocabOverviewDto getCommon1000(Integer unit, String q, String pos, String letter, Boolean unlearnedOnly, Long userId) {
         List<CommonVocab> all = commonVocabRepository.findAllByOrderByRankOrderAsc();
@@ -241,6 +280,11 @@ public class VocabService {
             throw AppException.forbidden("Bạn không có quyền xóa mục này");
         }
         userVocabRepository.delete(uv);
+    }
+
+    @Transactional
+    public int clearNotebook(Long userId) {
+        return userVocabRepository.deleteAllByUserId(userId);
     }
 
     /**

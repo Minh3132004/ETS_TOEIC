@@ -59,6 +59,7 @@ export function VocabularyPage() {
   const [dictYear, setDictYear] = useState<number>(0);
   const [dictPage, setDictPage] = useState(0);
   const [dictPageSize, setDictPageSize] = useState(24);
+  const [addingDictYear, setAddingDictYear] = useState(false);
   const [notebookPage, setNotebookPage] = useState(1);
   const [notebookPageSize, setNotebookPageSize] = useState(12);
 
@@ -68,8 +69,10 @@ export function VocabularyPage() {
   const [ratingBusy, setRatingBusy] = useState(false);
   const [reviewedCount, setReviewedCount] = useState(0);
 
-  // Add custom word modal
+  // Add custom word modal & clear-all confirmation
   const [addOpen, setAddOpen] = useState(false);
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const [clearingAll, setClearingAll] = useState(false);
   const [newWord, setNewWord] = useState('');
   const [newMeaning, setNewMeaning] = useState('');
   const [newPos, setNewPos] = useState('n');
@@ -185,6 +188,33 @@ export function VocabularyPage() {
     }
   };
 
+  const handleAddWholeDictYear = async () => {
+    if (!dictYear) return;
+    if (!user) {
+      pushToast('Vui lòng đăng nhập để lưu bộ từ vào Sổ từ của tôi', 'info');
+      navigate('/auth');
+      return;
+    }
+    setAddingDictYear(true);
+    try {
+      const res = await api.addDictionaryYearToFlashcards(dictYear);
+      pushToast(
+        res.addedCount > 0
+          ? `Đã thêm ${res.addedCount.toLocaleString('vi-VN')} từ mới của TOEIC ${dictYear} vào Sổ từ của tôi`
+          : `Toàn bộ từ của TOEIC ${dictYear} đã có trong Sổ từ của tôi`,
+        'success'
+      );
+      queryClient.invalidateQueries({ queryKey: ['vocab-dictionary'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-due'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-stats'] });
+    } catch (e: any) {
+      pushToast(e.message || 'Không thể lưu bộ từ này', 'error');
+    } finally {
+      setAddingDictYear(false);
+    }
+  };
+
   const handleDeleteNotebook = async (id: number) => {
     try {
       await api.deleteVocab(id);
@@ -192,8 +222,33 @@ export function VocabularyPage() {
       queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-due'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-dictionary'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['common-1000'] });
     } catch (e: any) {
       pushToast(e.message || 'Không thể xóa', 'error');
+    }
+  };
+
+  const handleClearNotebook = async () => {
+    setClearingAll(true);
+    try {
+      const res = await api.clearNotebook();
+      setClearConfirmOpen(false);
+      setNotebookPage(1);
+      setCardIdx(0);
+      setFlipped(false);
+      pushToast(`Đã xóa toàn bộ ${res.deletedCount.toLocaleString('vi-VN')} từ trong Sổ từ của tôi`, 'info');
+      queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-due'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-dictionary'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['common-1000'] });
+    } catch (e: any) {
+      pushToast(e.message || 'Không thể xóa sổ từ vựng', 'error');
+    } finally {
+      setClearingAll(false);
     }
   };
 
@@ -295,6 +350,18 @@ export function VocabularyPage() {
                     { value: 'flashcards', label: 'Ôn thẻ 3D' },
                   ]}
                 />
+
+                {notebook.length > 0 && (
+                  <PhationButton
+                    size="sm"
+                    variant="secondary"
+                    className="text-[#c4332b] hover:bg-[#fdecec] hover:border-[#f5b4b0]"
+                    onClick={() => setClearConfirmOpen(true)}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Xóa toàn bộ</span>
+                  </PhationButton>
+                )}
               </div>
 
               {notebookMode === 'list' ? (
@@ -580,7 +647,7 @@ export function VocabularyPage() {
         ) : (
           <div className="space-y-4">
             {/* Year Detail Header */}
-            <div className="bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div className="bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
@@ -601,6 +668,17 @@ export function VocabularyPage() {
                   )}
                 </div>
               </div>
+
+              <PhationButton
+                size="sm"
+                variant="secondary"
+                className="w-full sm:w-auto shrink-0"
+                loading={addingDictYear}
+                onClick={handleAddWholeDictYear}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Lưu cả bộ {dictYear}</span>
+              </PhationButton>
             </div>
 
             {dictLoading ? (
@@ -729,6 +807,37 @@ export function VocabularyPage() {
           </div>
         )
       )}
+
+      {/* Confirm Clear Entire Notebook Modal */}
+      <SheetModal
+        open={clearConfirmOpen}
+        onClose={() => setClearConfirmOpen(false)}
+        title="Xóa toàn bộ Sổ từ của tôi?"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-[#525866] leading-relaxed">
+            Bạn sắp xóa toàn bộ <strong className="text-[#14161a]">{notebook.length.toLocaleString('vi-VN')} từ</strong> trong Sổ từ của tôi. Thao tác này không thể hoàn tác.
+          </p>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
+            <PhationButton
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={() => setClearConfirmOpen(false)}
+            >
+              Hủy
+            </PhationButton>
+            <PhationButton
+              variant="danger"
+              className="w-full sm:w-auto"
+              loading={clearingAll}
+              onClick={handleClearNotebook}
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Xóa toàn bộ</span>
+            </PhationButton>
+          </div>
+        </div>
+      </SheetModal>
 
       {/* Add Custom Word Modal */}
       <SheetModal open={addOpen} onClose={() => setAddOpen(false)} title="Thêm từ vào Sổ từ của tôi">

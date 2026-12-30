@@ -217,12 +217,17 @@ export const api = {
       totalPages: number;
     }>(`/vocab/dictionary?${sp.toString()}`);
   },
+  addDictionaryYearToFlashcards: (year: number) =>
+    apiRequest<{ year: number; addedCount: number }>(`/vocab/dictionary/year/${year}/add-flashcards`, {
+      method: 'POST',
+    }),
   getNotebook: () => apiRequest<UserVocabDto[]>('/vocab/notebook'),
   getDueFlashcards: () => apiRequest<UserVocabDto[]>('/vocab/due'),
   getVocabStats: () => apiRequest<VocabStatsDto>('/vocab/stats'),
   saveVocab: (body: Partial<VocabEntryDto> & { vocabEntryId?: number; word: string; meaningVi: string; personalNote?: string }) =>
     apiRequest<UserVocabDto>('/vocab/notebook', { method: 'POST', body: JSON.stringify(body) }),
   deleteVocab: (id: number) => apiRequest<void>(`/vocab/notebook/${id}`, { method: 'DELETE' }),
+  clearNotebook: () => apiRequest<{ deletedCount: number }>('/vocab/notebook', { method: 'DELETE' }),
   reviewFlashcard: (id: number, quality: number) =>
     apiRequest<UserVocabDto>(`/vocab/notebook/${id}/review`, { method: 'POST', body: JSON.stringify({ quality }) }),
 

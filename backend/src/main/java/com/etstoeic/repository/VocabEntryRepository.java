@@ -14,6 +14,22 @@ public interface VocabEntryRepository extends JpaRepository<VocabEntry, Long> {
 
     @Query(
             value = """
+                SELECT DISTINCT ON (LOWER(TRIM(v.word))) v.*
+                FROM vocab_entries v
+                JOIN exam_tests t ON t.id = v.test_id
+                WHERE t.published = TRUE AND t.year = :year
+                ORDER BY LOWER(TRIM(v.word)) ASC,
+                         (CASE WHEN v.example_en IS NOT NULL AND v.example_en <> '' THEN 1 ELSE 0 END) DESC,
+                         (CASE WHEN v.ipa_us IS NOT NULL AND v.ipa_us <> '' THEN 1 ELSE 0 END) DESC,
+                         LENGTH(COALESCE(v.meaning_vi, '')) DESC,
+                         v.id ASC
+            """,
+            nativeQuery = true
+    )
+    List<VocabEntry> findDistinctByYear(@Param("year") int year);
+
+    @Query(
+            value = """
                 SELECT d.* FROM (
                     SELECT DISTINCT ON (LOWER(TRIM(v.word))) v.*
                     FROM vocab_entries v

@@ -43,6 +43,18 @@ public class VocabController {
         ));
     }
 
+    @PostMapping("/dictionary/year/{year}/add-flashcards")
+    public ApiResponse<Map<String, Object>> addDictionaryYearToFlashcards(
+            @AuthenticationPrincipal UserPrincipal user,
+            @PathVariable int year
+    ) {
+        int added = vocabService.addDictionaryYearToFlashcards(user.id(), year);
+        return ApiResponse.ok(
+                "Đã lưu " + added + " từ mới của bộ TOEIC " + year + " vào Sổ từ của tôi",
+                Map.of("year", year, "addedCount", added)
+        );
+    }
+
     @GetMapping("/common1000")
     public ApiResponse<CommonVocabOverviewDto> common1000(
             @RequestParam(required = false) Integer unit,
@@ -104,6 +116,12 @@ public class VocabController {
     ) {
         vocabService.deleteFromNotebook(user.id(), id);
         return ApiResponse.ok("Đã xóa khỏi sổ từ vựng", null);
+    }
+
+    @DeleteMapping("/notebook")
+    public ApiResponse<Map<String, Object>> clearNotebook(@AuthenticationPrincipal UserPrincipal user) {
+        int deleted = vocabService.clearNotebook(user.id());
+        return ApiResponse.ok("Đã xóa toàn bộ sổ từ vựng", Map.of("deletedCount", deleted));
     }
 
     @PostMapping("/notebook/{id}/review")
