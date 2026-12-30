@@ -183,7 +183,9 @@ public class DataInitializer implements CommandLineRunner {
         try {
             JsonNode arr = objectMapper.readTree(Files.readString(jsonFile));
             if (!arr.isArray() || arr.isEmpty()) return;
-            if (topicVocabRepository.count() >= arr.size()) {
+            long existingCount = topicVocabRepository.count();
+            boolean needsCefrBackfill = existingCount >= arr.size() && topicVocabRepository.existsByCefrLevelIsNullOrCefrLevel("");
+            if (existingCount >= arr.size() && !needsCefrBackfill) {
                 return;
             }
             List<TopicVocab> batch = new ArrayList<>(arr.size());

@@ -21,7 +21,7 @@ import { useToastStore } from '@/store/useToastStore';
 import { AnalyticsContent } from '@/pages/AnalyticsPage';
 import { DigitRoll, PhationButton, SegmentedPill } from '@/motion/PhationPrimitives';
 
-type ProfileTab = 'stats' | 'info' | 'password';
+type ProfileTab = 'stats' | 'info';
 
 function getInitials(name?: string | null): string {
   if (!name) return 'U';
@@ -38,9 +38,9 @@ export function ProfilePage() {
   const { user, setUser } = useAuthStore();
   const pushToast = useToastStore((s) => s.push);
 
-  const initialTab = (searchParams.get('tab') as ProfileTab) || 'stats';
+  const rawTab = searchParams.get('tab');
   const [tab, setTab] = useState<ProfileTab>(
-    ['stats', 'info', 'password'].includes(initialTab) ? initialTab : 'stats'
+    rawTab === 'info' || rawTab === 'password' ? 'info' : 'stats'
   );
 
   // Profile Info state
@@ -257,29 +257,29 @@ export function ProfilePage() {
         options={[
           { value: 'stats', label: 'Thống kê học tập' },
           { value: 'info', label: 'Thông tin cá nhân' },
-          { value: 'password', label: 'Đổi mật khẩu' },
         ]}
       />
 
       {/* TAB 1: Analytics & History */}
       {tab === 'stats' && <AnalyticsContent />}
 
-      {/* TAB 2: Profile Info & Avatar */}
+      {/* TAB 2: Profile Info (Left) + Change Password (Right) */}
       {tab === 'info' && (
-        <div className="max-w-2xl">
-          {!user ? (
-            <div className="bg-white border border-[#e6e7eb] rounded-2xl p-8 text-center space-y-4">
-              <UserIcon className="w-10 h-10 text-[#1849a9] mx-auto" />
-              <h2 className="text-lg font-bold text-[#14161a]">Đăng nhập để chỉnh sửa hồ sơ</h2>
-              <p className="text-sm text-[#525866]">
-                Cập nhật họ tên, ảnh đại diện và mục tiêu điểm TOEIC cá nhân.
-              </p>
-              <PhationButton onClick={() => navigate('/auth')}>Đăng nhập ngay</PhationButton>
-            </div>
-          ) : (
+        !user ? (
+          <div className="max-w-lg bg-white border border-[#e6e7eb] rounded-2xl p-8 text-center space-y-4">
+            <UserIcon className="w-10 h-10 text-[#1849a9] mx-auto" />
+            <h2 className="text-lg font-bold text-[#14161a]">Đăng nhập để quản lý hồ sơ</h2>
+            <p className="text-sm text-[#525866]">
+              Cập nhật họ tên, ảnh đại diện, mục tiêu điểm và đổi mật khẩu tài khoản.
+            </p>
+            <PhationButton onClick={() => navigate('/auth')}>Đăng nhập ngay</PhationButton>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Left: Avatar, Email, Full Name, Target Score */}
             <form
               onSubmit={handleSaveProfile}
-              className="bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-6 space-y-5 shadow-2xs"
+              className="lg:col-span-7 bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-6 space-y-5 shadow-2xs"
             >
               {/* Avatar Row */}
               <div className="flex flex-wrap items-center gap-4 pb-5 border-b border-[#f0f1f4]">
@@ -292,7 +292,7 @@ export function ProfilePage() {
                 </div>
                 <div className="space-y-1.5">
                   <div className="text-sm font-bold text-[#14161a]">Ảnh đại diện</div>
-                  <p className="text-xs text-[#6e7687]">Hỗ trợ JPG, PNG, WebP hoặc GIF (tối đa 5 MB).</p>
+                  <p className="text-xs text-[#6e7687]">JPG, PNG, WebP hoặc GIF (tối đa 5 MB).</p>
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <PhationButton
                       type="button"
@@ -373,36 +373,24 @@ export function ProfilePage() {
                 </PhationButton>
               </div>
             </form>
-          )}
-        </div>
-      )}
 
-      {/* TAB 3: Change Password */}
-      {tab === 'password' && (
-        <div className="max-w-lg">
-          {!user ? (
-            <div className="bg-white border border-[#e6e7eb] rounded-2xl p-8 text-center space-y-4">
-              <KeyRound className="w-10 h-10 text-[#1849a9] mx-auto" />
-              <h2 className="text-lg font-bold text-[#14161a]">Đăng nhập để đổi mật khẩu</h2>
-              <p className="text-sm text-[#525866]">
-                Nếu bạn quên mật khẩu, hãy chọn mục Quên mật khẩu ở màn hình đăng nhập.
-              </p>
-              <PhationButton onClick={() => navigate('/auth')}>Đi tới Đăng nhập</PhationButton>
-            </div>
-          ) : (
+            {/* Right: Change Password */}
             <form
               onSubmit={handleChangePassword}
-              className="bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xs"
+              className="lg:col-span-5 bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xs"
             >
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#14161a]">Thay đổi mật khẩu</h2>
+              <div className="flex items-center justify-between pb-3 border-b border-[#f0f1f4]">
+                <h2 className="text-sm sm:text-base font-bold text-[#14161a] inline-flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-[#1849a9]" />
+                  <span>Đổi mật khẩu</span>
+                </h2>
                 <button
                   type="button"
                   onClick={() => setShowPwd((v) => !v)}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#525866] hover:text-[#14161a] cursor-pointer"
                 >
                   {showPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  <span>{showPwd ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}</span>
+                  <span>{showPwd ? 'Ẩn' : 'Hiện'}</span>
                 </button>
               </div>
 
@@ -451,8 +439,8 @@ export function ProfilePage() {
                 </PhationButton>
               </div>
             </form>
-          )}
-        </div>
+          </div>
+        )
       )}
     </div>
   );

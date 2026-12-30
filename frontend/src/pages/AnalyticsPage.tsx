@@ -216,18 +216,12 @@ export function AnalyticsContent() {
                       <div className="font-bold text-[#14161a] text-sm leading-snug">{a.testTitle}</div>
                       <div className="text-xs text-[#6e7687] flex items-center gap-1 mt-0.5">
                         <Clock className="w-3 h-3 shrink-0" />
-                        <span>{new Date(a.startedAt).toLocaleString('vi-VN')}</span>
+                        <span>{new Date(a.submittedAt || a.startedAt).toLocaleString('vi-VN')}</span>
                       </div>
                     </div>
-                    {a.status === 'SUBMITTED' ? (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#e9f7ee] text-[#147a4c] shrink-0">
-                        {a.totalScore}/990
-                      </span>
-                    ) : (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#fef7e6] text-[#b45309] shrink-0">
-                        Đang làm
-                      </span>
-                    )}
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#eef4ff] text-[#1849a9] shrink-0 tabular-nums">
+                      {a.totalScore}/990
+                    </span>
                   </div>
                   <div className="flex items-center justify-between gap-2 pt-1 text-xs">
                     <div className="flex items-center gap-2 text-[#525866]">
@@ -235,18 +229,12 @@ export function AnalyticsContent() {
                         {a.mode === 'FULL_TEST' ? 'Full Test' : `Part ${a.selectedParts.join(',')}`}
                       </span>
                       <span className="tabular-nums">
-                        {a.status === 'SUBMITTED' ? `${a.totalCorrect}/${a.totalQuestions} đúng` : `${a.totalAnswered} câu`}
+                        {a.totalCorrect}/{a.totalQuestions} đúng
                       </span>
                     </div>
-                    {a.status === 'SUBMITTED' ? (
-                      <Link to={`/review/${a.id}`} className="font-bold text-[#1849a9]">
-                        Lời giải →
-                      </Link>
-                    ) : (
-                      <Link to={`/exam/${a.id}`} className="font-bold text-[#b45309]">
-                        Làm tiếp →
-                      </Link>
-                    )}
+                    <Link to={`/review/${a.id}`} className="font-bold text-[#1849a9]">
+                      Xem lời giải →
+                    </Link>
                   </div>
                 </div>
               ))}
@@ -259,7 +247,6 @@ export function AnalyticsContent() {
                 <tr>
                   <th className="px-5 py-3">Bộ đề</th>
                   <th className="px-5 py-3">Chế độ</th>
-                  <th className="px-5 py-3">Trạng thái</th>
                   <th className="px-5 py-3">Kết quả</th>
                   <th className="px-5 py-3">Điểm 990</th>
                   <th className="px-5 py-3 text-right">Thao tác</th>
@@ -274,7 +261,7 @@ export function AnalyticsContent() {
                       <div className="font-bold text-slate-900">{a.testTitle}</div>
                       <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                         <Clock className="w-3 h-3" />
-                        {new Date(a.startedAt).toLocaleString('vi-VN')}
+                        {new Date(a.submittedAt || a.startedAt).toLocaleString('vi-VN')}
                       </div>
                     </td>
                     <td className="px-5 py-3.5">
@@ -282,39 +269,19 @@ export function AnalyticsContent() {
                         {a.mode === 'FULL_TEST' ? 'Full Test' : `Part ${a.selectedParts.join(',')}`}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5">
-                      {a.status === 'SUBMITTED' ? (
-                        <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                          Đã nộp
-                        </span>
-                      ) : (
-                        <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">
-                          Đang làm dở
-                        </span>
-                      )}
-                    </td>
                     <td className="px-5 py-3.5 tabular-nums font-semibold text-slate-700">
-                      {a.status === 'SUBMITTED' ? `${a.totalCorrect}/${a.totalQuestions} đúng` : `${a.totalAnswered} đã chọn`}
+                      {a.totalCorrect}/{a.totalQuestions} đúng
                     </td>
                     <td className="px-5 py-3.5 tabular-nums font-extrabold text-blue-700">
-                      {a.status === 'SUBMITTED' ? a.totalScore : '—'}
+                      {a.totalScore}
                     </td>
                     <td className="px-5 py-3.5 text-right">
-                      {a.status === 'SUBMITTED' ? (
-                        <Link
-                          to={`/review/${a.id}`}
-                          className="text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline"
-                        >
-                          Xem lời giải →
-                        </Link>
-                      ) : (
-                        <Link
-                          to={`/exam/${a.id}`}
-                          className="text-xs font-bold text-amber-700 hover:text-amber-900 hover:underline"
-                        >
-                          Làm tiếp →
-                        </Link>
-                      )}
+                      <Link
+                        to={`/review/${a.id}`}
+                        className="text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline"
+                      >
+                        Xem lời giải →
+                      </Link>
                     </td>
                   </tr>
                 ))}

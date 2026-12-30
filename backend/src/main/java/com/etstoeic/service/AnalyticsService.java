@@ -53,17 +53,15 @@ public class AnalyticsService {
 
         if (userId != null) {
             submitted = attemptRepository.findByUserIdAndStatusOrderBySubmittedAtAsc(userId, "SUBMITTED");
-            all = attemptRepository.findByUserIdOrderByStartedAtDesc(userId);
             targetScore = userRepository.findById(userId).map(User::getTargetScore).orElse(750);
             savedVocab = userVocabRepository.countByUserId(userId);
             dueVocab = userVocabRepository.countByUserIdAndNextReviewAtLessThanEqual(userId, Instant.now());
         } else if (guestToken != null && !guestToken.isBlank()) {
             submitted = attemptRepository.findByGuestTokenAndStatusOrderBySubmittedAtAsc(guestToken, "SUBMITTED");
-            all = attemptRepository.findByGuestTokenOrderByStartedAtDesc(guestToken);
         } else {
             submitted = List.of();
-            all = List.of();
         }
+        all = submitted;
 
         Map<Long, ExamTest> testMap = testRepository.findAllById(
                 all.stream().map(ExamAttempt::getTestId).collect(Collectors.toSet())
@@ -125,9 +123,13 @@ public class AnalyticsService {
             );
         }).toList();
 
-        List<AttemptSummaryDto> recent = all.stream()
+        List<AttemptSummaryDto> recent = submitted.stream()
                 .filter(a -> testMap.containsKey(a.getTestId()))
-                .limit(20)
+                .sorted(Comparator.comparing(
+                        (ExamAttempt a) -> a.getSubmittedAt() != null ? a.getSubmittedAt() : a.getStartedAt(),
+                        Comparator.nullsLast(Comparator.reverseOrder())
+                ))
+                .limit(50)
                 .map(a -> AttemptService.toSummary(a, testMap.get(a.getTestId())))
                 .toList();
 

@@ -585,3 +585,17 @@ export interface RoadmapProgressResultDto {
   bestScore: number;
   totalQuestions: number;
 }
+
+export type NoteColor = 'default' | 'yellow' | 'blue' | 'green' | 'pink';
+
+export interface UserNoteDto {
+  id: number;
+  title: string;
+  content: string;
+  color: NoteColor;
+  pinned: boolean;
+  pagePath?: string | null;
+  pageLabel?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

@@ -122,14 +122,13 @@ function GrammarCatalogView() {
   );
 
   const categoryOptions = useMemo(() => {
-    const base = [{ value: '', label: 'Tất cả', badge: data?.totalLessons || 131 }];
+    const base = [{ value: '', label: 'Tất cả' }];
     if (!data?.categories) return base;
     return [
       ...base,
       ...data.categories.map((c) => ({
         value: c.slug,
         label: CATEGORY_SHORT_LABELS[c.slug] || c.title,
-        badge: c.totalLessons,
       })),
     ];
   }, [data]);
@@ -172,8 +171,8 @@ function GrammarCatalogView() {
           value={viewMode}
           onChange={handleViewChange}
           options={[
-            { value: 'roadmap', label: 'Lộ trình TOEIC', badge: 15 },
-            { value: 'all', label: 'Chuyên đề chi tiết', badge: totalLessons },
+            { value: 'roadmap', label: 'Lộ trình TOEIC' },
+            { value: 'all', label: 'Chuyên đề chi tiết' },
           ]}
         />
       </div>

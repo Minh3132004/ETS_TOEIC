@@ -49,6 +49,12 @@ export function InlineAudioPlayer({ audioUrl, label, compact = false, dark = fal
   }, [playerId]);
 
   useEffect(() => {
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+  }, [srcUrl]);
+
+  useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = rate;
   }, [rate, srcUrl]);
 
@@ -98,6 +104,7 @@ export function InlineAudioPlayer({ audioUrl, label, compact = false, dark = fal
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
+        onError={() => setPlaying(false)}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
       />

@@ -247,8 +247,8 @@ export function VocabularyPage() {
         value={tab}
         onChange={setTab}
         options={[
-          { value: 'common1000', label: '1000 Từ', badge: 20 },
-          { value: 'topics25', label: '25 Chủ đề', badge: 25 },
+          { value: 'common1000', label: '1000 Từ' },
+          { value: 'topics25', label: '25 Chủ đề' },
           { value: 'flashcards', label: 'Ôn thẻ ghi nhớ', badge: user ? dueCards.length : undefined },
           { value: 'notebook', label: 'Sổ từ của tôi', badge: user ? notebook.length : undefined },
           { value: 'dictionary', label: 'Từ điển TOEIC' },
@@ -309,16 +309,9 @@ export function VocabularyPage() {
                 onToggle={() => setFlipped((v) => !v)}
                 front={
                   <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-6">
-                    <div className="flex items-center gap-2">
-                      {currentCard.cefrLevel && (
-                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
-                          {currentCard.cefrLevel}
-                        </span>
-                      )}
-                      {currentCard.partOfSpeech && (
-                        <span className="text-xs font-semibold text-slate-500 italic">{currentCard.partOfSpeech}</span>
-                      )}
-                    </div>
+                    {currentCard.partOfSpeech && (
+                      <div className="text-xs font-semibold text-slate-500 italic">{currentCard.partOfSpeech}</div>
+                    )}
                     <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight">{currentCard.word}</h2>
                     <div className="flex items-center gap-2">
                       <button
@@ -442,14 +435,7 @@ export function VocabularyPage() {
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-extrabold text-lg text-slate-900">{item.word}</span>
-                              {item.cefrLevel && (
-                                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">
-                                  {item.cefrLevel}
-                                </span>
-                              )}
-                            </div>
+                            <div className="font-extrabold text-lg text-slate-900">{item.word}</div>
                             <div className="text-xs text-slate-500 font-mono mt-0.5">
                               {item.partOfSpeech} {item.ipaUs}
                             </div>
@@ -582,17 +568,7 @@ export function VocabularyPage() {
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-extrabold text-base text-slate-900">{v.word}</span>
-                            {v.cefrLevel && (
-                              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
-                                {v.cefrLevel}
-                              </span>
-                            )}
-                            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
-                              Part {v.partNumber}
-                            </span>
-                          </div>
+                          <div className="font-extrabold text-base text-slate-900">{v.word}</div>
                           <div className="text-xs text-slate-500 font-mono mt-0.5">
                             {v.partOfSpeech} {v.ipaUs}
                           </div>

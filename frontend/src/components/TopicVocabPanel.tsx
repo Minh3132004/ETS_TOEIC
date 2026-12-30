@@ -20,11 +20,14 @@ import { PhationSelect } from '@/components/PhationSelect';
 import { PaginationBar } from '@/components/PaginationBar';
 import { DigitRoll, PhationButton } from '@/motion/PhationPrimitives';
 
-function bandBadgeClass(band: string): string {
-  if (band.startsWith('450')) return 'bg-[#e9f7ee] text-[#147a4c] border-[#bfe8cd]';
-  if (band.startsWith('650')) return 'bg-[#eef4ff] text-[#1849a9] border-[#c7d7fe]';
-  return 'bg-[#f5f3ff] text-[#6d28d9] border-[#ddd6fe]';
-}
+const CEFR_LABELS: Record<string, string> = {
+  A1: 'A1 — Cơ bản',
+  A2: 'A2 — Sơ cấp',
+  B1: 'B1 — Trung cấp',
+  B2: 'B2 — Trung cao cấp',
+  C1: 'C1 — Cao cấp',
+  C2: 'C2 — Thành thạo',
+};
 
 export function TopicVocabPanel() {
   const { user } = useAuthStore();
@@ -33,7 +36,6 @@ export function TopicVocabPanel() {
   const pushToast = useToastStore((s) => s.push);
 
   const [topicId, setTopicId] = useState('');
-  const [band, setBand] = useState('');
   const [cefr, setCefr] = useState('');
   const [query, setQuery] = useState('');
   const [unlearnedOnly, setUnlearnedOnly] = useState(false);
@@ -42,11 +44,10 @@ export function TopicVocabPanel() {
   const [addingTopic, setAddingTopic] = useState(false);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['vocab-topics', topicId, band, cefr, query, unlearnedOnly],
+    queryKey: ['vocab-topics', topicId, cefr, query, unlearnedOnly],
     queryFn: () =>
       api.getTopicVocab({
         topic: topicId || undefined,
-        band: band || undefined,
         cefr: cefr || undefined,
         q: query.trim() || undefined,
         unlearnedOnly: unlearnedOnly || undefined,
@@ -55,7 +56,7 @@ export function TopicVocabPanel() {
 
   useEffect(() => {
     setPage(1);
-  }, [topicId, band, cefr, query, unlearnedOnly, pageSize]);
+  }, [topicId, cefr, query, unlearnedOnly, pageSize]);
 
   const items = data?.items || [];
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
@@ -65,13 +66,13 @@ export function TopicVocabPanel() {
   );
 
   const topicOptions = useMemo(() => {
-    const base = [{ value: '', label: 'Tất cả 25 chủ đề' }];
+    const base = [{ value: '', label: 'Tất cả chủ đề' }];
     if (!data?.topics) return base;
     return [
       ...base,
       ...data.topics.map((t) => ({
         value: t.topicId,
-        label: `${t.topicOrder}. ${t.titleVi} (${t.total})`,
+        label: `${t.topicOrder}. ${t.titleVi}`,
         hint: t.titleEn,
       })),
     ];
@@ -101,7 +102,7 @@ export function TopicVocabPanel() {
         ipaUk: item.ipa,
         meaningVi: item.meaningVi,
         exampleEn: item.examples?.[0] || undefined,
-        toeicTip: item.mnemonicTip || `${item.topicTitleVi} · Band ${item.targetBand}`,
+        toeicTip: item.mnemonicTip || `${item.topicTitleVi}${item.cefrLevel ? ` · ${item.cefrLevel}` : ''}`,
       });
       pushToast(`Đã lưu "${item.word}" vào Sổ từ của tôi`, 'success');
       queryClient.invalidateQueries({ queryKey: ['vocab-topics'] });
@@ -193,7 +194,7 @@ export function TopicVocabPanel() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:items-center gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2">
             <PhationSelect
               value={topicId}
               onChange={(v) => setTopicId(String(v))}
@@ -202,26 +203,17 @@ export function TopicVocabPanel() {
               options={topicOptions}
             />
             <PhationSelect
-              value={band}
-              onChange={(v) => setBand(String(v))}
-              ariaLabel="Chọn mục tiêu điểm"
-              className="w-full lg:w-32"
-              options={[
-                { value: '', label: 'Mọi Band' },
-                { value: '450+', label: 'Band 450+' },
-                { value: '650+', label: 'Band 650+' },
-                { value: '800+', label: 'Band 800+' },
-              ]}
-            />
-            <PhationSelect
               value={cefr}
               onChange={(v) => setCefr(String(v))}
               ariaLabel="Chọn cấp độ"
               align="right"
-              className="w-full lg:w-36"
+              className="w-full lg:w-44"
               options={[
                 { value: '', label: 'Mọi cấp độ' },
-                ...SHARED_CONSTANTS.cefrLevels.map((lvl) => ({ value: lvl, label: lvl })),
+                ...SHARED_CONSTANTS.cefrLevels.map((lvl) => ({
+                  value: lvl,
+                  label: CEFR_LABELS[lvl] || lvl,
+                })),
               ]}
             />
           </div>
@@ -243,7 +235,6 @@ export function TopicVocabPanel() {
             variant="secondary"
             onClick={() => {
               setTopicId('');
-              setBand('');
               setCefr('');
               setQuery('');
               setUnlearnedOnly(false);
@@ -265,21 +256,7 @@ export function TopicVocabPanel() {
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-extrabold text-base text-[#14161a]">{item.word}</span>
-                        <span
-                          className={`text-[10.5px] font-mono font-bold px-1.5 py-0.5 rounded border ${bandBadgeClass(
-                            item.targetBand
-                          )}`}
-                        >
-                          {item.targetBand}
-                        </span>
-                        {item.cefrLevel && (
-                          <span className="text-[10.5px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#f2f3f5] text-[#525866]">
-                            {item.cefrLevel}
-                          </span>
-                        )}
-                      </div>
+                      <div className="font-extrabold text-base text-[#14161a]">{item.word}</div>
                       <div className="text-xs text-[#6e7687] font-mono mt-0.5">
                         {item.partOfSpeech} {item.ipa}
                       </div>
@@ -294,8 +271,6 @@ export function TopicVocabPanel() {
                       <Volume2 className="w-4 h-4" />
                     </button>
                   </div>
-
-                  <div className="text-[11px] font-semibold text-[#1849a9]">{item.topicTitleVi}</div>
 
                   <p className="text-sm font-semibold text-[#14161a]">{item.meaningVi}</p>
 

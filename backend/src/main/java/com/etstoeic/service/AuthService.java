@@ -8,6 +8,7 @@ import com.etstoeic.repository.PasswordResetTokenRepository;
 import com.etstoeic.repository.UserRepository;
 import com.etstoeic.security.JwtService;
 import io.jsonwebtoken.Claims;
+import jakarta.persistence.EntityManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +36,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final MediaStorageService mediaStorageService;
     private final EmailService emailService;
+    private final EntityManager entityManager;
 
     public AuthService(
             UserRepository userRepository,
@@ -42,7 +44,8 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             MediaStorageService mediaStorageService,
-            EmailService emailService
+            EmailService emailService,
+            EntityManager entityManager
     ) {
         this.userRepository = userRepository;
         this.resetTokenRepository = resetTokenRepository;
@@ -50,10 +53,11 @@ public class AuthService {
         this.jwtService = jwtService;
         this.mediaStorageService = mediaStorageService;
         this.emailService = emailService;
+        this.entityManager = entityManager;
     }
 
     @Transactional
-    public AuthResponse register(RegisterRequest req) {
+    public AuthResponse register(RegisterRequest req, String guestToken) {
         String email = req.email().trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw AppException.conflict("Email này đã được đăng ký");
@@ -66,10 +70,12 @@ public class AuthService {
         user.setTargetScore(req.targetScore() != null ? req.targetScore() : 750);
         user.setEnabled(true);
         user = userRepository.save(user);
+        claimGuestData(user.getId(), guestToken);
         return issueTokens(user);
     }
 
-    public AuthResponse login(LoginRequest req) {
+    @Transactional
+    public AuthResponse login(LoginRequest req, String guestToken) {
         User user = userRepository.findByEmailIgnoreCase(req.email().trim())
                 .orElseThrow(() -> AppException.unauthorized("Email hoặc mật khẩu không đúng"));
         if (!user.isEnabled()) {
@@ -78,10 +84,12 @@ public class AuthService {
         if (!passwordEncoder.matches(req.password(), user.getPasswordHash())) {
             throw AppException.unauthorized("Email hoặc mật khẩu không đúng");
         }
+        claimGuestData(user.getId(), guestToken);
         return issueTokens(user);
     }
 
-    public AuthResponse refresh(RefreshRequest req) {
+    @Transactional
+    public AuthResponse refresh(RefreshRequest req, String guestToken) {
         try {
             Claims claims = jwtService.parseToken(req.refreshToken());
             if (!"refresh".equals(claims.get("type", String.class))) {
@@ -93,6 +101,7 @@ public class AuthService {
             if (!user.isEnabled()) {
                 throw AppException.forbidden("Tài khoản đã bị vô hiệu hóa");
             }
+            claimGuestData(user.getId(), guestToken);
             return issueTokens(user);
         } catch (AppException ex) {
             throw ex;
@@ -101,10 +110,90 @@ public class AuthService {
         }
     }
 
-    public UserDto getProfile(Long userId) {
+    @Transactional
+    public UserDto getProfile(Long userId, String guestToken) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
+        claimGuestData(user.getId(), guestToken);
         return toDto(user);
+    }
+
+    @Transactional
+    public void claimGuestData(Long userId, String guestToken) {
+        if (userId == null || guestToken == null || guestToken.isBlank()) {
+            return;
+        }
+        String gt = guestToken.trim();
+
+        entityManager.createNativeQuery("""
+                UPDATE exam_attempts
+                   SET user_id = :uid
+                 WHERE user_id IS NULL AND guest_token = :gt
+                """)
+                .setParameter("uid", userId)
+                .setParameter("gt", gt)
+                .executeUpdate();
+
+        entityManager.createNativeQuery("""
+                UPDATE user_dictation_progress p
+                   SET user_id = :uid, guest_token = NULL
+                 WHERE p.user_id IS NULL AND p.guest_token = :gt
+                   AND NOT EXISTS (
+                       SELECT 1 FROM user_dictation_progress u
+                        WHERE u.user_id = :uid AND u.segment_id = p.segment_id AND u.mode = p.mode
+                   )
+                """)
+                .setParameter("uid", userId)
+                .setParameter("gt", gt)
+                .executeUpdate();
+
+        entityManager.createNativeQuery("""
+                UPDATE user_grammar_progress p
+                   SET user_id = :uid, guest_token = NULL
+                 WHERE p.user_id IS NULL AND p.guest_token = :gt
+                   AND NOT EXISTS (
+                       SELECT 1 FROM user_grammar_progress u
+                        WHERE u.user_id = :uid AND u.lesson_id = p.lesson_id
+                   )
+                """)
+                .setParameter("uid", userId)
+                .setParameter("gt", gt)
+                .executeUpdate();
+
+        entityManager.createNativeQuery("""
+                UPDATE user_topic_vocab_progress p
+                   SET user_id = :uid, guest_token = NULL
+                 WHERE p.user_id IS NULL AND p.guest_token = :gt
+                   AND NOT EXISTS (
+                       SELECT 1 FROM user_topic_vocab_progress u
+                        WHERE u.user_id = :uid AND u.topic_vocab_id = p.topic_vocab_id
+                   )
+                """)
+                .setParameter("uid", userId)
+                .setParameter("gt", gt)
+                .executeUpdate();
+
+        entityManager.createNativeQuery("""
+                UPDATE user_toeic_grammar_progress p
+                   SET user_id = :uid, guest_token = NULL
+                 WHERE p.user_id IS NULL AND p.guest_token = :gt
+                   AND NOT EXISTS (
+                       SELECT 1 FROM user_toeic_grammar_progress u
+                        WHERE u.user_id = :uid AND u.item_type = p.item_type AND u.item_key = p.item_key
+                   )
+                """)
+                .setParameter("uid", userId)
+                .setParameter("gt", gt)
+                .executeUpdate();
+
+        entityManager.createNativeQuery("""
+                UPDATE user_notes
+                   SET user_id = :uid, guest_token = NULL
+                 WHERE user_id IS NULL AND guest_token = :gt
+                """)
+                .setParameter("uid", userId)
+                .setParameter("gt", gt)
+                .executeUpdate();
     }
 
     @Transactional

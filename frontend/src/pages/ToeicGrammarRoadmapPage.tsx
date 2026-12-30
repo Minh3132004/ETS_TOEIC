@@ -50,6 +50,117 @@ function bandClass(band: string): string {
   return 'bg-[#f5f3ff] text-[#6d28d9] border-[#ddd6fe]';
 }
 
+function renderHighlightedSlots(text: string) {
+  const parts = text.split(/(\[[^\]]+\])/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('[') && part.endsWith(']')) {
+      return (
+        <span
+          key={idx}
+          className="inline-block px-1.5 py-0.5 mx-0.5 rounded-md bg-[#eef4ff] border border-[#c7d7fe] text-[#1849a9] font-bold text-[12px]"
+        >
+          {part.slice(1, -1)}
+        </span>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function FormulaBreakdown({ formula, variant = 'rule' }: { formula: string; variant?: 'hero' | 'rule' }) {
+  const items = formula
+    .split(/\s*\|\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (items.length === 0) return null;
+
+  const isCompactGrid =
+    items.length >= 2 && items.every((item) => item.length <= 68);
+
+  return (
+    <div
+      className={
+        variant === 'hero'
+          ? 'rounded-2xl bg-[#f7f9fc] border border-[#e3e8f2] p-3.5 sm:p-4 space-y-2.5'
+          : 'rounded-xl bg-[#fafafa] border border-[#eceef2] p-3 space-y-2'
+      }
+    >
+      {variant === 'hero' && (
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#1849a9]">
+          Công thức cốt lõi
+        </div>
+      )}
+
+      <div className={isCompactGrid ? 'grid grid-cols-1 sm:grid-cols-2 gap-2' : 'space-y-2'}>
+        {items.map((raw, idx) => {
+          const isWarning = /^KHÔNG\b/i.test(raw);
+          const arrowIdx = raw.indexOf('→');
+          const hasArrow = arrowIdx > 0 && raw.indexOf('→', arrowIdx + 1) === -1;
+
+          // Detect leading Vietnamese label like "Loại 1:", "dấu hiệu:", "số ít:", "bị động:"
+          const colonMatch = !hasArrow ? raw.match(/^([^:]{2,34}):\s+(.+)$/) : null;
+
+          if (isWarning) {
+            return (
+              <div
+                key={idx}
+                className="flex items-start gap-2 px-3 py-2 rounded-xl bg-[#fdecec] border border-[#f5b4b0] text-xs sm:text-[13px] text-[#991b1b] font-semibold leading-snug"
+              >
+                <span className="shrink-0 font-bold">✗</span>
+                <span>{renderHighlightedSlots(raw)}</span>
+              </div>
+            );
+          }
+
+          if (hasArrow) {
+            const left = raw.slice(0, arrowIdx).trim();
+            const right = raw.slice(arrowIdx + 1).trim();
+            return (
+              <div
+                key={idx}
+                className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 px-3 py-2 rounded-xl bg-white border border-[#e6e7eb] text-xs sm:text-[13px] leading-snug"
+              >
+                <span className="text-[#272b33] font-medium">{renderHighlightedSlots(left)}</span>
+                <span className="inline-flex items-center gap-1.5 shrink-0">
+                  <ArrowRight className="w-3.5 h-3.5 text-[#9aa2b1]" />
+                  <span className="px-2 py-0.5 rounded-lg bg-[#eef4ff] text-[#1849a9] font-bold">
+                    {renderHighlightedSlots(right)}
+                  </span>
+                </span>
+              </div>
+            );
+          }
+
+          if (colonMatch) {
+            return (
+              <div
+                key={idx}
+                className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-3 py-2 rounded-xl bg-white border border-[#e6e7eb] text-xs sm:text-[13px] leading-snug"
+              >
+                <span className="px-2 py-0.5 rounded-md bg-[#f2f3f5] text-[#14161a] font-bold text-[11.5px] shrink-0">
+                  {colonMatch[1]}
+                </span>
+                <span className="text-[#1849a9] font-semibold">{renderHighlightedSlots(colonMatch[2])}</span>
+              </div>
+            );
+          }
+
+          return (
+            <div
+              key={idx}
+              className="flex items-start gap-2 px-3 py-2 rounded-xl bg-white border border-[#e6e7eb] text-xs sm:text-[13px] font-semibold text-[#14161a] leading-snug"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1849a9] mt-1.5 shrink-0" />
+              <span>{renderHighlightedSlots(raw)}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /* ============================================================================
    1. Roadmap Catalog (Embedded inside GrammarPage under "Lộ trình TOEIC")
    ============================================================================ */
@@ -528,11 +639,7 @@ export function ToeicGrammarLessonPage() {
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a] leading-tight">{lesson.title}</h1>
         {lesson.tagline && <p className="text-sm text-[#525866] leading-relaxed">{lesson.tagline}</p>}
 
-        {lesson.ruleFormula && (
-          <div className="p-3.5 rounded-xl bg-[#eef4ff] border border-[#c7d7fe] font-mono text-xs sm:text-sm font-semibold text-[#1849a9] leading-relaxed">
-            {lesson.ruleFormula}
-          </div>
-        )}
+        {lesson.ruleFormula && <FormulaBreakdown formula={lesson.ruleFormula} variant="hero" />}
       </header>
 
       {/* 4 Interactive Stage Tabs */}
@@ -578,11 +685,7 @@ export function ToeicGrammarLessonPage() {
               <div key={idx} className="bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xs">
                 <div className="space-y-2">
                   <h2 className="text-base sm:text-lg font-extrabold text-[#14161a]">{rule.title}</h2>
-                  {rule.formula && (
-                    <div className="px-3.5 py-2 rounded-xl bg-[#fafafa] border-l-4 border-[#1849a9] font-mono text-xs sm:text-[13px] font-semibold text-[#1849a9]">
-                      {rule.formula}
-                    </div>
-                  )}
+                  {rule.formula && <FormulaBreakdown formula={rule.formula} variant="rule" />}
                   {rule.explanation && <p className="text-sm text-[#2c313c] leading-relaxed">{rule.explanation}</p>}
                 </div>
 

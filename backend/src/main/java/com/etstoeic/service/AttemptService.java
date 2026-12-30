@@ -318,7 +318,7 @@ public class AttemptService {
         ).stream().collect(Collectors.toMap(ExamTest::getId, Function.identity()));
 
         return attempts.stream()
-                .filter(a -> testMap.containsKey(a.getTestId()))
+                .filter(a -> "SUBMITTED".equals(a.getStatus()) && testMap.containsKey(a.getTestId()))
                 .map(a -> toSummary(a, testMap.get(a.getTestId())))
                 .toList();
     }

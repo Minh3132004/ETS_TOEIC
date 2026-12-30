@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'motion/react';
 import { Navbar } from '@/components/Navbar';
+import { FloatingNotesWidget } from '@/components/FloatingNotesWidget';
 import { ToastStack } from '@/motion/PhationPrimitives';
 import { HomePage } from '@/pages/HomePage';
 import { TestsPage } from '@/pages/TestsPage';
@@ -54,6 +55,7 @@ function AppShell() {
           <Route path="/auth" element={<AuthPage />} />
         </Routes>
       </main>
+      <FloatingNotesWidget />
     </div>
   );
 }

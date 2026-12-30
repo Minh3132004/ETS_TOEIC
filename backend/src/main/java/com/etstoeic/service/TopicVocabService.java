@@ -180,7 +180,7 @@ public class TopicVocabService {
             if (tv.getMnemonicTip() != null && !tv.getMnemonicTip().isBlank()) {
                 uv.setToeicTip(tv.getMnemonicTip());
             } else {
-                uv.setToeicTip("Chủ đề: " + tv.getTopicTitleVi() + " · Band " + tv.getTargetBand());
+                uv.setToeicTip("Chủ đề: " + tv.getTopicTitleVi() + (tv.getCefrLevel() != null && !tv.getCefrLevel().isBlank() ? " · " + tv.getCefrLevel() : ""));
             }
             toSave.add(uv);
             existing.add(key);

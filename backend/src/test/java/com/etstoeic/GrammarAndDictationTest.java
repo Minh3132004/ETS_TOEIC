@@ -78,6 +78,9 @@ class GrammarAndDictationTest {
         JsonNode vocabArr = om.readTree(Files.readString(vocabPath));
         assertTrue(vocabArr.isArray());
         assertEquals(2245, vocabArr.size());
+        for (JsonNode v : vocabArr) {
+            assertFalse(v.path("cefrLevel").asText("").isBlank(), "Every topic vocab entry must have CEFR level");
+        }
 
         Path roadmapPath = Path.of("../shared/config/toeic-grammar-roadmap.json").toAbsolutePath().normalize();
         assertTrue(Files.exists(roadmapPath), "Grammar roadmap JSON must exist at " + roadmapPath);

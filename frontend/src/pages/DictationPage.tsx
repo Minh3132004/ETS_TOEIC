@@ -408,8 +408,6 @@ function DictationStudioView({ slug }: { slug: string }) {
     setShowAnswer(false);
     setLastAccuracy(null);
     setDiffWords([]);
-    setCurrentTime(0);
-    setDuration(0);
     blankInputRefs.current = [];
   }, [current?.id, effectiveMode, expectedBlanks.length]);
 
@@ -418,35 +416,59 @@ function DictationStudioView({ slug }: { slug: string }) {
   }, [activePart, uncompletedOnly]);
 
   const audioSrc = resolveMediaUrl(current?.audioUrl);
+  const autoPlayRef = useRef(autoPlay);
+  const rateRef = useRef(rate);
+  useEffect(() => {
+    autoPlayRef.current = autoPlay;
+  }, [autoPlay]);
+  useEffect(() => {
+    rateRef.current = rate;
+    if (audioRef.current) {
+      audioRef.current.playbackRate = rate;
+    }
+  }, [rate]);
 
   const playFromStart = useCallback(() => {
     const el = audioRef.current;
     if (!el || !audioSrc) return;
     el.currentTime = 0;
-    el.playbackRate = rate;
-    el.play().catch(() => {});
-  }, [audioSrc, rate]);
+    el.playbackRate = rateRef.current;
+    el.play().catch(() => setPlaying(false));
+  }, [audioSrc]);
 
-  // Auto-play on segment switch if enabled
+  // Load new segment audio cleanly on the persistent <audio> element & auto-play if enabled
   useEffect(() => {
     const el = audioRef.current;
-    if (!el || !audioSrc) return;
-    el.playbackRate = rate;
-    if (autoPlay) {
-      el.currentTime = 0;
-      el.play().catch(() => {});
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    if (!el) return;
+    el.pause();
+    if (!audioSrc) {
+      el.removeAttribute('src');
+      el.load();
+      return;
     }
-  }, [audioSrc, autoPlay, rate]);
-
-  useEffect(() => {
-    if (audioRef.current) audioRef.current.playbackRate = rate;
-  }, [rate]);
+    el.src = audioSrc;
+    el.load();
+    el.playbackRate = rateRef.current;
+    if (autoPlayRef.current) {
+      const p = el.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => setPlaying(false));
+      }
+    }
+  }, [audioSrc]);
 
   const togglePlay = useCallback(() => {
     const el = audioRef.current;
     if (!el || !audioSrc) return;
-    if (el.paused) el.play().catch(() => {});
-    else el.pause();
+    if (el.paused) {
+      el.playbackRate = rateRef.current;
+      el.play().catch(() => setPlaying(false));
+    } else {
+      el.pause();
+    }
   }, [audioSrc]);
 
   const goNext = useCallback(() => {
@@ -650,6 +672,22 @@ function DictationStudioView({ slug }: { slug: string }) {
         }))}
       />
 
+      {/* Persistent single <audio> element outside AnimatePresence so segment transitions never desync play/pause */}
+      <audio
+        ref={audioRef}
+        loop={loop}
+        preload="auto"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => {
+          if (!loop) setPlaying(false);
+        }}
+        onError={() => setPlaying(false)}
+        onAbort={() => setPlaying(false)}
+        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+      />
+
       {!current ? (
         <div className="bg-white border border-[#e6e7eb] rounded-2xl p-12 text-center space-y-3">
           <CheckCircle2 className="w-10 h-10 text-[#147a4c] mx-auto" />
@@ -691,14 +729,6 @@ function DictationStudioView({ slug }: { slug: string }) {
                         ? `Câu ${current.questionStart}`
                         : `Câu ${current.questionStart}–${current.questionEnd}`}
                     </span>
-                    {current.label && (
-                      <span className="px-2.5 py-1 rounded-lg bg-[#eef4ff] text-[#1849a9] text-xs font-bold">
-                        {current.label}
-                      </span>
-                    )}
-                    <span className="text-xs font-mono text-[#6e7687] tabular-nums">
-                      #{currentIdx + 1}/{segments.length}
-                    </span>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -713,20 +743,6 @@ function DictationStudioView({ slug }: { slug: string }) {
 
                 {/* Audio Controls Bar */}
                 <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] p-3.5 space-y-3">
-                  <audio
-                    ref={audioRef}
-                    src={audioSrc || undefined}
-                    loop={loop}
-                    preload="auto"
-                    onPlay={() => setPlaying(true)}
-                    onPause={() => setPlaying(false)}
-                    onEnded={() => {
-                      if (!loop) setPlaying(false);
-                    }}
-                    onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                    onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
-                  />
-
                   <div className="flex flex-wrap items-center gap-2.5">
                     <motion.button
                       type="button"
@@ -794,9 +810,6 @@ function DictationStudioView({ slug }: { slug: string }) {
                         Tự phát
                       </button>
                     </div>
-                  </div>
-                  <div className="text-[11px] text-[#6e7687] hidden sm:flex items-center justify-between">
-                    <span>Phím tắt: Ctrl + Space (hoặc Alt + R) nghe lại · Alt + ←/→ chuyển câu · Enter kiểm tra</span>
                   </div>
                 </div>
 

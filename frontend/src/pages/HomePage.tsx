@@ -1,10 +1,9 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BookMarked, BookOpen, Headphones, Trophy } from 'lucide-react';
+import { ArrowRight, Trophy } from 'lucide-react';
 import { api } from '@/api/client';
 import {
   DigitRoll,
-  PhationButton,
   SpotlightCard,
   StaggerItem,
 } from '@/motion/PhationPrimitives';
@@ -18,8 +17,6 @@ const CEFR_TOEIC_ROWS = [
 ];
 
 export function HomePage() {
-  const navigate = useNavigate();
-
   const { data: collections = [], isLoading } = useQuery({
     queryKey: ['collections'],
     queryFn: api.getCollections,
@@ -30,36 +27,13 @@ export function HomePage() {
     queryFn: api.getAnalytics,
   });
 
-  const totalTests = collections.reduce((s, c) => s + c.testCount, 0);
   const hasHistory = Boolean(analytics && analytics.totalAttempts > 0);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8">
-      {/* Direct Action Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">
-          Luyện thi TOEIC
-        </h1>
-
-        <div className="grid grid-cols-2 sm:flex flex-wrap items-center gap-2.5">
-          <PhationButton variant="primary" onClick={() => navigate('/tests')}>
-            <span>Kho {totalTests || 85} đề</span>
-            <ArrowRight className="w-4 h-4" />
-          </PhationButton>
-          <PhationButton variant="secondary" onClick={() => navigate('/dictation')}>
-            <Headphones className="w-4 h-4 text-[#1849a9]" />
-            <span>Nghe chép</span>
-          </PhationButton>
-          <PhationButton variant="secondary" onClick={() => navigate('/grammar')}>
-            <BookMarked className="w-4 h-4 text-[#1849a9]" />
-            <span>Ngữ pháp</span>
-          </PhationButton>
-          <PhationButton variant="secondary" onClick={() => navigate('/vocabulary')}>
-            <BookOpen className="w-4 h-4 text-[#525866]" />
-            <span>Từ vựng</span>
-          </PhationButton>
-        </div>
-      </div>
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">
+        Luyện thi TOEIC
+      </h1>
 
       {/* Real User Progress Strip — only shown if user has actually taken a test */}
       {hasHistory && analytics && (

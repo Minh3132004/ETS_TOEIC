@@ -23,38 +23,77 @@ import {
   TopicVocabOverviewDto,
   TestSummaryDto,
   UserDto,
+  UserNoteDto,
   UserVocabDto,
   VocabEntryDto,
   VocabStatsDto,
 } from '@/types';
 
-async function tryRefreshToken(): Promise<string | null> {
-  const { refreshToken, setSession, logout } = useAuthStore.getState();
-  if (!refreshToken) return null;
+function isJwtExpiringSoon(token: string, bufferSeconds = 60): boolean {
   try {
-    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
-    });
-    if (!res.ok) {
-      logout();
-      return null;
-    }
-    const json: ApiResponse<AuthResponse> = await res.json();
-    if (json.success && json.data) {
-      setSession(json.data.accessToken, json.data.refreshToken, json.data.user);
-      return json.data.accessToken;
-    }
-    logout();
-    return null;
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+    const payload = JSON.parse(atob(base64 + pad)) as { exp?: number };
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp * 1000 <= Date.now() + bufferSeconds * 1000;
   } catch {
-    return null;
+    return false;
   }
 }
 
+let refreshPromise: Promise<string | null> | null = null;
+
+async function tryRefreshToken(): Promise<string | null> {
+  if (refreshPromise) return refreshPromise;
+  const { refreshToken, guestToken, setSession, logout } = useAuthStore.getState();
+  if (!refreshToken) return null;
+
+  refreshPromise = (async () => {
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (guestToken) headers['X-Guest-Token'] = guestToken;
+      const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ refreshToken }),
+      });
+      if (!res.ok) {
+        logout();
+        return null;
+      }
+      const json: ApiResponse<AuthResponse> = await res.json();
+      if (json.success && json.data) {
+        setSession(json.data.accessToken, json.data.refreshToken, json.data.user);
+        return json.data.accessToken;
+      }
+      logout();
+      return null;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+}
+
 export async function apiRequest<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
-  const { accessToken, guestToken } = useAuthStore.getState();
+  let { accessToken, refreshToken, guestToken } = useAuthStore.getState();
+
+  // Proactively refresh expired/near-expiry access token BEFORE calling public/optional-auth endpoints
+  // (e.g. /attempts, /analytics, /dictation, /grammar) so logged-in users never silently downgrade to guest!
+  if (retry && accessToken && refreshToken && !path.startsWith('/auth/refresh') && isJwtExpiringSoon(accessToken)) {
+    const refreshed = await tryRefreshToken();
+    if (refreshed) {
+      accessToken = refreshed;
+    } else {
+      accessToken = useAuthStore.getState().accessToken;
+    }
+  }
+
   const headers = new Headers(init.headers);
   if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
@@ -267,6 +306,32 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+
+  // Global Floating Notes Notebook
+  getNotes: (q?: string) => {
+    const qs = q ? `?q=${encodeURIComponent(q)}` : '';
+    return apiRequest<UserNoteDto[]>(`/notes${qs}`);
+  },
+  createNote: (body: {
+    title?: string;
+    content?: string;
+    color?: string;
+    pinned?: boolean;
+    pagePath?: string;
+    pageLabel?: string;
+  }) => apiRequest<UserNoteDto>('/notes', { method: 'POST', body: JSON.stringify(body) }),
+  updateNote: (
+    id: number,
+    body: {
+      title?: string;
+      content?: string;
+      color?: string;
+      pinned?: boolean;
+      pagePath?: string;
+      pageLabel?: string;
+    }
+  ) => apiRequest<UserNoteDto>(`/notes/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteNote: (id: number) => apiRequest<void>(`/notes/${id}`, { method: 'DELETE' }),
 
   // Analytics
   getAnalytics: () => apiRequest<AnalyticsOverviewDto>('/analytics/overview'),

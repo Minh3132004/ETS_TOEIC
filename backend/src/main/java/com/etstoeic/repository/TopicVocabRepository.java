@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface TopicVocabRepository extends JpaRepository<TopicVocab, Long> {
     List<TopicVocab> findAllByOrderByTopicOrderAscSortOrderAsc();
     Optional<TopicVocab> findBySourceId(String sourceId);
+    boolean existsByCefrLevelIsNullOrCefrLevel(String empty);
 }

@@ -19,18 +19,27 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ApiResponse<AuthResponse> register(@Valid @RequestBody RegisterRequest req) {
-        return ApiResponse.ok("Đăng ký thành công", authService.register(req));
+    public ApiResponse<AuthResponse> register(
+            @Valid @RequestBody RegisterRequest req,
+            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken
+    ) {
+        return ApiResponse.ok("Đăng ký thành công", authService.register(req, guestToken));
     }
 
     @PostMapping("/login")
-    public ApiResponse<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
-        return ApiResponse.ok("Đăng nhập thành công", authService.login(req));
+    public ApiResponse<AuthResponse> login(
+            @Valid @RequestBody LoginRequest req,
+            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken
+    ) {
+        return ApiResponse.ok("Đăng nhập thành công", authService.login(req, guestToken));
     }
 
     @PostMapping("/refresh")
-    public ApiResponse<AuthResponse> refresh(@Valid @RequestBody RefreshRequest req) {
-        return ApiResponse.ok(authService.refresh(req));
+    public ApiResponse<AuthResponse> refresh(
+            @Valid @RequestBody RefreshRequest req,
+            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken
+    ) {
+        return ApiResponse.ok(authService.refresh(req, guestToken));
     }
 
     @PostMapping("/forgot-password")
@@ -46,8 +55,11 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ApiResponse<UserDto> me(@AuthenticationPrincipal UserPrincipal user) {
-        return ApiResponse.ok(authService.getProfile(user.id()));
+    public ApiResponse<UserDto> me(
+            @AuthenticationPrincipal UserPrincipal user,
+            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken
+    ) {
+        return ApiResponse.ok(authService.getProfile(user.id(), guestToken));
     }
 
     @PutMapping("/me")
