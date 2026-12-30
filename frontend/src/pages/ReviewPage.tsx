@@ -1,0 +1,451 @@
+import { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Flag,
+  Languages,
+  Sparkles,
+  XCircle,
+} from 'lucide-react';
+import { api } from '@/api/client';
+import { getPartMeta, getScoreBand, resolveMediaUrl } from '@/config/shared';
+import { GroupReviewDto, QuestionReviewDto } from '@/types';
+import { AudioPlayer } from '@/components/AudioPlayer';
+import { VocabCardTable } from '@/components/VocabCardTable';
+import { DigitRoll, PhationButton, SegmentedPill, StaggerItem } from '@/motion/PhationPrimitives';
+
+function formatElapsed(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m} phút ${s} giây`;
+}
+
+export function ReviewPage() {
+  const { attemptId } = useParams();
+  const id = Number(attemptId);
+
+  const [statusFilter, setStatusFilter] = useState<'all' | 'wrong' | 'correct' | 'blank' | 'flagged'>('all');
+  const [partFilter, setPartFilter] = useState<number>(0);
+  const [showVi, setShowVi] = useState(true);
+  const [openVocab, setOpenVocab] = useState<Set<number>>(new Set());
+
+  const { data: review, isLoading, error } = useQuery({
+    queryKey: ['attempt-review', id],
+    queryFn: () => api.getAttemptReview(id),
+    enabled: Number.isFinite(id),
+  });
+
+  const groupMap = useMemo(() => {
+    const m = new Map<number, GroupReviewDto>();
+    review?.groups.forEach((g) => m.set(g.id, g));
+    return m;
+  }, [review]);
+
+  const filteredQuestions = useMemo(() => {
+    if (!review) return [];
+    return review.questions.filter((q) => {
+      if (partFilter !== 0 && q.partNumber !== partFilter) return false;
+      if (statusFilter === 'wrong') return Boolean(q.selectedAnswer) && !q.isCorrect;
+      if (statusFilter === 'correct') return Boolean(q.isCorrect);
+      if (statusFilter === 'blank') return !q.selectedAnswer;
+      if (statusFilter === 'flagged') return q.flagged;
+      return true;
+    });
+  }, [review, partFilter, statusFilter]);
+
+  const toggleVocab = (qn: number) => {
+    setOpenVocab((prev) => {
+      const next = new Set(prev);
+      if (next.has(qn)) next.delete(qn);
+      else next.add(qn);
+      return next;
+    });
+  };
+
+  if (isLoading) {
+    return <div className="max-w-7xl mx-auto px-4 py-16 text-center text-slate-600">Đang tải báo cáo chi tiết...</div>;
+  }
+  if (error || !review) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+        <p className="text-red-600 font-semibold">{(error as Error)?.message || 'Không tìm thấy bài làm'}</p>
+        <Link to="/tests" className="text-blue-700 font-semibold hover:underline">
+          ← Quay lại kho đề
+        </Link>
+      </div>
+    );
+  }
+
+  const { attempt, test } = review;
+  const band = getScoreBand(attempt.totalScore);
+  const accuracy =
+    attempt.totalQuestions > 0 ? Math.round((attempt.totalCorrect / attempt.totalQuestions) * 1000) / 10 : 0;
+  const wrongCount = review.questions.filter((q) => q.selectedAnswer && !q.isCorrect).length;
+  const blankCount = review.questions.filter((q) => !q.selectedAnswer).length;
+  const flaggedCount = review.questions.filter((q) => q.flagged).length;
+
+  // Track which group banner has already been rendered in this filtered list
+  const renderedGroups = new Set<number>();
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          to="/tests"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-blue-700"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Quay lại kho đề</span>
+        </Link>
+        <div className="flex items-center gap-2">
+          <PhationButton variant="secondary" size="sm" onClick={() => setShowVi((v) => !v)}>
+            <Languages className="w-4 h-4" />
+            <span>{showVi ? 'Ẩn dịch song ngữ' : 'Hiện dịch song ngữ'}</span>
+          </PhationButton>
+          <Link to="/analytics">
+            <PhationButton variant="primary" size="sm">
+              Xem biểu đồ tiến bộ
+            </PhationButton>
+          </Link>
+        </div>
+      </div>
+
+      {/* Score Summary Card */}
+      <StaggerItem index={0}>
+        <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">
+                  {attempt.mode === 'FULL_TEST' ? 'FULL TEST' : 'PRACTICE'}
+                </span>
+                <span
+                  style={{ backgroundColor: `${band.color}18`, color: band.color }}
+                  className="text-xs font-bold px-2.5 py-1 rounded-lg"
+                >
+                  {band.level} · {band.label}
+                </span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{test.title}</h1>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" /> Thời gian: {formatElapsed(attempt.elapsedSeconds)}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  Đúng {attempt.totalCorrect}/{attempt.totalQuestions} câu ({accuracy}%)
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+              <div className="rounded-2xl bg-gradient-to-br from-blue-700 to-blue-800 text-white p-4 text-center min-w-[110px]">
+                <div className="text-[11px] font-semibold text-blue-100 uppercase">Tổng điểm</div>
+                <div className="text-3xl sm:text-4xl font-extrabold mt-1">
+                  <DigitRoll value={attempt.totalScore} />
+                </div>
+                <div className="text-[11px] text-blue-200">/ 990</div>
+              </div>
+              <div className="rounded-2xl bg-sky-50 border border-sky-200/80 p-4 text-center min-w-[105px]">
+                <div className="text-[11px] font-bold text-sky-800 uppercase">Listening</div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-sky-900 mt-1">
+                  <DigitRoll value={attempt.listeningScore} />
+                </div>
+                <div className="text-[11px] text-sky-700 tabular-nums">{attempt.listeningCorrect} câu đúng</div>
+              </div>
+              <div className="rounded-2xl bg-indigo-50 border border-indigo-200/80 p-4 text-center min-w-[105px]">
+                <div className="text-[11px] font-bold text-indigo-800 uppercase">Reading</div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">
+                  <DigitRoll value={attempt.readingScore} />
+                </div>
+                <div className="text-[11px] text-indigo-700 tabular-nums">{attempt.readingCorrect} câu đúng</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Part Breakdown Bars */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-4 border-t border-slate-100">
+            {attempt.selectedParts.map((p) => {
+              const st = attempt.partBreakdown?.[String(p)] || { correct: 0, total: 0 };
+              const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPartFilter(partFilter === p ? 0 : p)}
+                  className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                    partFilter === p ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100/60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                    <span>Part {p}</span>
+                    <span className="tabular-nums text-blue-700">{pct}%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-slate-200 mt-2 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${pct >= 80 ? 'bg-emerald-500' : pct >= 55 ? 'bg-blue-600' : 'bg-amber-500'}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-1.5 tabular-nums">
+                    {st.correct}/{st.total} đúng
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </StaggerItem>
+
+      {/* Audio Replay */}
+      {attempt.selectedParts.some((p) => p <= 4) && (
+        <AudioPlayer audioFullUrl={test.audioFullUrl} audioPartUrls={test.audioPartUrls} allowSeek={true} />
+      )}
+
+      {/* Filter Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-3.5">
+        <SegmentedPill
+          layoutId="review-status-filter"
+          value={statusFilter}
+          onChange={setStatusFilter}
+          options={[
+            { value: 'all', label: 'Tất cả', badge: review.questions.length },
+            { value: 'wrong', label: 'Làm sai', badge: wrongCount },
+            { value: 'correct', label: 'Làm đúng', badge: attempt.totalCorrect },
+            { value: 'blank', label: 'Bỏ trống', badge: blankCount },
+            { value: 'flagged', label: 'Gắn cờ', badge: flaggedCount },
+          ]}
+        />
+
+        <select
+          value={partFilter}
+          onChange={(e) => setPartFilter(Number(e.target.value))}
+          className="text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 cursor-pointer"
+        >
+          <option value={0}>Tất cả các Part</option>
+          {attempt.selectedParts.map((p) => (
+            <option key={p} value={p}>
+              {getPartMeta(p)?.titleVi || `Part ${p}`}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Question-by-Question Deep Review */}
+      <div className="space-y-5">
+        {filteredQuestions.map((q: QuestionReviewDto) => {
+          const group = q.groupId ? groupMap.get(q.groupId) : undefined;
+          const showGroupHeader = group && !renderedGroups.has(group.id);
+          if (group && showGroupHeader) renderedGroups.add(group.id);
+
+          const optLetters = q.partNumber === 2 ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D'];
+          const enOptions =
+            q.partNumber <= 2 && Object.keys(q.transcriptOptionsEn || {}).length > 0
+              ? q.transcriptOptionsEn
+              : q.options;
+          const enStem = q.partNumber === 2 ? q.transcriptQuestionEn || q.questionText : q.questionText;
+          const qImg = resolveMediaUrl(q.imageUrl);
+          const gImg = resolveMediaUrl(group?.imageUrl);
+          const vocabExpanded = openVocab.has(q.questionNumber);
+
+          return (
+            <div key={q.questionNumber} className="space-y-3">
+              {showGroupHeader && group && (
+                <div className="bg-slate-900 text-slate-100 rounded-2xl p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+                    <span className="text-sm font-extrabold text-sky-300">
+                      {group.instruction || `Questions ${group.questionStart}–${group.questionEnd}`}
+                    </span>
+                    <span className="text-xs text-slate-400">
+                      {group.partNumber <= 4 ? 'Transcript hội thoại / bài nói song ngữ' : 'Bài đọc song ngữ'}
+                    </span>
+                  </div>
+
+                  {gImg && (
+                    <div className="bg-white rounded-xl p-3 flex justify-center">
+                      <img src={gImg} alt={`Graphic ${group.questionStart}-${group.questionEnd}`} className="max-h-72 object-contain" />
+                    </div>
+                  )}
+
+                  <div className={`grid gap-4 ${showVi && group.passageVi ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
+                    {group.passageEn && (
+                      <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 text-sm leading-7 text-slate-100 whitespace-pre-line">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-2">
+                          English {group.partNumber <= 4 ? 'Transcript' : 'Passage'}
+                        </div>
+                        {group.passageEn.replace(/\n---\n/g, '\n\n━━━━━━━━━━\n\n')}
+                      </div>
+                    )}
+                    {showVi && group.passageVi && (
+                      <div className="bg-blue-950/60 border border-blue-800/60 rounded-xl p-4 text-sm leading-7 text-blue-100 whitespace-pre-line">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-2">
+                          Dịch tiếng Việt
+                        </div>
+                        {group.passageVi}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div
+                className={`bg-white border rounded-2xl p-5 shadow-2xs ${
+                  q.isCorrect
+                    ? 'border-emerald-200'
+                    : q.selectedAnswer
+                    ? 'border-rose-200'
+                    : 'border-slate-200'
+                }`}
+              >
+                {/* Header Row */}
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 flex-1">
+                    <span
+                      className={`w-9 h-9 rounded-xl text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums ${
+                        q.isCorrect
+                          ? 'bg-emerald-600 text-white'
+                          : q.selectedAnswer
+                          ? 'bg-rose-600 text-white'
+                          : 'bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {q.questionNumber}
+                    </span>
+                    <div className="space-y-1">
+                      <div className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                        {enStem || `Câu ${q.questionNumber} (Part ${q.partNumber})`}
+                      </div>
+                      {showVi && q.questionTextVi && (
+                        <div className="text-sm text-blue-800 font-medium">{q.questionTextVi}</div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0 text-xs font-bold">
+                    {q.flagged && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">
+                        <Flag className="w-3.5 h-3.5" /> Gắn cờ
+                      </span>
+                    )}
+                    {q.isCorrect ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">
+                        <CheckCircle2 className="w-4 h-4" /> Chính xác ({q.correctAnswer})
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">
+                        <XCircle className="w-4 h-4" />
+                        {q.selectedAnswer ? `Chọn ${q.selectedAnswer} · Đúng: ${q.correctAnswer}` : `Chưa làm · Đúng: ${q.correctAnswer}`}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {qImg && (
+                  <div className="mt-3 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex justify-center">
+                    <img src={qImg} alt={`Photo Q${q.questionNumber}`} className="max-h-72 object-contain" />
+                  </div>
+                )}
+
+                {/* Bilingual Options */}
+                <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {optLetters.map((letter) => {
+                    const isAns = q.correctAnswer === letter;
+                    const isUserWrong = q.selectedAnswer === letter && !isAns;
+                    return (
+                      <div
+                        key={letter}
+                        className={`p-3 rounded-xl border text-sm flex items-start gap-2.5 ${
+                          isAns
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                            : isUserWrong
+                            ? 'bg-rose-50 border-rose-300 text-rose-950'
+                            : 'bg-slate-50/60 border-slate-200 text-slate-800'
+                        }`}
+                      >
+                        <span
+                          className={`w-6 h-6 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${
+                            isAns
+                              ? 'bg-emerald-600 text-white'
+                              : isUserWrong
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-slate-200 text-slate-700'
+                          }`}
+                        >
+                          {letter}
+                        </span>
+                        <div className="space-y-0.5">
+                          <div className="font-semibold leading-snug">{enOptions?.[letter] || `(${letter})`}</div>
+                          {showVi && q.optionsVi?.[letter] && (
+                            <div className="text-xs text-blue-900/90 leading-snug">{q.optionsVi[letter]}</div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* User personal note if present */}
+                {q.note && (
+                  <div className="mt-3 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                    <strong>Ghi chú của bạn:</strong> {q.note}
+                  </div>
+                )}
+
+                {/* Detailed Explanation */}
+                {q.explanationVi && (
+                  <div className="mt-4 p-4 rounded-xl bg-blue-50/60 border border-blue-200/70 text-sm text-slate-800 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-800 mb-1">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Giải thích & Dẫn chứng chi tiết</span>
+                    </div>
+                    <div className="whitespace-pre-line leading-relaxed text-[13.5px]">
+                      {q.explanationVi.split(/(\*\*.*?\*\*)/g).map((seg, i) =>
+                        seg.startsWith('**') && seg.endsWith('**') ? (
+                          <strong key={i} className="text-blue-950 block mt-1.5">
+                            {seg.slice(2, -2)}
+                          </strong>
+                        ) : (
+                          <span key={i}>{seg}</span>
+                        )
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Collapsible Vocabulary Table */}
+                {q.vocab && q.vocab.length > 0 && (
+                  <div className="mt-3">
+                    <button
+                      type="button"
+                      onClick={() => toggleVocab(q.questionNumber)}
+                      className="inline-flex items-center gap-2 text-xs font-bold text-blue-700 hover:text-blue-800 px-3 py-1.5 rounded-lg bg-blue-50/80 hover:bg-blue-100 cursor-pointer transition-colors"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>
+                        {vocabExpanded ? 'Thu gọn' : 'Xem'} {q.vocab.length} từ vựng trọng tâm & Mẹo TOEIC
+                      </span>
+                      {vocabExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
+                    {vocabExpanded && <VocabCardTable items={q.vocab} />}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        {filteredQuestions.length === 0 && (
+          <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500">
+            Không có câu hỏi nào khớp với bộ lọc hiện tại.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

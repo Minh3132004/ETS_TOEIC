@@ -1,0 +1,143 @@
+{
+  "version": "1.0.0",
+  "exam": {
+    "totalQuestions": 200,
+    "listeningQuestions": 100,
+    "readingQuestions": 100,
+    "fullTestDurationMinutes": 120,
+    "listeningDurationMinutes": 45,
+    "readingDurationMinutes": 75,
+    "minSectionScore": 5,
+    "maxSectionScore": 495,
+    "minTotalScore": 10,
+    "maxTotalScore": 990
+  },
+  "parts": [
+    {
+      "partNumber": 1,
+      "section": "LISTENING",
+      "code": "PART_1",
+      "title": "Part 1 · Photographs",
+      "titleVi": "Phần 1 · Mô tả tranh",
+      "descriptionVi": "Nghe 4 câu mô tả và chọn câu mô tả chính xác nhất hình ảnh.",
+      "questionStart": 1,
+      "questionEnd": 6,
+      "questionCount": 6,
+      "optionsCount": 4,
+      "recommendedMinutes": 5
+    },
+    {
+      "partNumber": 2,
+      "section": "LISTENING",
+      "code": "PART_2",
+      "title": "Part 2 · Question-Response",
+      "titleVi": "Phần 2 · Hỏi - Đáp",
+      "descriptionVi": "Nghe 1 câu hỏi/phát biểu và chọn câu phản hồi phù hợp nhất (A, B, C).",
+      "questionStart": 7,
+      "questionEnd": 31,
+      "questionCount": 25,
+      "optionsCount": 3,
+      "recommendedMinutes": 10
+    },
+    {
+      "partNumber": 3,
+      "section": "LISTENING",
+      "code": "PART_3",
+      "title": "Part 3 · Conversations",
+      "titleVi": "Phần 3 · Hội thoại ngắn",
+      "descriptionVi": "Nghe các đoạn hội thoại giữa 2–3 người và trả lời 3 câu hỏi cho mỗi đoạn.",
+      "questionStart": 32,
+      "questionEnd": 70,
+      "questionCount": 39,
+      "optionsCount": 4,
+      "recommendedMinutes": 17
+    },
+    {
+      "partNumber": 4,
+      "section": "LISTENING",
+      "code": "PART_4",
+      "title": "Part 4 · Talks",
+      "titleVi": "Phần 4 · Bài nói chuyện ngắn",
+      "descriptionVi": "Nghe bài nói của 1 người (thông báo, tin nhắn, giới thiệu) và trả lời 3 câu hỏi.",
+      "questionStart": 71,
+      "questionEnd": 100,
+      "questionCount": 30,
+      "optionsCount": 4,
+      "recommendedMinutes": 13
+    },
+    {
+      "partNumber": 5,
+      "section": "READING",
+      "code": "PART_5",
+      "title": "Part 5 · Incomplete Sentences",
+      "titleVi": "Phần 5 · Điền vào câu",
+      "descriptionVi": "Chọn từ/cụm từ đúng ngữ pháp và ngữ nghĩa để hoàn thành câu.",
+      "questionStart": 101,
+      "questionEnd": 130,
+      "questionCount": 30,
+      "optionsCount": 4,
+      "recommendedMinutes": 12
+    },
+    {
+      "partNumber": 6,
+      "section": "READING",
+      "code": "PART_6",
+      "title": "Part 6 · Text Completion",
+      "titleVi": "Phần 6 · Điền vào đoạn văn",
+      "descriptionVi": "Đọc 4 đoạn văn và điền từ/cụm từ hoặc câu phù hợp vào 4 chỗ trống mỗi đoạn.",
+      "questionStart": 131,
+      "questionEnd": 146,
+      "questionCount": 16,
+      "optionsCount": 4,
+      "recommendedMinutes": 8
+    },
+    {
+      "partNumber": 7,
+      "section": "READING",
+      "code": "PART_7",
+      "title": "Part 7 · Reading Comprehension",
+      "titleVi": "Phần 7 · Đọc hiểu",
+      "descriptionVi": "Đọc hiểu các đoạn đơn, đoạn kép và đoạn ba (email, thông báo, bài báo, tin nhắn).",
+      "questionStart": 147,
+      "questionEnd": 200,
+      "questionCount": 54,
+      "optionsCount": 4,
+      "recommendedMinutes": 55
+    }
+  ],
+  "scoreConversion": {
+    "listening": [
+      5, 5, 5, 5, 5, 5, 5, 10, 15, 20,
+      25, 30, 35, 40, 45, 50, 55, 60, 65, 70,
+      75, 80, 85, 90, 95, 100, 105, 110, 115, 120,
+      125, 130, 135, 140, 145, 150, 155, 160, 165, 170,
+      175, 180, 185, 190, 195, 200, 205, 210, 215, 220,
+      225, 230, 235, 240, 245, 250, 255, 260, 265, 270,
+      275, 280, 285, 290, 295, 300, 305, 310, 315, 320,
+      325, 330, 335, 340, 345, 350, 355, 360, 365, 370,
+      375, 380, 385, 395, 400, 405, 410, 415, 420, 425,
+      430, 435, 445, 450, 455, 465, 475, 485, 490, 495,
+      495
+    ],
+    "reading": [
+      5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
+      10, 15, 20, 25, 30, 35, 40, 45, 50, 55,
+      60, 65, 70, 75, 80, 85, 90, 95, 100, 105,
+      110, 115, 120, 125, 130, 135, 140, 145, 150, 155,
+      160, 165, 170, 175, 180, 185, 190, 195, 200, 205,
+      210, 215, 220, 225, 230, 235, 240, 245, 250, 255,
+      260, 265, 270, 275, 280, 285, 290, 295, 300, 305,
+      310, 315, 320, 325, 330, 335, 340, 345, 350, 355,
+      360, 365, 370, 375, 380, 385, 390, 395, 400, 405,
+      415, 420, 425, 430, 440, 450, 460, 470, 480, 490,
+      495
+    ]
+  },
+  "scoreBands": [
+    { "min": 905, "max": 990, "level": "C1+", "label": "Thành thạo quốc tế", "color": "#059669" },
+    { "min": 785, "max": 900, "level": "B2+", "label": "Làm việc chuyên nghiệp", "color": "#0284c7" },
+    { "min": 605, "max": 780, "level": "B1-B2", "label": "Giao tiếp công sở tốt", "color": "#2563eb" },
+    { "min": 405, "max": 600, "level": "A2-B1", "label": "Cơ bản - Trung cấp", "color": "#d97706" },
+    { "min": 10, "max": 400, "level": "A1-A2", "label": "Nền tảng", "color": "#dc2626" }
+  ]
+}

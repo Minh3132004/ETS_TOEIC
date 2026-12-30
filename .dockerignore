@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+data/
+frontend/node_modules/
+frontend/dist/
+backend/target/
+ingestion/
+*.log
+*.md

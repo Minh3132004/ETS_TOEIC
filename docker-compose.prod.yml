@@ -1,0 +1,11 @@
+# Production override for shared VPS hosting (connects ets-toeic-caddy to alumnect_default
+# so the host's main Caddy on ports 80/443 can reverse_proxy to ets-toeic-caddy:80 seamlessly).
+services:
+  caddy:
+    networks:
+      - ets_toeic_net
+      - alumnect_default
+
+networks:
+  alumnect_default:
+    external: true

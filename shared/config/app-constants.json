@@ -1,0 +1,46 @@
+{
+  "appName": "ETS TOEIC Studio",
+  "appTagline": "Luyện thi ETS TOEIC 2019–2027 chuẩn cấu trúc, chấm điểm 990 & học sâu song ngữ",
+  "apiPrefix": "/api/v1",
+  "mediaPrefix": "/media",
+  "roles": {
+    "USER": "USER",
+    "ADMIN": "ADMIN"
+  },
+  "examModes": {
+    "FULL_TEST": {
+      "code": "FULL_TEST",
+      "label": "Full Test (200 câu · 120 phút)",
+      "defaultDurationMinutes": 120
+    },
+    "PRACTICE": {
+      "code": "PRACTICE",
+      "label": "Luyện tập theo Part",
+      "defaultDurationMinutes": 0
+    }
+  },
+  "attemptStatuses": {
+    "IN_PROGRESS": "IN_PROGRESS",
+    "SUBMITTED": "SUBMITTED",
+    "ABANDONED": "ABANDONED"
+  },
+  "cefrLevels": ["A1", "A2", "B1", "B2", "C1", "C2"],
+  "sm2": {
+    "defaultEaseFactor": 2.5,
+    "minEaseFactor": 1.3,
+    "ratings": [
+      { "quality": 1, "code": "AGAIN", "label": "Quên", "color": "#ef4444" },
+      { "quality": 3, "code": "HARD", "label": "Khó", "color": "#f59e0b" },
+      { "quality": 4, "code": "GOOD", "label": "Tốt", "color": "#10b981" },
+      { "quality": 5, "code": "EASY", "label": "Dễ", "color": "#2563eb" }
+    ]
+  },
+  "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027],
+  "autosaveIntervalMs": 15000,
+  "highlightColors": [
+    { "id": "yellow", "hex": "#fef08a", "label": "Vàng" },
+    { "id": "green", "hex": "#bbf7d0", "label": "Xanh lá" },
+    { "id": "blue", "hex": "#bfdbfe", "label": "Xanh dương" },
+    { "id": "pink", "hex": "#fbcfe8", "label": "Hồng" }
+  ]
+}

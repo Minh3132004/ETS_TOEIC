@@ -1,0 +1,166 @@
+package com.etstoeic.service;
+
+import com.etstoeic.common.AppException;
+import com.etstoeic.dto.VocabDtos.*;
+import com.etstoeic.entity.UserVocab;
+import com.etstoeic.entity.VocabEntry;
+import com.etstoeic.repository.UserVocabRepository;
+import com.etstoeic.repository.VocabEntryRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Service
+public class VocabService {
+    private final VocabEntryRepository vocabEntryRepository;
+    private final UserVocabRepository userVocabRepository;
+
+    public VocabService(VocabEntryRepository vocabEntryRepository, UserVocabRepository userVocabRepository) {
+        this.vocabEntryRepository = vocabEntryRepository;
+        this.userVocabRepository = userVocabRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<VocabEntryDto> searchDictionary(String q, String cefr, Integer part, int page, int size, Long userId) {
+        Page<VocabEntry> res = vocabEntryRepository.searchDictionary(
+                q, cefr, part, PageRequest.of(Math.max(0, page), Math.min(100, Math.max(1, size)))
+        );
+        Set<String> saved = userId != null
+                ? userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                        .map(uv -> uv.getWord().toLowerCase()).collect(Collectors.toSet())
+                : Set.of();
+        return res.map(v -> toEntryDto(v, saved.contains(v.getWord().toLowerCase())));
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserVocabDto> listNotebook(Long userId) {
+        return userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                .map(VocabService::toUserVocabDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserVocabDto> listDueFlashcards(Long userId) {
+        return userVocabRepository.findByUserIdAndNextReviewAtLessThanEqualOrderByNextReviewAtAsc(userId, Instant.now())
+                .stream().map(VocabService::toUserVocabDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public VocabStatsDto getStats(Long userId) {
+        List<UserVocab> all = userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId);
+        Instant now = Instant.now();
+        long due = all.stream().filter(u -> !u.getNextReviewAt().isAfter(now)).count();
+        long mastered = all.stream().filter(u -> u.getRepetitions() >= 3 && u.getIntervalDays() >= 14).count();
+        return new VocabStatsDto(all.size(), due, mastered, vocabEntryRepository.count());
+    }
+
+    @Transactional
+    public UserVocabDto saveToNotebook(Long userId, SaveUserVocabRequest req) {
+        String word = req.word().trim();
+        UserVocab uv = userVocabRepository.findByUserIdAndWordIgnoreCase(userId, word)
+                .orElseGet(() -> {
+                    UserVocab n = new UserVocab();
+                    n.setUserId(userId);
+                    n.setWord(word);
+                    return n;
+                });
+
+        if (req.vocabEntryId() != null) {
+            uv.setVocabEntryId(req.vocabEntryId());
+        }
+        uv.setPartOfSpeech(req.partOfSpeech());
+        uv.setCefrLevel(req.cefrLevel());
+        uv.setIpaUs(req.ipaUs());
+        uv.setIpaUk(req.ipaUk());
+        uv.setMeaningVi(req.meaningVi().trim());
+        uv.setExampleEn(req.exampleEn());
+        uv.setExampleVi(req.exampleVi());
+        uv.setCollocations(req.collocations());
+        uv.setSynonyms(req.synonyms());
+        uv.setAntonyms(req.antonyms());
+        uv.setWordFamily(req.wordFamily());
+        uv.setToeicTip(req.toeicTip());
+        if (req.personalNote() != null) {
+            uv.setPersonalNote(req.personalNote());
+        }
+        return toUserVocabDto(userVocabRepository.save(uv));
+    }
+
+    @Transactional
+    public void deleteFromNotebook(Long userId, Long id) {
+        UserVocab uv = userVocabRepository.findById(id)
+                .orElseThrow(() -> AppException.notFound("Không tìm thấy từ vựng trong sổ"));
+        if (!uv.getUserId().equals(userId)) {
+            throw AppException.forbidden("Bạn không có quyền xóa mục này");
+        }
+        userVocabRepository.delete(uv);
+    }
+
+    /**
+     * SM-2 Spaced Repetition Algorithm:
+     * quality: 1 (Again), 3 (Hard), 4 (Good), 5 (Easy)
+     */
+    @Transactional
+    public UserVocabDto reviewFlashcard(Long userId, Long id, int quality) {
+        UserVocab uv = userVocabRepository.findById(id)
+                .orElseThrow(() -> AppException.notFound("Không tìm thấy flashcard"));
+        if (!uv.getUserId().equals(userId)) {
+            throw AppException.forbidden("Bạn không có quyền ôn tập mục này");
+        }
+
+        int reps = uv.getRepetitions();
+        int interval = uv.getIntervalDays();
+        double ef = uv.getEaseFactor();
+
+        if (quality < 3) {
+            reps = 0;
+            interval = 1;
+        } else {
+            if (reps == 0) interval = 1;
+            else if (reps == 1) interval = 6;
+            else interval = (int) Math.round(interval * ef);
+            if (quality == 3) interval = Math.max(1, (int) Math.round(interval * 0.8));
+            if (quality == 5) interval = (int) Math.round(interval * 1.3);
+            reps++;
+        }
+
+        ef = ef + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+        if (ef < 1.3) ef = 1.3;
+
+        Instant now = Instant.now();
+        uv.setRepetitions(reps);
+        uv.setIntervalDays(interval);
+        uv.setEaseFactor(Math.round(ef * 100.0) / 100.0);
+        uv.setLastReviewedAt(now);
+        uv.setNextReviewAt(quality < 3 ? now.plus(10, ChronoUnit.MINUTES) : now.plus(interval, ChronoUnit.DAYS));
+
+        return toUserVocabDto(userVocabRepository.save(uv));
+    }
+
+    public static VocabEntryDto toEntryDto(VocabEntry v, boolean saved) {
+        return new VocabEntryDto(
+                v.getId(), v.getTestId(), v.getPartNumber(), v.getQuestionNumber(),
+                v.getWord(), v.getPartOfSpeech(), v.getCefrLevel(),
+                v.getIpaUs(), v.getIpaUk(), v.getMeaningVi(),
+                v.getExampleEn(), v.getExampleVi(), v.getCollocations(),
+                v.getSynonyms(), v.getAntonyms(), v.getWordFamily(), v.getToeicTip(), saved
+        );
+    }
+
+    public static UserVocabDto toUserVocabDto(UserVocab u) {
+        return new UserVocabDto(
+                u.getId(), u.getVocabEntryId(), u.getWord(), u.getPartOfSpeech(),
+                u.getCefrLevel(), u.getIpaUs(), u.getIpaUk(), u.getMeaningVi(),
+                u.getExampleEn(), u.getExampleVi(), u.getCollocations(),
+                u.getSynonyms(), u.getAntonyms(), u.getWordFamily(), u.getToeicTip(),
+                u.getPersonalNote(), u.getRepetitions(), u.getIntervalDays(), u.getEaseFactor(),
+                u.getNextReviewAt(), u.getLastReviewedAt(), u.getCreatedAt()
+        );
+    }
+}

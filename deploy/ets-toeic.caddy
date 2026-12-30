@@ -1,0 +1,13 @@
+# Drop-in site config for shared VPS Caddy (/opt/alumnect/conf.d/ets-toeic.caddy)
+# Currently routes plain HTTP on IP 180.93.113.222 without affecting https://180.93.113.222 (combo.caddy),
+# alumnect.online, or badminton.adora.io.vn.
+# When you attach a domain later, simply replace "http://180.93.113.222" with "your-domain.com"!
+
+http://180.93.113.222 {
+	reverse_proxy ets-toeic-caddy:80 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}

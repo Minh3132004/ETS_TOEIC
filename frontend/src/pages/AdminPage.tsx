@@ -1,0 +1,399 @@
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Headphones,
+  ShieldAlert,
+  Upload,
+  Users,
+  VolumeX,
+} from 'lucide-react';
+import { api } from '@/api/client';
+import { TestSummaryDto, UserDto } from '@/types';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useToastStore } from '@/store/useToastStore';
+import {
+  DigitRoll,
+  PhationButton,
+  SegmentedPill,
+  SheetModal,
+  StaggerItem,
+} from '@/motion/PhationPrimitives';
+
+export function AdminPage() {
+  const { user } = useAuthStore();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const pushToast = useToastStore((s) => s.push);
+
+  const [tab, setTab] = useState<'tests' | 'users'>('tests');
+  const [missingAudioOnly, setMissingAudioOnly] = useState(false);
+  const [yearFilter, setYearFilter] = useState<number>(0);
+
+  // Audio upload modal state
+  const [uploadTarget, setUploadTarget] = useState<TestSummaryDto | null>(null);
+  const [uploadPart, setUploadPart] = useState<string>('full');
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const isAdmin = user?.role === 'ADMIN';
+
+  const { data: overview } = useQuery({
+    queryKey: ['admin-overview'],
+    queryFn: api.adminOverview,
+    enabled: isAdmin,
+  });
+
+  const { data: tests = [] } = useQuery({
+    queryKey: ['admin-tests'],
+    queryFn: api.adminTests,
+    enabled: isAdmin,
+  });
+
+  const { data: users = [] } = useQuery({
+    queryKey: ['admin-users'],
+    queryFn: api.adminUsers,
+    enabled: isAdmin && tab === 'users',
+  });
+
+  const filteredTests = useMemo(() => {
+    return tests.filter((t) => {
+      if (yearFilter !== 0 && t.year !== yearFilter) return false;
+      if (missingAudioOnly && t.hasAudio) return false;
+      return true;
+    });
+  }, [tests, yearFilter, missingAudioOnly]);
+
+  if (!isAdmin) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-20 text-center space-y-4">
+        <ShieldAlert className="w-12 h-12 text-red-500 mx-auto" />
+        <h1 className="text-2xl font-extrabold text-slate-900">Khu vực chỉ dành cho Quản trị viên</h1>
+        <p className="text-sm text-slate-600">Vui lòng đăng nhập bằng tài khoản ADMIN để quản lý bộ đề và tải lên Audio.</p>
+        <PhationButton onClick={() => navigate('/auth')}>Đi tới trang Đăng nhập</PhationButton>
+      </div>
+    );
+  }
+
+  const handleTogglePublish = async (t: TestSummaryDto) => {
+    try {
+      await api.adminUpdateTest(t.id, { published: !t.published });
+      pushToast(`Đã ${!t.published ? 'công khai' : 'ẩn'} ${t.title}`, 'success');
+      queryClient.invalidateQueries({ queryKey: ['admin-tests'] });
+      queryClient.invalidateQueries({ queryKey: ['tests'] });
+    } catch (e: any) {
+      pushToast(e.message || 'Cập nhật thất bại', 'error');
+    }
+  };
+
+  const handleAudioUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!uploadTarget || !uploadFile) return;
+    setUploading(true);
+    try {
+      const partNum = uploadPart === 'full' ? undefined : Number(uploadPart);
+      await api.adminUploadAudio(uploadTarget.id, uploadFile, partNum);
+      pushToast(`Đã tải lên Audio cho ${uploadTarget.title}!`, 'success');
+      setUploadTarget(null);
+      setUploadFile(null);
+      queryClient.invalidateQueries({ queryKey: ['admin-tests'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-overview'] });
+      queryClient.invalidateQueries({ queryKey: ['tests'] });
+    } catch (err: any) {
+      pushToast(err.message || 'Tải lên thất bại', 'error');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleToggleUser = async (u: UserDto, nextRole: string, nextEnabled: boolean) => {
+    try {
+      await api.adminUpdateUser(u.id, { role: nextRole, enabled: nextEnabled });
+      pushToast(`Đã cập nhật tài khoản ${u.email}`, 'success');
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+    } catch (e: any) {
+      pushToast(e.message || 'Không thể cập nhật người dùng', 'error');
+    }
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div>
+        <h1 className="text-3xl font-extrabold text-slate-900">Bảng điều khiển Quản trị (Admin)</h1>
+        <p className="text-sm text-slate-600 mt-1">
+          Quản lý trọn bộ 85 đề ETS 2019–2027, tải lên bù Audio MP3 còn thiếu và quản lý người dùng.
+        </p>
+      </div>
+
+      {/* KPI Strip */}
+      {overview && (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+          {[
+            { label: 'Tổng bộ đề', val: overview.totalTests },
+            { label: 'Đã có Audio', val: overview.testsWithAudio },
+            { label: 'Tổng câu hỏi', val: overview.totalQuestions },
+            { label: 'Mục từ vựng', val: overview.totalVocabEntries },
+            { label: 'Người dùng', val: overview.totalUsers },
+            { label: 'Bài đã nộp', val: overview.totalSubmittedAttempts },
+          ].map((k, idx) => (
+            <StaggerItem key={k.label} index={idx}>
+              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+                <div className="text-[11px] font-bold uppercase text-slate-500">{k.label}</div>
+                <div className="text-2xl font-extrabold text-slate-900 mt-1">
+                  <DigitRoll value={k.val} />
+                </div>
+              </div>
+            </StaggerItem>
+          ))}
+        </div>
+      )}
+
+      {/* Year Audio Coverage Overview */}
+      {overview && (
+        <div className="bg-white border border-slate-200 rounded-2xl p-5">
+          <h2 className="text-sm font-bold text-slate-800 mb-3">Độ phủ Audio MP3 theo từng năm (2019–2027)</h2>
+          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2.5">
+            {overview.coverageByYear.map((c) => {
+              const pct = c.totalTests > 0 ? Math.round((c.testsWithAudio / c.totalTests) * 100) : 0;
+              return (
+                <button
+                  key={c.year}
+                  type="button"
+                  onClick={() => setYearFilter(yearFilter === c.year ? 0 : c.year)}
+                  className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                    yearFilter === c.year ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="font-extrabold text-sm text-slate-900">{c.year}</div>
+                  <div className="text-xs font-semibold text-slate-600 tabular-nums mt-0.5">
+                    {c.testsWithAudio}/{c.totalTests} đề
+                  </div>
+                  <div className="h-1.5 rounded-full bg-slate-200 mt-2 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${pct === 100 ? 'bg-emerald-500' : pct > 0 ? 'bg-amber-500' : 'bg-rose-400'}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <SegmentedPill
+        layoutId="admin-tabs"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'tests', label: 'Quản lý Bộ đề & Upload Audio', badge: tests.length },
+          { value: 'users', label: 'Quản lý Người dùng', badge: overview?.totalUsers },
+        ]}
+      />
+
+      {tab === 'tests' && (
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+          <div className="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMissingAudioOnly((v) => !v)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                  missingAudioOnly
+                    ? 'bg-amber-50 border-amber-300 text-amber-800'
+                    : 'bg-white border-slate-200 text-slate-700'
+                }`}
+              >
+                {missingAudioOnly ? 'Đang lọc: Chỉ đề thiếu Audio' : 'Lọc đề thiếu Audio'}
+              </button>
+              {yearFilter !== 0 && (
+                <button
+                  type="button"
+                  onClick={() => setYearFilter(0)}
+                  className="text-xs font-semibold text-blue-700 hover:underline cursor-pointer"
+                >
+                  Xóa lọc năm ({yearFilter})
+                </button>
+              )}
+            </div>
+            <span className="text-xs text-slate-500 font-semibold">Hiển thị {filteredTests.length} bộ đề</span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th className="px-5 py-3">Bộ đề</th>
+                  <th className="px-5 py-3">Trạng thái Audio</th>
+                  <th className="px-5 py-3">Hiển thị</th>
+                  <th className="px-5 py-3 text-right">Hành động</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredTests.map((t) => (
+                  <tr key={t.id} className="hover:bg-slate-50/50">
+                    <td className="px-5 py-3 font-bold text-slate-900">
+                      {t.title}
+                      <span className="ml-2 text-xs font-normal text-slate-400">({t.totalQuestions} câu)</span>
+                    </td>
+                    <td className="px-5 py-3">
+                      {t.hasAudio ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                          <Headphones className="w-3.5 h-3.5" />
+                          {t.audioFullUrl ? 'Full MP3' : 'Part MP3'}
+                          {Object.keys(t.audioPartUrls || {}).length > 0 && ` (+${Object.keys(t.audioPartUrls).length} Part)`}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full">
+                          <VolumeX className="w-3.5 h-3.5" /> Chưa có Audio
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3">
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePublish(t)}
+                        className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer ${
+                          t.published ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'
+                        }`}
+                      >
+                        {t.published ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                        <span>{t.published ? 'Công khai' : 'Đang ẩn'}</span>
+                      </button>
+                    </td>
+                    <td className="px-5 py-3 text-right">
+                      <PhationButton
+                        size="sm"
+                        variant={t.hasAudio ? 'secondary' : 'primary'}
+                        onClick={() => {
+                          setUploadTarget(t);
+                          setUploadPart('full');
+                          setUploadFile(null);
+                        }}
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{t.hasAudio ? 'Cập nhật Audio' : 'Upload bù MP3'}</span>
+                      </PhationButton>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {tab === 'users' && (
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th className="px-5 py-3">Người dùng</th>
+                  <th className="px-5 py-3">Mục tiêu</th>
+                  <th className="px-5 py-3">Vai trò</th>
+                  <th className="px-5 py-3">Trạng thái</th>
+                  <th className="px-5 py-3 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td className="px-5 py-3">
+                      <div className="font-bold text-slate-900">{u.fullName}</div>
+                      <div className="text-xs text-slate-500">{u.email}</div>
+                    </td>
+                    <td className="px-5 py-3 font-semibold tabular-nums">{u.targetScore}</td>
+                    <td className="px-5 py-3">
+                      <span
+                        className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                          u.role === 'ADMIN' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        {u.role}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3">
+                      <span
+                        className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                          u.enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {u.enabled ? 'Hoạt động' : 'Đã khóa'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3 text-right space-x-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleUser(u, u.role === 'ADMIN' ? 'USER' : 'ADMIN', u.enabled)}
+                        className="text-xs font-bold text-blue-700 hover:underline cursor-pointer"
+                      >
+                        Đổi quyền
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleUser(u, u.role, !u.enabled)}
+                        className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
+                      >
+                        {u.enabled ? 'Khóa' : 'Mở khóa'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Upload Audio Modal */}
+      <SheetModal
+        open={!!uploadTarget}
+        onClose={() => setUploadTarget(null)}
+        title={`Upload Audio MP3 · ${uploadTarget?.title || ''}`}
+        subtitle="File âm thanh sẽ được lưu trực tiếp vào ổ đĩa media Docker và phát ngay qua Caddy"
+      >
+        <form onSubmit={handleAudioUpload} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">Loại Audio</label>
+            <select
+              value={uploadPart}
+              onChange={(e) => setUploadPart(e.target.value)}
+              className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white"
+            >
+              <option value="full">Full Listening Audio (Part 1–4)</option>
+              <option value="1">Riêng Part 1</option>
+              <option value="2">Riêng Part 2</option>
+              <option value="3">Riêng Part 3</option>
+              <option value="4">Riêng Part 4</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">Chọn tệp MP3 / M4A / OGG (tối đa 100 MB)</label>
+            <input
+              type="file"
+              accept="audio/*,.mp3,.m4a,.ogg,.wav"
+              required
+              onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+              className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-2"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <PhationButton variant="secondary" type="button" onClick={() => setUploadTarget(null)}>
+              Hủy
+            </PhationButton>
+            <PhationButton type="submit" loading={uploading} disabled={!uploadFile}>
+              <Upload className="w-4 h-4" />
+              <span>Tải lên ngay</span>
+            </PhationButton>
+          </div>
+        </form>
+      </SheetModal>
+    </div>
+  );
+}

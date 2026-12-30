@@ -1,0 +1,172 @@
+import { API_BASE_URL } from '@/config/shared';
+import { useAuthStore } from '@/store/useAuthStore';
+import {
+  AdminOverviewDto,
+  AnalyticsOverviewDto,
+  ApiResponse,
+  AttemptReviewDto,
+  AttemptSessionDto,
+  AttemptSummaryDto,
+  AuthResponse,
+  CollectionDto,
+  TestSummaryDto,
+  UserDto,
+  UserVocabDto,
+  VocabEntryDto,
+  VocabStatsDto,
+} from '@/types';
+
+async function tryRefreshToken(): Promise<string | null> {
+  const { refreshToken, setSession, logout } = useAuthStore.getState();
+  if (!refreshToken) return null;
+  try {
+    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+    if (!res.ok) {
+      logout();
+      return null;
+    }
+    const json: ApiResponse<AuthResponse> = await res.json();
+    if (json.success && json.data) {
+      setSession(json.data.accessToken, json.data.refreshToken, json.data.user);
+      return json.data.accessToken;
+    }
+    logout();
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function apiRequest<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
+  const { accessToken, guestToken } = useAuthStore.getState();
+  const headers = new Headers(init.headers);
+  if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (accessToken) {
+    headers.set('Authorization', `Bearer ${accessToken}`);
+  }
+  if (guestToken) {
+    headers.set('X-Guest-Token', guestToken);
+  }
+
+  const res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+
+  if (res.status === 401 && retry && useAuthStore.getState().refreshToken) {
+    const newAccess = await tryRefreshToken();
+    if (newAccess) {
+      return apiRequest<T>(path, init, false);
+    }
+  }
+
+  const text = await res.text();
+  let parsed: ApiResponse<T> | null = null;
+  try {
+    parsed = text ? JSON.parse(text) : null;
+  } catch {
+    throw new Error(`Lỗi máy chủ (${res.status})`);
+  }
+
+  if (!res.ok || (parsed && !parsed.success)) {
+    throw new Error(parsed?.message || `Yêu cầu thất bại (${res.status})`);
+  }
+
+  return (parsed ? parsed.data : undefined) as T;
+}
+
+export const api = {
+  // Auth
+  register: (body: { email: string; password: string; fullName: string; targetScore?: number }) =>
+    apiRequest<AuthResponse>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
+  login: (body: { email: string; password: string }) =>
+    apiRequest<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+  me: () => apiRequest<UserDto>('/auth/me'),
+  updateProfile: (body: { fullName: string; targetScore: number }) =>
+    apiRequest<UserDto>('/auth/me', { method: 'PUT', body: JSON.stringify(body) }),
+
+  // Catalog
+  getCollections: () => apiRequest<CollectionDto[]>('/collections'),
+  getTests: (params?: { year?: number; hasAudioOnly?: boolean; q?: string }) => {
+    const sp = new URLSearchParams();
+    if (params?.year) sp.set('year', String(params.year));
+    if (params?.hasAudioOnly) sp.set('hasAudioOnly', 'true');
+    if (params?.q) sp.set('q', params.q);
+    const qs = sp.toString();
+    return apiRequest<TestSummaryDto[]>(`/tests${qs ? `?${qs}` : ''}`);
+  },
+  getTest: (slugOrId: string) => apiRequest<TestSummaryDto>(`/tests/${slugOrId}`),
+
+  // Attempts
+  startAttempt: (body: {
+    testId: number;
+    mode: 'FULL_TEST' | 'PRACTICE';
+    selectedParts?: number[];
+    timeLimitSeconds?: number;
+  }) => apiRequest<AttemptSessionDto>('/attempts', { method: 'POST', body: JSON.stringify(body) }),
+  getAttempt: (id: number) => apiRequest<AttemptSessionDto>(`/attempts/${id}`),
+  getAttemptHistory: () => apiRequest<AttemptSummaryDto[]>('/attempts'),
+  saveDraft: (
+    id: number,
+    body: {
+      elapsedSeconds: number;
+      answers: { questionNumber: number; selectedAnswer?: string | null; flagged?: boolean; note?: string }[];
+      highlights?: Record<string, unknown>;
+    }
+  ) => apiRequest<void>(`/attempts/${id}/draft`, { method: 'PUT', body: JSON.stringify(body) }),
+  submitAttempt: (
+    id: number,
+    body: {
+      elapsedSeconds: number;
+      answers: { questionNumber: number; selectedAnswer?: string | null; flagged?: boolean; note?: string }[];
+      highlights?: Record<string, unknown>;
+    }
+  ) => apiRequest<AttemptSummaryDto>(`/attempts/${id}/submit`, { method: 'POST', body: JSON.stringify(body) }),
+  getAttemptReview: (id: number) => apiRequest<AttemptReviewDto>(`/attempts/${id}/review`),
+
+  // Vocabulary & Flashcards
+  searchDictionary: (params: { q?: string; cefr?: string; part?: number; page?: number; size?: number }) => {
+    const sp = new URLSearchParams();
+    if (params.q) sp.set('q', params.q);
+    if (params.cefr) sp.set('cefr', params.cefr);
+    if (params.part) sp.set('part', String(params.part));
+    sp.set('page', String(params.page ?? 0));
+    sp.set('size', String(params.size ?? 24));
+    return apiRequest<{
+      items: VocabEntryDto[];
+      page: number;
+      size: number;
+      totalElements: number;
+      totalPages: number;
+    }>(`/vocab/dictionary?${sp.toString()}`);
+  },
+  getNotebook: () => apiRequest<UserVocabDto[]>('/vocab/notebook'),
+  getDueFlashcards: () => apiRequest<UserVocabDto[]>('/vocab/due'),
+  getVocabStats: () => apiRequest<VocabStatsDto>('/vocab/stats'),
+  saveVocab: (body: Partial<VocabEntryDto> & { vocabEntryId?: number; word: string; meaningVi: string; personalNote?: string }) =>
+    apiRequest<UserVocabDto>('/vocab/notebook', { method: 'POST', body: JSON.stringify(body) }),
+  deleteVocab: (id: number) => apiRequest<void>(`/vocab/notebook/${id}`, { method: 'DELETE' }),
+  reviewFlashcard: (id: number, quality: number) =>
+    apiRequest<UserVocabDto>(`/vocab/notebook/${id}/review`, { method: 'POST', body: JSON.stringify({ quality }) }),
+
+  // Analytics
+  getAnalytics: () => apiRequest<AnalyticsOverviewDto>('/analytics/overview'),
+
+  // Admin
+  adminOverview: () => apiRequest<AdminOverviewDto>('/admin/overview'),
+  adminTests: () => apiRequest<TestSummaryDto[]>('/admin/tests'),
+  adminUpdateTest: (testId: number, body: { title?: string; durationMinutes?: number; published?: boolean }) =>
+    apiRequest<TestSummaryDto>(`/admin/tests/${testId}`, { method: 'PUT', body: JSON.stringify(body) }),
+  adminUploadAudio: (testId: number, file: File, partNumber?: number) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    const qs = partNumber ? `?partNumber=${partNumber}` : '';
+    return apiRequest<TestSummaryDto>(`/admin/tests/${testId}/audio${qs}`, { method: 'POST', body: fd });
+  },
+  adminUsers: () => apiRequest<UserDto[]>('/admin/users'),
+  adminUpdateUser: (userId: number, body: { role: string; enabled: boolean }) =>
+    apiRequest<UserDto>(`/admin/users/${userId}`, { method: 'PUT', body: JSON.stringify(body) }),
+};
