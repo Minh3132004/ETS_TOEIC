@@ -21,6 +21,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { speakWord } from '@/components/VocabCardTable';
 import { CommonVocab1000Panel } from '@/components/CommonVocab1000Panel';
+import { TopicVocabPanel } from '@/components/TopicVocabPanel';
 import { PhationSelect } from '@/components/PhationSelect';
 import { PaginationBar } from '@/components/PaginationBar';
 import {
@@ -47,7 +48,7 @@ export function VocabularyPage() {
   const queryClient = useQueryClient();
   const pushToast = useToastStore((s) => s.push);
 
-  const [tab, setTab] = useState<'common1000' | 'flashcards' | 'notebook' | 'dictionary'>('common1000');
+  const [tab, setTab] = useState<'common1000' | 'topics25' | 'flashcards' | 'notebook' | 'dictionary'>('common1000');
 
   // Dictionary filters
   const [dictQuery, setDictQuery] = useState('');
@@ -247,6 +248,7 @@ export function VocabularyPage() {
         onChange={setTab}
         options={[
           { value: 'common1000', label: '1000 Từ', badge: 20 },
+          { value: 'topics25', label: '25 Chủ đề', badge: 25 },
           { value: 'flashcards', label: 'Ôn thẻ ghi nhớ', badge: user ? dueCards.length : undefined },
           { value: 'notebook', label: 'Sổ từ của tôi', badge: user ? notebook.length : undefined },
           { value: 'dictionary', label: 'Từ điển TOEIC' },
@@ -255,6 +257,9 @@ export function VocabularyPage() {
 
       {/* TAB 0: 1000 Common TOEIC Words (20 Units + 3D Flashcards + Mini Quiz) */}
       {tab === 'common1000' && <CommonVocab1000Panel />}
+
+      {/* TAB 0.5: 25 TOEIC Topics (2,245 entries with examples & mnemonic tips) */}
+      {tab === 'topics25' && <TopicVocabPanel />}
 
       {/* TAB 1: Smart Flashcards */}
       {tab === 'flashcards' && (

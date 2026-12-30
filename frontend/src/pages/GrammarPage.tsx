@@ -21,6 +21,7 @@ import { GrammarLessonSummaryDto, GrammarQuizItem } from '@/types';
 import { MOTION } from '@/motion/tokens';
 import { PaginationBar } from '@/components/PaginationBar';
 import { PhationSelect } from '@/components/PhationSelect';
+import { ToeicGrammarRoadmapCatalog } from '@/pages/ToeicGrammarRoadmapPage';
 import {
   DigitRoll,
   PhationButton,
@@ -81,12 +82,22 @@ function GrammarCatalogView() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  const initialView = searchParams.get('view') === 'all' ? 'all' : 'roadmap';
+  const [viewMode, setViewMode] = useState<'roadmap' | 'all'>(initialView);
   const [category, setCategory] = useState(searchParams.get('category') || '');
   const [cefr, setCefr] = useState(searchParams.get('cefr') || '');
   const [query, setQuery] = useState('');
   const [uncompletedOnly, setUncompletedOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(12);
+
+  const handleViewChange = (next: 'roadmap' | 'all') => {
+    setViewMode(next);
+    const sp = new URLSearchParams(searchParams);
+    if (next === 'roadmap') sp.delete('view');
+    else sp.set('view', 'all');
+    setSearchParams(sp, { replace: true });
+  };
 
   const { data, isLoading } = useQuery({
     queryKey: ['grammar-overview', category, cefr, query, uncompletedOnly],
@@ -146,33 +157,49 @@ function GrammarCatalogView() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-5">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-baseline gap-2.5">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Ngữ pháp TOEIC</h1>
-          <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-[#eef4ff] text-[#1849a9]">
-            <DigitRoll value={lessons.length} /> bài
-          </span>
+          {viewMode === 'all' && (
+            <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-[#eef4ff] text-[#1849a9]">
+              <DigitRoll value={lessons.length} /> bài
+            </span>
+          )}
         </div>
 
-        {/* Compact progress indicator */}
-        <div className="px-4 py-2.5 rounded-xl bg-white border border-[#e6e7eb] flex items-center gap-3.5 shrink-0">
-          <div className="text-xs text-[#525866] tabular-nums">
-            Đã hoàn thành{' '}
-            <strong className="text-[#147a4c]">
-              <DigitRoll value={completedCount} />/{totalLessons}
-            </strong>{' '}
-            bài ({progressPct}%)
-          </div>
-          <div className="w-24 h-1.5 rounded-full bg-[#eef0f4] overflow-hidden">
-            <div
-              className="h-full bg-[#147a4c] origin-left rounded-full"
-              style={{ transform: `scaleX(${Math.max(progressPct / 100, completedCount > 0 ? 0.04 : 0)})` }}
-            />
-          </div>
-        </div>
+        <SegmentedPill
+          layoutId="grammar-view-switcher"
+          value={viewMode}
+          onChange={handleViewChange}
+          options={[
+            { value: 'roadmap', label: 'Lộ trình TOEIC', badge: 15 },
+            { value: 'all', label: 'Chuyên đề chi tiết', badge: totalLessons },
+          ]}
+        />
       </div>
 
-      {/* Category tabs */}
+      {viewMode === 'roadmap' ? (
+        <ToeicGrammarRoadmapCatalog />
+      ) : (
+        <>
+          {/* Compact progress indicator for 131 detailed lessons */}
+          <div className="px-4 py-2.5 rounded-xl bg-white border border-[#e6e7eb] flex items-center justify-between gap-3.5">
+            <div className="text-xs text-[#525866] tabular-nums">
+              Đã hoàn thành{' '}
+              <strong className="text-[#147a4c]">
+                <DigitRoll value={completedCount} />/{totalLessons}
+              </strong>{' '}
+              bài ({progressPct}%)
+            </div>
+            <div className="w-24 h-1.5 rounded-full bg-[#eef0f4] overflow-hidden">
+              <div
+                className="h-full bg-[#147a4c] origin-left rounded-full"
+                style={{ transform: `scaleX(${Math.max(progressPct / 100, completedCount > 0 ? 0.04 : 0)})` }}
+              />
+            </div>
+          </div>
+
+          {/* Category tabs */}
       <SegmentedPill
         layoutId="grammar-cat-tabs"
         scrollable
@@ -321,6 +348,8 @@ function GrammarCatalogView() {
             itemLabel="bài ngữ pháp"
           />
         </div>
+      )}
+        </>
       )}
     </div>
   );
@@ -595,19 +624,19 @@ function GrammarLessonDetailView({ slug }: { slug: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <Link
-            to={`/grammar?category=${lesson.categorySlug}`}
+            to={`/grammar?view=all&category=${lesson.categorySlug}`}
             className="w-9 h-9 rounded-xl bg-white border border-[#e6e7eb] hover:border-[#cfd4de] flex items-center justify-center text-[#525866] hover:text-[#14161a] shrink-0"
             aria-label="Quay lại danh sách ngữ pháp"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#6e7687] min-w-0">
-            <Link to="/grammar" className="hover:text-[#14161a] font-medium">
+            <Link to="/grammar?view=all" className="hover:text-[#14161a] font-medium">
               Ngữ pháp
             </Link>
             <span>/</span>
             <Link
-              to={`/grammar?category=${lesson.categorySlug}`}
+              to={`/grammar?view=all&category=${lesson.categorySlug}`}
               className="hover:text-[#14161a] font-medium truncate"
             >
               {lesson.categoryTitle}

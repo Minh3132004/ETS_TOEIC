@@ -2,9 +2,15 @@ package com.etstoeic.config;
 
 import com.etstoeic.entity.CommonVocab;
 import com.etstoeic.entity.GrammarLesson;
+import com.etstoeic.entity.ToeicGrammarCheckpoint;
+import com.etstoeic.entity.ToeicGrammarLesson;
+import com.etstoeic.entity.TopicVocab;
 import com.etstoeic.entity.User;
 import com.etstoeic.repository.CommonVocabRepository;
 import com.etstoeic.repository.GrammarLessonRepository;
+import com.etstoeic.repository.ToeicGrammarCheckpointRepository;
+import com.etstoeic.repository.ToeicGrammarLessonRepository;
+import com.etstoeic.repository.TopicVocabRepository;
 import com.etstoeic.repository.UserRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -29,6 +35,9 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final CommonVocabRepository commonVocabRepository;
     private final GrammarLessonRepository grammarLessonRepository;
+    private final TopicVocabRepository topicVocabRepository;
+    private final ToeicGrammarLessonRepository toeicGrammarLessonRepository;
+    private final ToeicGrammarCheckpointRepository toeicGrammarCheckpointRepository;
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper objectMapper;
     private final String adminEmail;
@@ -40,6 +49,9 @@ public class DataInitializer implements CommandLineRunner {
             UserRepository userRepository,
             CommonVocabRepository commonVocabRepository,
             GrammarLessonRepository grammarLessonRepository,
+            TopicVocabRepository topicVocabRepository,
+            ToeicGrammarLessonRepository toeicGrammarLessonRepository,
+            ToeicGrammarCheckpointRepository toeicGrammarCheckpointRepository,
             PasswordEncoder passwordEncoder,
             ObjectMapper objectMapper,
             @Value("${app.admin.email:admin@etstoeic.local}") String adminEmail,
@@ -50,6 +62,9 @@ public class DataInitializer implements CommandLineRunner {
         this.userRepository = userRepository;
         this.commonVocabRepository = commonVocabRepository;
         this.grammarLessonRepository = grammarLessonRepository;
+        this.topicVocabRepository = topicVocabRepository;
+        this.toeicGrammarLessonRepository = toeicGrammarLessonRepository;
+        this.toeicGrammarCheckpointRepository = toeicGrammarCheckpointRepository;
         this.passwordEncoder = passwordEncoder;
         this.objectMapper = objectMapper;
         this.adminEmail = adminEmail;
@@ -63,6 +78,8 @@ public class DataInitializer implements CommandLineRunner {
         seedAdmin();
         seedCommon1000();
         seedGrammarLessons();
+        seedTopicVocab();
+        seedToeicGrammarRoadmap();
     }
 
     private void seedAdmin() {
@@ -154,6 +171,117 @@ public class DataInitializer implements CommandLineRunner {
             log.info("Seeded {} TOEIC grammar lessons into PostgreSQL.", batch.size());
         } catch (Exception e) {
             log.error("Failed to seed TOEIC grammar lessons", e);
+        }
+    }
+
+    private void seedTopicVocab() {
+        Path jsonFile = sharedConfigDir.resolve("toeic-topic-vocab.json");
+        if (!Files.exists(jsonFile)) {
+            log.warn("Topic vocab file not found at {}", jsonFile);
+            return;
+        }
+        try {
+            JsonNode arr = objectMapper.readTree(Files.readString(jsonFile));
+            if (!arr.isArray() || arr.isEmpty()) return;
+            if (topicVocabRepository.count() >= arr.size()) {
+                return;
+            }
+            List<TopicVocab> batch = new ArrayList<>(arr.size());
+            for (JsonNode n : arr) {
+                String sourceId = n.path("sourceId").asText();
+                TopicVocab tv = topicVocabRepository.findBySourceId(sourceId).orElseGet(TopicVocab::new);
+                tv.setSourceId(sourceId);
+                tv.setSortOrder(n.path("sortOrder").asInt(0));
+                tv.setWord(n.path("word").asText(""));
+                tv.setIpa(n.path("ipa").asText(""));
+                tv.setPartOfSpeech(n.path("partOfSpeech").asText(""));
+                tv.setMeaningVi(n.path("meaningVi").asText(""));
+                tv.setTopicId(n.path("topicId").asText("common"));
+                tv.setTopicOrder(n.path("topicOrder").asInt(25));
+                tv.setTopicTitleVi(n.path("topicTitleVi").asText("Từ thông dụng trong đề"));
+                tv.setTopicTitleEn(n.path("topicTitleEn").asText("Common Test Words"));
+                tv.setTargetBand(n.path("targetBand").asText("650+"));
+                tv.setCefrLevel(n.path("cefrLevel").asText(""));
+                List<String> examples = objectMapper.convertValue(
+                        n.path("examples"),
+                        new TypeReference<List<String>>() {}
+                );
+                tv.setExamples(examples != null ? examples : List.of());
+                tv.setMnemonicTip(n.path("mnemonicTip").asText(""));
+                tv.setParaphrasePair(n.path("paraphrasePair").asText(""));
+                batch.add(tv);
+            }
+            topicVocabRepository.saveAll(batch);
+            log.info("Seeded {} topic vocabulary entries into PostgreSQL.", batch.size());
+        } catch (Exception e) {
+            log.error("Failed to seed topic vocabulary", e);
+        }
+    }
+
+    private void seedToeicGrammarRoadmap() {
+        Path jsonFile = sharedConfigDir.resolve("toeic-grammar-roadmap.json");
+        if (!Files.exists(jsonFile)) {
+            log.warn("TOEIC grammar roadmap file not found at {}", jsonFile);
+            return;
+        }
+        try {
+            JsonNode root = objectMapper.readTree(Files.readString(jsonFile));
+            JsonNode lessonsArr = root.path("lessons");
+            if (lessonsArr.isArray() && !lessonsArr.isEmpty() && toeicGrammarLessonRepository.count() < lessonsArr.size()) {
+                List<ToeicGrammarLesson> batch = new ArrayList<>(lessonsArr.size());
+                for (JsonNode n : lessonsArr) {
+                    String slug = n.path("slug").asText();
+                    ToeicGrammarLesson l = toeicGrammarLessonRepository.findBySlug(slug).orElseGet(ToeicGrammarLesson::new);
+                    l.setSlug(slug);
+                    l.setStageKey(n.path("stageKey").asText("foundation"));
+                    l.setStageOrder(n.path("stageOrder").asInt(1));
+                    l.setStageTitle(n.path("stageTitle").asText(""));
+                    l.setTargetBand(n.path("targetBand").asText("450+"));
+                    l.setLessonOrder(n.path("lessonOrder").asInt(1));
+                    l.setGlobalOrder(n.path("globalOrder").asInt(1));
+                    l.setTitle(n.path("title").asText(slug));
+                    l.setTagline(n.path("tagline").asText(""));
+                    l.setMinutes(n.path("minutes").asInt(10));
+                    l.setPerTestP5(n.path("perTestP5").asDouble(0.0));
+                    l.setPerTestP6(n.path("perTestP6").asDouble(0.0));
+                    l.setRuleFormula(n.path("ruleFormula").asText(""));
+                    l.setRulesCount(n.path("rulesCount").asInt(0));
+                    l.setPracticeCount(n.path("practiceCount").asInt(0));
+                    Map<String, Object> sheet = objectMapper.convertValue(n.path("sheet"), new TypeReference<Map<String, Object>>() {});
+                    Map<String, Object> pedagogy = objectMapper.convertValue(n.path("pedagogy"), new TypeReference<Map<String, Object>>() {});
+                    List<Map<String, Object>> practice = objectMapper.convertValue(n.path("practice"), new TypeReference<List<Map<String, Object>>>() {});
+                    List<Map<String, Object>> tips = objectMapper.convertValue(n.path("tips"), new TypeReference<List<Map<String, Object>>>() {});
+                    l.setSheet(sheet != null ? sheet : Map.of());
+                    l.setPedagogy(pedagogy != null ? pedagogy : Map.of());
+                    l.setPractice(practice != null ? practice : List.of());
+                    l.setTips(tips != null ? tips : List.of());
+                    batch.add(l);
+                }
+                toeicGrammarLessonRepository.saveAll(batch);
+                log.info("Seeded {} TOEIC grammar roadmap lessons into PostgreSQL.", batch.size());
+            }
+
+            JsonNode cpArr = root.path("checkpoints");
+            if (cpArr.isArray() && !cpArr.isEmpty() && toeicGrammarCheckpointRepository.count() < cpArr.size()) {
+                List<ToeicGrammarCheckpoint> cpBatch = new ArrayList<>(cpArr.size());
+                for (JsonNode n : cpArr) {
+                    String stageKey = n.path("stageKey").asText();
+                    ToeicGrammarCheckpoint cp = toeicGrammarCheckpointRepository.findByStageKey(stageKey).orElseGet(ToeicGrammarCheckpoint::new);
+                    cp.setStageKey(stageKey);
+                    cp.setStageOrder(n.path("stageOrder").asInt(1));
+                    cp.setTargetBand(n.path("targetBand").asText("450+"));
+                    cp.setTitle(n.path("title").asText(stageKey));
+                    cp.setPassScore(n.path("passScore").asInt(7));
+                    cp.setTotalQuestions(n.path("totalQuestions").asInt(10));
+                    List<Map<String, Object>> qs = objectMapper.convertValue(n.path("questions"), new TypeReference<List<Map<String, Object>>>() {});
+                    cp.setQuestions(qs != null ? qs : List.of());
+                    cpBatch.add(cp);
+                }
+                toeicGrammarCheckpointRepository.saveAll(cpBatch);
+                log.info("Seeded {} TOEIC grammar checkpoints into PostgreSQL.", cpBatch.size());
+            }
+        } catch (Exception e) {
+            log.error("Failed to seed TOEIC grammar roadmap", e);
         }
     }
 }

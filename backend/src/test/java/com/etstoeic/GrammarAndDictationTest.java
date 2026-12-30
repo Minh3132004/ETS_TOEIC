@@ -68,4 +68,26 @@ class GrammarAndDictationTest {
         }
         assertEquals(655, totalQuizzes);
     }
+
+    @Test
+    void topicVocabAndRoadmapGrammarJsonLoadCleanly() throws Exception {
+        ObjectMapper om = new ObjectMapper();
+
+        Path vocabPath = Path.of("../shared/config/toeic-topic-vocab.json").toAbsolutePath().normalize();
+        assertTrue(Files.exists(vocabPath), "Topic vocab JSON must exist at " + vocabPath);
+        JsonNode vocabArr = om.readTree(Files.readString(vocabPath));
+        assertTrue(vocabArr.isArray());
+        assertEquals(2245, vocabArr.size());
+
+        Path roadmapPath = Path.of("../shared/config/toeic-grammar-roadmap.json").toAbsolutePath().normalize();
+        assertTrue(Files.exists(roadmapPath), "Grammar roadmap JSON must exist at " + roadmapPath);
+        JsonNode root = om.readTree(Files.readString(roadmapPath));
+        assertEquals(15, root.path("lessons").size());
+        assertEquals(3, root.path("checkpoints").size());
+        int totalCpQs = 0;
+        for (JsonNode cp : root.path("checkpoints")) {
+            totalCpQs += cp.path("questions").size();
+        }
+        assertEquals(30, totalCpQs);
+    }
 }

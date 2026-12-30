@@ -430,3 +430,158 @@ export interface GrammarProgressResultDto {
   bestQuizScore: number;
   quizTotal: number;
 }
+
+export interface TopicSummaryDto {
+  topicId: string;
+  topicOrder: number;
+  titleVi: string;
+  titleEn: string;
+  total: number;
+  mastered: number;
+}
+
+export interface TopicVocabItemDto {
+  id: number;
+  sourceId: string;
+  sortOrder: number;
+  word: string;
+  ipa: string;
+  partOfSpeech: string;
+  meaningVi: string;
+  topicId: string;
+  topicTitleVi: string;
+  topicTitleEn: string;
+  targetBand: string;
+  cefrLevel: string;
+  examples: string[];
+  mnemonicTip: string;
+  paraphrasePair: string;
+  mastered: boolean;
+  savedToFlashcards: boolean;
+}
+
+export interface TopicVocabOverviewDto {
+  totalCount: number;
+  masteredCount: number;
+  topics: TopicSummaryDto[];
+  items: TopicVocabItemDto[];
+}
+
+export interface RoadmapLessonSummaryDto {
+  id: number;
+  slug: string;
+  stageKey: string;
+  stageOrder: number;
+  stageTitle: string;
+  targetBand: string;
+  lessonOrder: number;
+  globalOrder: number;
+  title: string;
+  tagline: string;
+  minutes: number;
+  perTestP5: number;
+  perTestP6: number;
+  rulesCount: number;
+  practiceCount: number;
+  completed: boolean;
+  bestScore: number;
+}
+
+export interface RoadmapCheckpointSummaryDto {
+  id: number;
+  stageKey: string;
+  stageOrder: number;
+  targetBand: string;
+  title: string;
+  passScore: number;
+  totalQuestions: number;
+  passed: boolean;
+  bestScore: number;
+}
+
+export interface RoadmapStageDto {
+  stageKey: string;
+  stageOrder: number;
+  stageTitle: string;
+  targetBand: string;
+  completedLessons: number;
+  totalLessons: number;
+  lessons: RoadmapLessonSummaryDto[];
+  checkpoint?: RoadmapCheckpointSummaryDto | null;
+}
+
+export interface RoadmapOverviewDto {
+  totalLessons: number;
+  completedLessons: number;
+  passedCheckpoints: number;
+  totalCheckpoints: number;
+  stages: RoadmapStageDto[];
+}
+
+export interface RoadmapNavLinkDto {
+  slug: string;
+  title: string;
+  targetBand: string;
+}
+
+export interface RoadmapLessonDetailDto {
+  id: number;
+  slug: string;
+  stageKey: string;
+  stageOrder: number;
+  stageTitle: string;
+  targetBand: string;
+  lessonOrder: number;
+  globalOrder: number;
+  title: string;
+  tagline: string;
+  minutes: number;
+  perTestP5: number;
+  perTestP6: number;
+  ruleFormula: string;
+  sheet: Record<string, any>;
+  pedagogy: Record<string, any>;
+  practice: Array<{
+    id: string;
+    text: string;
+    options: Record<string, string>;
+    correctAnswer: string;
+    explanation: string;
+  }>;
+  tips: Array<Record<string, any>>;
+  completed: boolean;
+  bestScore: number;
+  prevLesson?: RoadmapNavLinkDto | null;
+  nextLesson?: RoadmapNavLinkDto | null;
+}
+
+export interface RoadmapCheckpointDetailDto {
+  id: number;
+  stageKey: string;
+  stageOrder: number;
+  targetBand: string;
+  title: string;
+  passScore: number;
+  totalQuestions: number;
+  questions: Array<{
+    id: string;
+    number?: number;
+    text: string;
+    options: Record<string, string>;
+    correctAnswer: string;
+    subCategory?: string;
+    grammarTag?: string;
+    clueHint?: string;
+    explanation?: string;
+  }>;
+  passed: boolean;
+  bestScore: number;
+}
+
+export interface RoadmapProgressResultDto {
+  itemType: string;
+  itemKey: string;
+  completed: boolean;
+  bestScore: number;
+  totalQuestions: number;
+}

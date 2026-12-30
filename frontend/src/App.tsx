@@ -7,6 +7,7 @@ import { HomePage } from '@/pages/HomePage';
 import { TestsPage } from '@/pages/TestsPage';
 import { DictationPage } from '@/pages/DictationPage';
 import { GrammarPage } from '@/pages/GrammarPage';
+import { ToeicGrammarCheckpointPage, ToeicGrammarLessonPage } from '@/pages/ToeicGrammarRoadmapPage';
 import { ExamPage } from '@/pages/ExamPage';
 import { ReviewPage } from '@/pages/ReviewPage';
 import { VocabularyPage } from '@/pages/VocabularyPage';
@@ -41,6 +42,8 @@ function AppShell() {
           <Route path="/dictation" element={<DictationPage />} />
           <Route path="/dictation/:slug" element={<DictationPage />} />
           <Route path="/grammar" element={<GrammarPage />} />
+          <Route path="/grammar/roadmap/:slug" element={<ToeicGrammarLessonPage />} />
+          <Route path="/grammar/checkpoint/:stage" element={<ToeicGrammarCheckpointPage />} />
           <Route path="/grammar/:slug" element={<GrammarPage />} />
           <Route path="/exam/:attemptId" element={<ExamPage />} />
           <Route path="/review/:attemptId" element={<ReviewPage />} />

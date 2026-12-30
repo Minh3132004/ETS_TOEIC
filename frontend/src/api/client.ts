@@ -16,6 +16,11 @@ import {
   GrammarLessonDetailDto,
   GrammarOverviewDto,
   GrammarProgressResultDto,
+  RoadmapCheckpointDetailDto,
+  RoadmapLessonDetailDto,
+  RoadmapOverviewDto,
+  RoadmapProgressResultDto,
+  TopicVocabOverviewDto,
   TestSummaryDto,
   UserDto,
   UserVocabDto,
@@ -187,6 +192,22 @@ export const api = {
   addCommonUnitToFlashcards: (unit: number) =>
     apiRequest<{ unit: number; addedCount: number }>(`/vocab/common1000/unit/${unit}/add-flashcards`, { method: 'POST' }),
 
+  // 25-Topic TOEIC Vocabulary (2,245 entries)
+  getTopicVocab: (params?: { topic?: string; band?: string; cefr?: string; q?: string; unlearnedOnly?: boolean }) => {
+    const sp = new URLSearchParams();
+    if (params?.topic) sp.set('topic', params.topic);
+    if (params?.band) sp.set('band', params.band);
+    if (params?.cefr) sp.set('cefr', params.cefr);
+    if (params?.q) sp.set('q', params.q);
+    if (params?.unlearnedOnly) sp.set('unlearnedOnly', 'true');
+    const qs = sp.toString();
+    return apiRequest<TopicVocabOverviewDto>(`/vocab/topics${qs ? `?${qs}` : ''}`);
+  },
+  toggleTopicVocabMastered: (id: number) =>
+    apiRequest<{ id: number; mastered: boolean }>(`/vocab/topics/${id}/toggle-mastered`, { method: 'POST' }),
+  addTopicVocabToFlashcards: (topicId: string) =>
+    apiRequest<{ topicId: string; addedCount: number }>(`/vocab/topics/${topicId}/add-flashcards`, { method: 'POST' }),
+
   // Dictation Studio (Nghe chép chính tả)
   getDictationTests: (year?: number) => {
     const qs = year ? `?year=${year}` : '';
@@ -226,6 +247,23 @@ export const api = {
     quizTotal?: number;
   }) =>
     apiRequest<GrammarProgressResultDto>('/grammar/progress', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  // TOEIC Grammar Roadmap (15 lessons + 3 checkpoints)
+  getGrammarRoadmap: () => apiRequest<RoadmapOverviewDto>('/grammar/roadmap'),
+  getGrammarRoadmapLesson: (slug: string) => apiRequest<RoadmapLessonDetailDto>(`/grammar/roadmap/lessons/${slug}`),
+  getGrammarRoadmapCheckpoint: (stageKey: string) =>
+    apiRequest<RoadmapCheckpointDetailDto>(`/grammar/roadmap/checkpoints/${stageKey}`),
+  saveGrammarRoadmapProgress: (body: {
+    itemType: 'LESSON' | 'CHECKPOINT';
+    itemKey: string;
+    completed?: boolean;
+    score?: number;
+    totalQuestions?: number;
+  }) =>
+    apiRequest<RoadmapProgressResultDto>('/grammar/roadmap/progress', {
       method: 'POST',
       body: JSON.stringify(body),
     }),
