@@ -567,7 +567,7 @@ export function CommonVocab1000Panel() {
                   <span>{currentDeckCard.ipa || 'Nghe phát âm'}</span>
                 </button>
                 <span className="text-xs text-slate-400 inline-flex items-center gap-1 pt-3">
-                  <RotateCcw className="w-3.5 h-3.5" /> Nhấn thẻ hoặc Space để xem nghĩa
+                  <RotateCcw className="w-3.5 h-3.5" /> Chạm để xem nghĩa
                 </span>
               </div>
             }

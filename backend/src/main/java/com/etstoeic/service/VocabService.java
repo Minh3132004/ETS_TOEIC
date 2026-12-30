@@ -244,8 +244,10 @@ public class VocabService {
     }
 
     /**
-     * SM-2 Spaced Repetition Algorithm:
-     * quality: 1 (Again), 3 (Hard), 4 (Good), 5 (Easy)
+     * Flashcard review:
+     * - quality < 3 ("Chưa nhớ"): keep due now and push to the end of the current review queue
+     *   (listDueFlashcards orders by nextReviewAt ASC, so nextReviewAt = now places it last).
+     * - quality >= 3 ("Đã thuộc"): mark permanently mastered so it no longer returns to the due queue.
      */
     @Transactional
     public UserVocabDto reviewFlashcard(Long userId, Long id, int quality) {
@@ -255,31 +257,18 @@ public class VocabService {
             throw AppException.forbidden("Bạn không có quyền ôn tập mục này");
         }
 
-        int reps = uv.getRepetitions();
-        int interval = uv.getIntervalDays();
-        double ef = uv.getEaseFactor();
+        Instant now = Instant.now();
+        uv.setLastReviewedAt(now);
 
         if (quality < 3) {
-            reps = 0;
-            interval = 1;
+            uv.setRepetitions(0);
+            uv.setIntervalDays(0);
+            uv.setNextReviewAt(now);
         } else {
-            if (reps == 0) interval = 1;
-            else if (reps == 1) interval = 6;
-            else interval = (int) Math.round(interval * ef);
-            if (quality == 3) interval = Math.max(1, (int) Math.round(interval * 0.8));
-            if (quality == 5) interval = (int) Math.round(interval * 1.3);
-            reps++;
+            uv.setRepetitions(Math.max(3, uv.getRepetitions() + 1));
+            uv.setIntervalDays(36500);
+            uv.setNextReviewAt(now.plus(36500, ChronoUnit.DAYS));
         }
-
-        ef = ef + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
-        if (ef < 1.3) ef = 1.3;
-
-        Instant now = Instant.now();
-        uv.setRepetitions(reps);
-        uv.setIntervalDays(interval);
-        uv.setEaseFactor(Math.round(ef * 100.0) / 100.0);
-        uv.setLastReviewedAt(now);
-        uv.setNextReviewAt(quality < 3 ? now.plus(10, ChronoUnit.MINUTES) : now.plus(interval, ChronoUnit.DAYS));
 
         UserVocab saved = userVocabRepository.save(uv);
         if (userId != null) {

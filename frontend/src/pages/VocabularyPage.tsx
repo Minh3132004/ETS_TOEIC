@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  ArrowLeft,
+  ArrowRight,
   BookOpen,
   BookmarkCheck,
   BookmarkPlus,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Lightbulb,
   Plus,
   RotateCcw,
-  Search,
   Sparkles,
   Trash2,
   Volume2,
@@ -30,6 +33,7 @@ import {
   PhationButton,
   SegmentedPill,
   SheetModal,
+  SpotlightCard,
   StaggerItem,
 } from '@/motion/PhationPrimitives';
 
@@ -48,15 +52,13 @@ export function VocabularyPage() {
   const queryClient = useQueryClient();
   const pushToast = useToastStore((s) => s.push);
 
-  const [tab, setTab] = useState<'common1000' | 'topics25' | 'flashcards' | 'notebook' | 'dictionary'>('common1000');
+  const [tab, setTab] = useState<'common1000' | 'topics25' | 'notebook' | 'dictionary'>('common1000');
+  const [notebookMode, setNotebookMode] = useState<'list' | 'flashcards'>('list');
 
-  // Dictionary filters
-  const [dictQuery, setDictQuery] = useState('');
+  // Dictionary by year (2-step card grid matching 25 Chủ đề)
   const [dictYear, setDictYear] = useState<number>(0);
-  const [dictTestId, setDictTestId] = useState<number>(0);
-  const [dictCefr, setDictCefr] = useState('');
-  const [dictPart, setDictPart] = useState<number>(0);
   const [dictPage, setDictPage] = useState(0);
+  const [dictPageSize, setDictPageSize] = useState(24);
   const [notebookPage, setNotebookPage] = useState(1);
   const [notebookPageSize, setNotebookPageSize] = useState(12);
 
@@ -93,26 +95,33 @@ export function VocabularyPage() {
     enabled: !!user,
   });
 
-  const { data: dictYearTests = [] } = useQuery({
-    queryKey: ['tests', dictYear],
-    queryFn: () => api.getTests({ year: dictYear }),
-    enabled: tab === 'dictionary' && dictYear > 0,
+  const { data: dictCollections = [], isLoading: dictCollectionsLoading } = useQuery({
+    queryKey: ['collections'],
+    queryFn: api.getCollections,
+    enabled: tab === 'dictionary',
   });
 
   const { data: dictData, isLoading: dictLoading } = useQuery({
-    queryKey: ['vocab-dictionary', dictQuery, dictYear, dictTestId, dictCefr, dictPart, dictPage],
+    queryKey: ['vocab-dictionary', dictYear, dictPage, dictPageSize],
     queryFn: () =>
       api.searchDictionary({
-        q: dictQuery || undefined,
-        year: dictYear || undefined,
-        testId: dictTestId || undefined,
-        cefr: dictCefr || undefined,
-        part: dictPart || undefined,
+        year: dictYear,
         page: dictPage,
-        size: 24,
+        size: dictPageSize,
       }),
-    enabled: tab === 'dictionary',
+    enabled: tab === 'dictionary' && dictYear > 0,
   });
+
+  const openDictYear = (nextYear: number) => {
+    setDictYear(nextYear);
+    setDictPage(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const dictYearIdx = dictCollections.findIndex((c) => c.year === dictYear);
+  const prevDictCol = dictYearIdx > 0 ? dictCollections[dictYearIdx - 1] : null;
+  const nextDictCol =
+    dictYearIdx >= 0 && dictYearIdx < dictCollections.length - 1 ? dictCollections[dictYearIdx + 1] : null;
 
   const currentCard: UserVocabDto | undefined = dueCards[cardIdx] || dueCards[0];
 
@@ -123,7 +132,11 @@ export function VocabularyPage() {
       try {
         await api.reviewFlashcard(currentCard.id, quality);
         setFlipped(false);
-        setReviewedCount((c) => c + 1);
+        if (quality >= 3) {
+          setReviewedCount((c) => c + 1);
+        } else if (dueCards.length <= 1) {
+          pushToast('Thẻ đã được giữ lại để bạn ôn tiếp', 'info');
+        }
         await Promise.all([
           refetchDue(),
           queryClient.invalidateQueries({ queryKey: ['vocab-stats'] }),
@@ -136,21 +149,8 @@ export function VocabularyPage() {
         setRatingBusy(false);
       }
     },
-    [currentCard, ratingBusy, refetchDue, queryClient, pushToast]
+    [currentCard, dueCards.length, ratingBusy, refetchDue, queryClient, pushToast]
   );
-
-  // Keyboard shortcuts 1/2/3/4 when flashcard is flipped
-  useEffect(() => {
-    if (tab !== 'flashcards' || !flipped || !currentCard) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === '1') handleRate(1);
-      else if (e.key === '2') handleRate(3);
-      else if (e.key === '3') handleRate(4);
-      else if (e.key === '4') handleRate(5);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [tab, flipped, currentCard, handleRate]);
 
   const handleSaveFromDict = async (v: VocabEntryDto) => {
     if (!user) {
@@ -260,8 +260,7 @@ export function VocabularyPage() {
         options={[
           { value: 'common1000', label: '1000 Từ' },
           { value: 'topics25', label: '25 Chủ đề' },
-          { value: 'flashcards', label: 'Ôn thẻ ghi nhớ', badge: user ? dueCards.length : undefined },
-          { value: 'notebook', label: 'Sổ từ của tôi', badge: user ? notebook.length : undefined },
+          { value: 'notebook', label: 'Sổ từ của tôi' },
           { value: 'dictionary', label: 'Từ điển TOEIC' },
         ]}
       />
@@ -272,424 +271,463 @@ export function VocabularyPage() {
       {/* TAB 0.5: 25 TOEIC Topics (2,245 entries with examples & mnemonic tips) */}
       {tab === 'topics25' && <TopicVocabPanel />}
 
-      {/* TAB 1: Smart Flashcards */}
-      {tab === 'flashcards' && (
-        <div className="max-w-2xl mx-auto py-4 space-y-6">
-          {!user ? (
-            <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center space-y-4">
-              <Sparkles className="w-10 h-10 text-blue-600 mx-auto" />
-              <h2 className="text-xl font-bold text-slate-900">Đăng nhập để ôn thẻ ghi nhớ</h2>
-              <p className="text-sm text-slate-600">
-                Hệ thống tự động nhắc bạn ôn lại những từ hay quên vào đúng thời điểm, giúp nhớ từ lâu hơn mà không cần học vẹt.
-              </p>
-              <PhationButton onClick={() => navigate('/auth')}>Đăng nhập ngay</PhationButton>
-            </div>
-          ) : !currentCard ? (
-            <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center space-y-4">
-              <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-              <h2 className="text-xl font-extrabold text-slate-900">
-                {notebook.length === 0
-                  ? 'Sổ từ vựng của bạn đang trống'
-                  : 'Tuyệt vời! Bạn đã ôn hết tất cả thẻ đến hạn hôm nay'}
-              </h2>
-              <p className="text-sm text-slate-600">
-                {reviewedCount > 0
-                  ? `Bạn vừa hoàn thành ${reviewedCount} lượt ôn tập trong phiên này.`
-                  : 'Hãy lưu thêm từ từ kho Từ điển TOEIC hoặc từ trang Review sau mỗi bài thi.'}
-              </p>
-              <div className="flex flex-col sm:flex-row justify-center gap-2.5 sm:gap-3">
-                <PhationButton variant="secondary" className="w-full sm:w-auto" onClick={() => setTab('dictionary')}>
-                  <BookOpen className="w-4 h-4" />
-                  <span>Khám phá kho từ vựng</span>
-                </PhationButton>
-                <PhationButton className="w-full sm:w-auto" onClick={() => setAddOpen(true)}>
-                  <Plus className="w-4 h-4" />
-                  <span>Thêm từ thủ công</span>
-                </PhationButton>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Còn {dueCards.length} thẻ cần ôn · Phiên này: {reviewedCount} thẻ</span>
-                <span>Nhấn thẻ hoặc phím Space để lật</span>
-              </div>
-
-              <Flashcard3D
-                flipped={flipped}
-                onToggle={() => setFlipped((v) => !v)}
-                front={
-                  <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-6">
-                    {currentCard.partOfSpeech && (
-                      <div className="text-xs font-semibold text-slate-500 italic">{currentCard.partOfSpeech}</div>
-                    )}
-                    <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight break-words max-w-full">
-                      {currentCard.word}
-                    </h2>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          speakWord(currentCard.word, 'en-US');
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-mono font-semibold cursor-pointer"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                        <span>{currentCard.ipaUs || 'Nghe phát âm US'}</span>
-                      </button>
-                    </div>
-                    <p className="text-xs text-slate-400 pt-4 inline-flex items-center gap-1.5">
-                      <RotateCcw className="w-3.5 h-3.5" /> Chạm để xem nghĩa & ví dụ
-                    </p>
-                  </div>
-                }
-                back={
-                  <div className="space-y-4">
-                    <div className="flex items-start justify-between gap-2 border-b border-blue-100 pb-3">
-                      <div>
-                        <div className="text-xs font-bold text-blue-700 uppercase">Nghĩa tiếng Việt</div>
-                        <div className="text-2xl font-extrabold text-slate-900 mt-0.5">{currentCard.meaningVi}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          speakWord(currentCard.word, 'en-US');
-                        }}
-                        className="p-2 rounded-xl bg-white border border-blue-200 text-blue-700 cursor-pointer"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    {(currentCard.exampleEn || currentCard.exampleVi) && (
-                      <div className="text-sm space-y-1 bg-white/80 rounded-xl p-3.5 border border-blue-100">
-                        {currentCard.exampleEn && <p className="font-medium text-slate-800">{currentCard.exampleEn}</p>}
-                        {currentCard.exampleVi && <p className="text-blue-800 text-xs">{currentCard.exampleVi}</p>}
-                      </div>
-                    )}
-
-                    {(currentCard.collocations || currentCard.synonyms) && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                        {currentCard.collocations && (
-                          <div className="bg-white/80 rounded-xl p-2.5 border border-slate-200/70">
-                            <div className="font-bold text-slate-500">Cụm từ</div>
-                            <div className="text-slate-700 whitespace-pre-line mt-0.5">{currentCard.collocations}</div>
-                          </div>
-                        )}
-                        {currentCard.synonyms && (
-                          <div className="bg-white/80 rounded-xl p-2.5 border border-slate-200/70">
-                            <div className="font-bold text-emerald-700">Đồng nghĩa</div>
-                            <div className="text-slate-700 whitespace-pre-line mt-0.5">{currentCard.synonyms}</div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {currentCard.toeicTip && (
-                      <div className="flex items-start gap-2 text-xs bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-950">
-                        <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                        <span>{currentCard.toeicTip}</span>
-                      </div>
-                    )}
-                  </div>
-                }
-              />
-
-              {/* SM-2 Rating Controls */}
-              <div className="space-y-2">
-                <div className="text-center text-xs font-semibold text-slate-500">
-                  {flipped ? 'Đánh giá mức độ ghi nhớ (phím 1–4):' : 'Lật thẻ trước khi đánh giá'}
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {SHARED_CONSTANTS.sm2.ratings.map((r, i) => (
-                    <button
-                      key={r.code}
-                      type="button"
-                      disabled={!flipped || ratingBusy}
-                      onClick={() => handleRate(r.quality)}
-                      style={{ borderColor: flipped ? `${r.color}55` : undefined }}
-                      className="py-3 px-1.5 sm:px-2 min-h-[52px] rounded-xl border bg-white hover:bg-[#fafafa] active:scale-[0.96] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-all text-center shadow-2xs"
-                    >
-                      <div style={{ color: r.color }} className="font-bold text-xs sm:text-sm">
-                        {r.label}
-                      </div>
-                      <div className="hidden sm:block text-[11px] text-[#6e7687] mt-0.5">Phím {i + 1}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* TAB 2: Personal Notebook */}
+      {/* TAB 1: Personal Notebook + Smart 3D Flashcards (unified) */}
       {tab === 'notebook' && (
         <div className="space-y-4">
           {!user ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-3">
-              <p className="text-slate-600 font-medium">Đăng nhập để xem và quản lý Sổ từ vựng cá nhân.</p>
-              <PhationButton onClick={() => navigate('/auth')}>Đăng nhập</PhationButton>
-            </div>
-          ) : notebook.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500">
-              Bạn chưa lưu từ vựng nào. Hãy chuyển sang tab <strong>Từ điển TOEIC</strong> để thêm từ!
-            </div>
-          ) : (
-            <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {notebook.slice((notebookPage - 1) * notebookPageSize, notebookPage * notebookPageSize).map((item, idx) => {
-                const isDue = new Date(item.nextReviewAt) <= new Date();
-                return (
-                  <StaggerItem key={item.id} index={Math.min(idx, 10)}>
-                    <div className="h-full bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="font-extrabold text-lg text-slate-900">{item.word}</div>
-                            <div className="text-xs text-slate-500 font-mono mt-0.5">
-                              {item.partOfSpeech} {item.ipaUs}
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => speakWord(item.word, 'en-US')}
-                              className="p-1.5 rounded-lg text-blue-700 hover:bg-blue-50 cursor-pointer"
-                            >
-                              <Volume2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteNotebook(item.id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <p className="text-sm font-semibold text-slate-800 mt-2.5">{item.meaningVi}</p>
-                        {item.exampleEn && (
-                          <p className="text-xs text-slate-600 mt-2 italic border-l-2 border-blue-200 pl-2.5">
-                            {item.exampleEn}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                        <span className="text-slate-500">
-                          Ôn {item.repetitions} lần · Chu kỳ {item.intervalDays} ngày
-                        </span>
-                        <span
-                          className={`font-bold px-2 py-0.5 rounded-full ${
-                            isDue ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'
-                          }`}
-                        >
-                          {isDue ? 'Cần ôn ngay' : 'Đúng tiến độ'}
-                        </span>
-                      </div>
-                    </div>
-                  </StaggerItem>
-                );
-              })}
-            </div>
-            <PaginationBar
-              page={notebookPage}
-              totalPages={Math.max(1, Math.ceil(notebook.length / notebookPageSize))}
-              totalItems={notebook.length}
-              pageSize={notebookPageSize}
-              onPageChange={setNotebookPage}
-              pageSizeOptions={[12, 24, 48]}
-              onPageSizeChange={(n) => {
-                setNotebookPageSize(n);
-                setNotebookPage(1);
-              }}
-              itemLabel="từ đã lưu"
-            />
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 3: Global TOEIC Dictionary (by Year / Test / Level / Part) */}
-      {tab === 'dictionary' && (
-        <div className="space-y-4">
-          {/* Year Filter Bar — matches Tests & Dictation pages */}
-          <SegmentedPill
-            layoutId="dict-year-filter"
-            scrollable
-            value={dictYear}
-            onChange={(y) => {
-              setDictYear(y);
-              setDictTestId(0);
-              setDictPage(0);
-            }}
-            options={[
-              { value: 0, label: 'Tất cả' },
-              ...[...SHARED_CONSTANTS.years].reverse().map((y) => ({ value: y, label: String(y) })),
-            ]}
-          />
-
-          <div className="bg-white border border-[#e6e7eb] rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-3">
-            <div className="relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-[#6e7687] absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={dictQuery}
-                onChange={(e) => {
-                  setDictQuery(e.target.value);
-                  setDictPage(0);
-                }}
-                placeholder="Tìm từ..."
-                className="w-full pl-10 pr-4 py-2 text-sm border border-[#e6e7eb] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1849a9]"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
-              {dictYear > 0 && (
-                <PhationSelect
-                  value={dictTestId}
-                  onChange={(val) => {
-                    setDictTestId(Number(val));
-                    setDictPage(0);
-                  }}
-                  ariaLabel="Lọc theo Test"
-                  className="col-span-2 sm:col-span-1 w-full sm:w-40"
-                  options={[
-                    { value: 0, label: `Mọi Test (${dictYear})` },
-                    ...dictYearTests.map((t) => ({
-                      value: t.id,
-                      label: `Test ${String(t.testNumber).padStart(2, '0')}`,
-                    })),
-                  ]}
-                />
-              )}
-
-              <PhationSelect
-                value={dictCefr}
-                onChange={(val) => {
-                  setDictCefr(String(val));
-                  setDictPage(0);
-                }}
-                ariaLabel="Lọc theo cấp độ CEFR"
-                className="w-full sm:w-44"
-                options={[
-                  { value: '', label: 'Mọi cấp độ' },
-                  ...SHARED_CONSTANTS.cefrLevels.map((lvl) => ({
-                    value: lvl,
-                    label: CEFR_LABELS[lvl] || lvl,
-                  })),
-                ]}
-              />
-
-              <PhationSelect
-                value={dictPart}
-                onChange={(val) => {
-                  setDictPart(Number(val));
-                  setDictPage(0);
-                }}
-                ariaLabel="Lọc theo Part"
-                align="right"
-                className="w-full sm:w-32"
-                options={[
-                  { value: 0, label: 'Mọi Part' },
-                  ...[1, 2, 3, 4, 5, 6, 7].map((p) => ({ value: p, label: `Part ${p}` })),
-                ]}
-              />
-            </div>
-          </div>
-
-          {dictLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="h-44 bg-slate-200/70 rounded-2xl animate-pulse" />
-              ))}
-            </div>
-          ) : (dictData?.items || []).length === 0 ? (
-            <div className="bg-white border border-[#e6e7eb] rounded-2xl p-10 text-center space-y-3">
-              <p className="text-sm text-[#525866]">Không tìm thấy từ vựng phù hợp với bộ lọc hiện tại.</p>
-              <PhationButton
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  setDictQuery('');
-                  setDictYear(0);
-                  setDictTestId(0);
-                  setDictCefr('');
-                  setDictPart(0);
-                  setDictPage(0);
-                }}
-              >
-                Đặt lại bộ lọc
-              </PhationButton>
+            <div className="max-w-xl mx-auto bg-white border border-[#e6e7eb] rounded-2xl p-8 sm:p-10 text-center space-y-4">
+              <Sparkles className="w-10 h-10 text-[#1849a9] mx-auto" />
+              <h2 className="text-xl font-bold text-[#14161a]">Đăng nhập để dùng Sổ từ của tôi</h2>
+              <p className="text-sm text-[#525866]">
+                Lưu các từ cần nhớ và ôn lại bằng thẻ lật 3D theo lịch nhắc thông minh.
+              </p>
+              <PhationButton onClick={() => navigate('/auth')}>Đăng nhập ngay</PhationButton>
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {(dictData?.items || []).map((v) => (
-                  <div key={v.id} className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-3">
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="font-extrabold text-base text-slate-900">{v.word}</div>
-                          <div className="text-xs text-slate-500 font-mono mt-0.5">
-                            {v.partOfSpeech} {v.ipaUs}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => speakWord(v.word, 'en-US')}
-                          className="p-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer shrink-0"
-                        >
-                          <Volume2 className="w-4 h-4" />
-                        </button>
-                      </div>
-
-                      <p className="text-sm font-semibold text-slate-800">{v.meaningVi}</p>
-                      {v.exampleEn && (
-                        <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">{v.exampleEn}</p>
-                      )}
-                      {v.toeicTip && (
-                        <p className="text-[11px] text-amber-900 bg-amber-50 rounded-lg px-2.5 py-1.5 line-clamp-2">
-                          <strong>Mẹo:</strong> {v.toeicTip}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-100 flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => handleSaveFromDict(v)}
-                        className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer ${
-                          v.savedByUser
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                            : 'bg-white border-slate-200 text-slate-700 hover:border-blue-400 hover:text-blue-700'
-                        }`}
-                      >
-                        {v.savedByUser ? <BookmarkCheck className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
-                        <span>{v.savedByUser ? 'Đã lưu' : 'Lưu thẻ'}</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <SegmentedPill
+                  layoutId="notebook-submode-tabs"
+                  value={notebookMode}
+                  onChange={setNotebookMode}
+                  options={[
+                    { value: 'list', label: 'Danh sách' },
+                    { value: 'flashcards', label: 'Ôn thẻ 3D' },
+                  ]}
+                />
               </div>
 
-              {dictData && (
-                <PaginationBar
-                  page={dictPage + 1}
-                  totalPages={dictData.totalPages}
-                  totalItems={dictData.totalElements}
-                  pageSize={dictData.size || 24}
-                  onPageChange={(p) => setDictPage(p - 1)}
-                  itemLabel="từ vựng"
-                />
+              {notebookMode === 'list' ? (
+                notebook.length === 0 ? (
+                  <div className="bg-white border border-[#e6e7eb] rounded-2xl p-10 text-center space-y-4">
+                    <p className="text-sm text-[#525866]">
+                      Bạn chưa lưu từ vựng nào. Hãy lưu từ trong <strong>1000 Từ</strong>, <strong>25 Chủ đề</strong> hoặc <strong>Từ điển TOEIC</strong>.
+                    </p>
+                    <div className="flex flex-col sm:flex-row justify-center gap-2.5">
+                      <PhationButton variant="secondary" className="w-full sm:w-auto" onClick={() => setTab('dictionary')}>
+                        <BookOpen className="w-4 h-4" />
+                        <span>Mở Từ điển TOEIC</span>
+                      </PhationButton>
+                      <PhationButton className="w-full sm:w-auto" onClick={() => setAddOpen(true)}>
+                        <Plus className="w-4 h-4" />
+                        <span>Thêm từ thủ công</span>
+                      </PhationButton>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {notebook
+                        .slice((notebookPage - 1) * notebookPageSize, notebookPage * notebookPageSize)
+                        .map((item, idx) => {
+                          const isMastered = item.repetitions >= 3 && item.intervalDays >= 14;
+                          return (
+                            <StaggerItem key={item.id} index={Math.min(idx, 10)}>
+                              <div className="h-full bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                                <div>
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <div className="font-extrabold text-base sm:text-lg text-[#14161a]">{item.word}</div>
+                                      <div className="text-xs text-[#6e7687] font-mono mt-0.5">
+                                        {item.partOfSpeech} {item.ipaUs}
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={() => speakWord(item.word, 'en-US')}
+                                        className="p-1.5 rounded-lg text-[#1849a9] hover:bg-[#eef4ff] cursor-pointer"
+                                      >
+                                        <Volume2 className="w-4 h-4" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteNotebook(item.id)}
+                                        className="p-1.5 rounded-lg text-[#6e7687] hover:text-[#c4332b] hover:bg-[#fdecec] cursor-pointer"
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  <p className="text-sm font-semibold text-[#14161a] mt-2.5">{item.meaningVi}</p>
+                                  {item.exampleEn && (
+                                    <p className="text-xs text-[#525866] mt-2 italic border-l-2 border-[#c7d7fe] pl-2.5">
+                                      {item.exampleEn}
+                                    </p>
+                                  )}
+                                </div>
+
+                                <div className="mt-4 pt-3 border-t border-[#f0f1f4] flex items-center justify-between text-[11px]">
+                                  <span
+                                    className={`font-bold px-2.5 py-0.5 rounded-full ${
+                                      isMastered ? 'bg-[#e9f7ee] text-[#147a4c]' : 'bg-[#fef7e6] text-[#92400e]'
+                                    }`}
+                                  >
+                                    {isMastered ? 'Đã thuộc' : 'Chưa thuộc'}
+                                  </span>
+                                </div>
+                              </div>
+                            </StaggerItem>
+                          );
+                        })}
+                    </div>
+                    <PaginationBar
+                      page={notebookPage}
+                      totalPages={Math.max(1, Math.ceil(notebook.length / notebookPageSize))}
+                      totalItems={notebook.length}
+                      pageSize={notebookPageSize}
+                      onPageChange={setNotebookPage}
+                      pageSizeOptions={[12, 24, 48]}
+                      onPageSizeChange={(n) => {
+                        setNotebookPageSize(n);
+                        setNotebookPage(1);
+                      }}
+                      itemLabel="từ đã lưu"
+                    />
+                  </div>
+                )
+              ) : (
+                <div className="max-w-2xl mx-auto py-2 space-y-6">
+                  {!currentCard ? (
+                    <div className="bg-white border border-[#e6e7eb] rounded-2xl p-8 sm:p-10 text-center space-y-4">
+                      <CheckCircle2 className="w-12 h-12 text-[#147a4c] mx-auto" />
+                      <h2 className="text-xl font-extrabold text-[#14161a]">
+                        {notebook.length === 0
+                          ? 'Sổ từ của bạn đang trống'
+                          : 'Bạn đã thuộc hết tất cả thẻ trong sổ!'}
+                      </h2>
+                      <p className="text-sm text-[#525866]">
+                        {reviewedCount > 0
+                          ? `Bạn vừa đánh dấu thuộc ${reviewedCount} từ trong phiên này.`
+                          : 'Hãy lưu thêm từ từ Từ điển TOEIC, 1000 Từ hoặc 25 Chủ đề để ôn tiếp.'}
+                      </p>
+                      <div className="flex flex-col sm:flex-row justify-center gap-2.5 sm:gap-3">
+                        <PhationButton variant="secondary" className="w-full sm:w-auto" onClick={() => setTab('dictionary')}>
+                          <BookOpen className="w-4 h-4" />
+                          <span>Mở Từ điển TOEIC</span>
+                        </PhationButton>
+                        <PhationButton className="w-full sm:w-auto" onClick={() => setAddOpen(true)}>
+                          <Plus className="w-4 h-4" />
+                          <span>Thêm từ thủ công</span>
+                        </PhationButton>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between text-xs font-semibold text-[#6e7687]">
+                        <span>Còn {dueCards.length} thẻ cần ôn · Phiên này: {reviewedCount} thẻ</span>
+                      </div>
+
+                      <Flashcard3D
+                        flipped={flipped}
+                        onToggle={() => setFlipped((v) => !v)}
+                        front={
+                          <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-6">
+                            {currentCard.partOfSpeech && (
+                              <div className="text-xs font-semibold text-[#6e7687] italic">{currentCard.partOfSpeech}</div>
+                            )}
+                            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#14161a] tracking-tight break-words max-w-full">
+                              {currentCard.word}
+                            </h2>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  speakWord(currentCard.word, 'en-US');
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#eef4ff] hover:bg-[#dbe6fe] text-[#1849a9] text-xs font-mono font-semibold cursor-pointer"
+                              >
+                                <Volume2 className="w-4 h-4" />
+                                <span>{currentCard.ipaUs || 'Nghe phát âm US'}</span>
+                              </button>
+                            </div>
+                            <p className="text-xs text-[#9aa2b1] pt-4 inline-flex items-center gap-1.5">
+                              <RotateCcw className="w-3.5 h-3.5" /> Chạm để xem nghĩa &amp; ví dụ
+                            </p>
+                          </div>
+                        }
+                        back={
+                          <div className="space-y-4">
+                            <div className="flex items-start justify-between gap-2 border-b border-[#dbe6fe] pb-3">
+                              <div>
+                                <div className="text-xs font-bold text-[#1849a9] uppercase">Nghĩa tiếng Việt</div>
+                                <div className="text-2xl font-extrabold text-[#14161a] mt-0.5">{currentCard.meaningVi}</div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  speakWord(currentCard.word, 'en-US');
+                                }}
+                                className="p-2 rounded-xl bg-white border border-[#c7d7fe] text-[#1849a9] cursor-pointer"
+                              >
+                                <Volume2 className="w-4 h-4" />
+                              </button>
+                            </div>
+
+                            {(currentCard.exampleEn || currentCard.exampleVi) && (
+                              <div className="text-sm space-y-1 bg-white/80 rounded-xl p-3.5 border border-[#dbe6fe]">
+                                {currentCard.exampleEn && <p className="font-medium text-[#14161a]">{currentCard.exampleEn}</p>}
+                                {currentCard.exampleVi && <p className="text-[#1849a9] text-xs">{currentCard.exampleVi}</p>}
+                              </div>
+                            )}
+
+                            {(currentCard.collocations || currentCard.synonyms) && (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                {currentCard.collocations && (
+                                  <div className="bg-white/80 rounded-xl p-2.5 border border-[#e6e7eb]">
+                                    <div className="font-bold text-[#525866]">Cụm từ</div>
+                                    <div className="text-[#272b33] whitespace-pre-line mt-0.5">{currentCard.collocations}</div>
+                                  </div>
+                                )}
+                                {currentCard.synonyms && (
+                                  <div className="bg-white/80 rounded-xl p-2.5 border border-[#e6e7eb]">
+                                    <div className="font-bold text-[#147a4c]">Đồng nghĩa</div>
+                                    <div className="text-[#272b33] whitespace-pre-line mt-0.5">{currentCard.synonyms}</div>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {currentCard.toeicTip && (
+                              <div className="flex items-start gap-2 text-xs bg-[#fef7e6] border border-[#fde68a] rounded-xl p-3 text-[#78350f]">
+                                <Lightbulb className="w-4 h-4 text-[#b45309] shrink-0 mt-0.5" />
+                                <span>{currentCard.toeicTip}</span>
+                              </div>
+                            )}
+                          </div>
+                        }
+                      />
+
+                      {/* 2-choice Review Controls */}
+                      <div className="space-y-2">
+                        <div className="text-center text-xs font-semibold text-[#6e7687]">
+                          {flipped ? 'Chọn trạng thái ghi nhớ:' : 'Chạm vào thẻ để lật xem nghĩa trước'}
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            disabled={!flipped || ratingBusy}
+                            onClick={() => handleRate(1)}
+                            className="py-3 px-3 min-h-[58px] rounded-xl border border-[#f5b4b0] bg-white hover:bg-[#fdecec]/50 active:scale-[0.97] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-all text-center shadow-2xs"
+                          >
+                            <div className="font-bold text-sm text-[#c4332b]">Chưa nhớ</div>
+                            <div className="text-[11px] text-[#6e7687] mt-0.5">Đưa xuống cuối lượt ôn</div>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!flipped || ratingBusy}
+                            onClick={() => handleRate(5)}
+                            className="py-3 px-3 min-h-[58px] rounded-xl border border-[#9fd7b5] bg-white hover:bg-[#e9f7ee]/60 active:scale-[0.97] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-all text-center shadow-2xs"
+                          >
+                            <div className="font-bold text-sm text-[#147a4c]">Đã thuộc</div>
+                            <div className="text-[11px] text-[#6e7687] mt-0.5">Hoàn thành từ này</div>
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
               )}
             </>
           )}
         </div>
+      )}
+
+      {/* TAB 3: TOEIC Dictionary — 2-step Year Card Grid -> Paginated Vocabulary List (matches 25 Chủ đề) */}
+      {tab === 'dictionary' && (
+        dictYear === 0 ? (
+          <div className="space-y-4">
+            {dictCollectionsLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {Array.from({ length: 9 }).map((_, i) => (
+                  <div key={i} className="h-24 rounded-2xl bg-[#eceef2] animate-pulse" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {dictCollections.map((col, idx) => (
+                  <StaggerItem key={col.year} index={Math.min(idx, 9)}>
+                    <SpotlightCard className="h-full">
+                      <button
+                        type="button"
+                        onClick={() => openDictYear(col.year)}
+                        className="w-full h-full text-left p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1849a9]"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                          <div className="w-12 h-12 rounded-xl bg-[#f2f3f5] border border-[#e6e7eb] text-[#14161a] font-mono font-semibold text-sm flex items-center justify-center shrink-0 group-hover:bg-[#14161a] group-hover:text-white group-hover:border-[#14161a] transition-colors duration-200 tabular-nums">
+                            {col.year}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-bold text-[#14161a] text-[15px] leading-snug truncate">
+                              {col.title.replace(/^ETS\s+/i, '')}
+                            </h3>
+                            <div className="text-xs text-[#6e7687] mt-1 tabular-nums">
+                              {col.testCount} đề
+                            </div>
+                          </div>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-[#9aa2b1] group-hover:text-[#14161a] group-hover:translate-x-0.5 transition-all duration-200 shrink-0" />
+                      </button>
+                    </SpotlightCard>
+                  </StaggerItem>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {/* Year Detail Header */}
+            <div className="bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => openDictYear(0)}
+                  aria-label="Quay lại danh sách bộ năm"
+                  className="w-9 h-9 rounded-xl bg-[#fafafa] border border-[#e6e7eb] hover:border-[#cfd4de] text-[#525866] hover:text-[#14161a] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="min-w-0">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#14161a] truncate">
+                    Từ vựng TOEIC {dictYear}
+                  </h2>
+                  {dictData && (
+                    <div className="text-xs text-[#6e7687] tabular-nums mt-0.5">
+                      {dictData.totalElements.toLocaleString('vi-VN')} từ vựng
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {dictLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div key={i} className="h-44 bg-[#eceef2] rounded-2xl animate-pulse" />
+                ))}
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {(dictData?.items || []).map((v) => (
+                    <div
+                      key={v.id}
+                      className="bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-extrabold text-base text-[#14161a]">{v.word}</div>
+                            <div className="text-xs text-[#6e7687] font-mono mt-0.5">
+                              {v.partOfSpeech} {v.ipaUs}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => speakWord(v.word, 'en-US')}
+                            title="Nghe phát âm"
+                            className="p-2 rounded-lg bg-[#eef4ff] text-[#1849a9] hover:bg-[#dbe6fe] cursor-pointer shrink-0"
+                          >
+                            <Volume2 className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <p className="text-sm font-semibold text-[#14161a]">{v.meaningVi}</p>
+                        {v.exampleEn && (
+                          <button
+                            type="button"
+                            onClick={() => speakWord(v.exampleEn, 'en-US')}
+                            title="Bấm để nghe câu ví dụ"
+                            className="block w-full text-left text-xs text-[#525866] hover:text-[#1849a9] leading-relaxed line-clamp-2 cursor-pointer transition-colors"
+                          >
+                            ▸ {v.exampleEn}
+                          </button>
+                        )}
+                        {v.toeicTip && (
+                          <div className="text-[11.5px] text-[#78350f] bg-[#fef7e6] border border-[#fde68a] rounded-xl px-2.5 py-1.5 flex items-start gap-1.5">
+                            <Lightbulb className="w-3.5 h-3.5 text-[#b45309] shrink-0 mt-0.5" />
+                            <span className="line-clamp-2">{v.toeicTip}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="pt-2.5 border-t border-[#f0f1f4] flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleSaveFromDict(v)}
+                          className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer transition-colors ${
+                            v.savedByUser
+                              ? 'bg-[#e9f7ee] border-[#9fd7b5] text-[#147a4c]'
+                              : 'bg-white border-[#e6e7eb] text-[#525866] hover:border-[#1849a9] hover:text-[#1849a9]'
+                          }`}
+                        >
+                          {v.savedByUser ? <BookmarkCheck className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
+                          <span>{v.savedByUser ? 'Đã lưu' : 'Lưu thẻ'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {dictData && (
+                  <PaginationBar
+                    page={dictPage + 1}
+                    totalPages={dictData.totalPages}
+                    totalItems={dictData.totalElements}
+                    pageSize={dictPageSize}
+                    onPageChange={(p) => setDictPage(p - 1)}
+                    pageSizeOptions={[24, 48, 72]}
+                    onPageSizeChange={(n) => {
+                      setDictPageSize(n);
+                      setDictPage(0);
+                    }}
+                    itemLabel="từ vựng"
+                  />
+                )}
+
+                {/* Prev / Next Year Footer */}
+                <div className="pt-3 border-t border-[#e6e7eb] grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {prevDictCol ? (
+                    <button
+                      type="button"
+                      onClick={() => openDictYear(prevDictCol.year)}
+                      className="flex items-center gap-3 p-3.5 rounded-xl border border-[#e6e7eb] hover:border-[#1849a9] bg-white transition-colors text-left cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4 text-[#6e7687] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-semibold text-[#6e7687]">Bộ trước</div>
+                        <div className="text-sm font-bold text-[#14161a] truncate">
+                          {prevDictCol.title.replace(/^ETS\s+/i, '')}
+                        </div>
+                      </div>
+                    </button>
+                  ) : (
+                    <div />
+                  )}
+
+                  {nextDictCol && (
+                    <button
+                      type="button"
+                      onClick={() => openDictYear(nextDictCol.year)}
+                      className="flex items-center justify-end gap-3 p-3.5 rounded-xl border border-[#e6e7eb] hover:border-[#1849a9] bg-white transition-colors text-right cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-semibold text-[#6e7687]">Bộ tiếp theo</div>
+                        <div className="text-sm font-bold text-[#14161a] truncate">
+                          {nextDictCol.title.replace(/^ETS\s+/i, '')}
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-[#6e7687] shrink-0" />
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        )
       )}
 
       {/* Add Custom Word Modal */}
