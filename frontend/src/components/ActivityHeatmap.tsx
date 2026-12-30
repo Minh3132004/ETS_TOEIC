@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { CalendarDays, Flame, LogIn, Trophy } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { api } from '@/api/client';
 import { useAuthStore } from '@/store/useAuthStore';
 import { MOTION as BASE_MOTION } from '@/motion/tokens';
@@ -155,50 +155,11 @@ export function ActivityHeatmap({ values }: ActivityHeatmapProps) {
     });
   };
 
-  const periodTitle = selectedYear
-    ? `trong năm ${selectedYear}`
-    : 'trong 1 năm qua';
-
   return (
     <section
       aria-label="Biểu đồ hoạt động học tập hằng ngày"
-      className="bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-6 shadow-2xs space-y-4"
+      className="bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-5 shadow-2xs"
     >
-      {/* Header Row: Total count + Streak metrics */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base sm:text-[17px] font-bold text-[#14161a] tabular-nums">
-            {isLoading ? (
-              'Đang tải lịch sử điểm danh...'
-            ) : (
-              <>
-                <span className="font-extrabold">{(data?.totalActivities ?? 0).toLocaleString('vi-VN')}</span>{' '}
-                hoạt động {periodTitle}
-              </>
-            )}
-          </h2>
-          <p className="text-xs text-[#6e7687] mt-0.5">
-            Tự động điểm danh mỗi ngày đăng nhập và đậm màu hơn khi hoàn thành bài thi, nghe chép, ngữ pháp hoặc từ vựng.
-          </p>
-        </div>
-
-        {/* Streak & Active Days Summary */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#ecfdf3] border border-[#abefc6] text-xs font-semibold text-[#067647] tabular-nums">
-            <Flame className="w-3.5 h-3.5 text-[#16a34a]" />
-            <span>Chuỗi: {data?.currentStreak ?? 0} ngày</span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#f6f7f9] border border-[#e6e7eb] text-xs font-semibold text-[#344054] tabular-nums">
-            <Trophy className="w-3.5 h-3.5 text-[#d97706]" />
-            <span>Kỷ lục: {data?.longestStreak ?? 0} ngày</span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#f6f7f9] border border-[#e6e7eb] text-xs font-semibold text-[#344054] tabular-nums">
-            <CalendarDays className="w-3.5 h-3.5 text-[#1849a9]" />
-            <span>{data?.activeDays ?? 0} ngày học</span>
-          </div>
-        </div>
-      </div>
-
       {/* Main Content: GitHub Grid Frame + Right Year Sidebar */}
       <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-start">
         {/* Heatmap Box */}
@@ -298,7 +259,7 @@ export function ActivityHeatmap({ values }: ActivityHeatmapProps) {
 
           {/* Footer Legend Row (GitHub: Less ▢ ▢ ▢ ▢ ▢ More) */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11.5px] text-[#6e7687]">
-            {!user ? (
+            {!user && (
               <Link
                 to="/auth"
                 className="inline-flex items-center gap-1.5 font-semibold text-[#1849a9] hover:underline"
@@ -306,8 +267,6 @@ export function ActivityHeatmap({ values }: ActivityHeatmapProps) {
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Đăng nhập để bắt đầu lưu chuỗi điểm danh hằng ngày</span>
               </Link>
-            ) : (
-              <span>Múi giờ Việt Nam (GMT+7)</span>
             )}
 
             <div className="flex items-center gap-1.5 ml-auto select-none">

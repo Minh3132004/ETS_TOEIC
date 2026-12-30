@@ -81,7 +81,7 @@ export function AnalyticsContent() {
           {
             label: 'Tổng bài đã nộp',
             value: overview?.totalAttempts ?? 0,
-            suffix: `${overview?.completedFullTests ?? 0} Full Test`,
+            suffix: '',
             icon: BarChart3,
             color: 'text-amber-700 bg-amber-50',
           },
@@ -98,7 +98,9 @@ export function AnalyticsContent() {
                 </div>
                 <div className="text-2xl sm:text-3xl font-extrabold text-[#14161a] mt-2.5 flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-1.5">
                   <DigitRoll value={k.value} />
-                  <span className="text-[11.5px] sm:text-xs font-mono text-[#6e7687] font-normal">{k.suffix}</span>
+                  {k.suffix && (
+                    <span className="text-[11.5px] sm:text-xs font-mono text-[#6e7687] font-normal">{k.suffix}</span>
+                  )}
                 </div>
               </SpotlightCard>
             </StaggerItem>
