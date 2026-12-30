@@ -26,17 +26,20 @@ public class VocabService {
     private final UserVocabRepository userVocabRepository;
     private final CommonVocabRepository commonVocabRepository;
     private final UserCommonVocabProgressRepository commonProgressRepository;
+    private final ActivityService activityService;
 
     public VocabService(
             VocabEntryRepository vocabEntryRepository,
             UserVocabRepository userVocabRepository,
             CommonVocabRepository commonVocabRepository,
-            UserCommonVocabProgressRepository commonProgressRepository
+            UserCommonVocabProgressRepository commonProgressRepository,
+            ActivityService activityService
     ) {
         this.vocabEntryRepository = vocabEntryRepository;
         this.userVocabRepository = userVocabRepository;
         this.commonVocabRepository = commonVocabRepository;
         this.commonProgressRepository = commonProgressRepository;
+        this.activityService = activityService;
     }
 
     @Transactional(readOnly = true)
@@ -130,6 +133,9 @@ public class VocabService {
                 });
         prog.setMastered(!prog.isMastered());
         commonProgressRepository.save(prog);
+        if (prog.isMastered() && userId != null) {
+            activityService.recordStudyAction(userId, 1);
+        }
         return prog.isMastered();
     }
 
@@ -263,7 +269,11 @@ public class VocabService {
         uv.setLastReviewedAt(now);
         uv.setNextReviewAt(quality < 3 ? now.plus(10, ChronoUnit.MINUTES) : now.plus(interval, ChronoUnit.DAYS));
 
-        return toUserVocabDto(userVocabRepository.save(uv));
+        UserVocab saved = userVocabRepository.save(uv);
+        if (userId != null) {
+            activityService.recordStudyAction(userId, 1);
+        }
+        return toUserVocabDto(saved);
     }
 
     public static VocabEntryDto toEntryDto(VocabEntry v, boolean saved) {

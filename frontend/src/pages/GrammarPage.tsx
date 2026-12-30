@@ -157,17 +157,12 @@ function GrammarCatalogView() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-5">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-baseline gap-2.5">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Ngữ pháp TOEIC</h1>
-          {viewMode === 'all' && (
-            <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-[#eef4ff] text-[#1849a9]">
-              <DigitRoll value={lessons.length} /> bài
-            </span>
-          )}
-        </div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Ngữ pháp TOEIC</h1>
 
         <SegmentedPill
           layoutId="grammar-view-switcher"
+          scrollable
+          className="w-full md:w-auto"
           value={viewMode}
           onChange={handleViewChange}
           options={[
@@ -220,19 +215,19 @@ function GrammarCatalogView() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+        <div className="flex items-center gap-2 sm:ml-auto">
           <PhationSelect
             value={cefr}
             onChange={(val) => handleCefrChange(String(val))}
             ariaLabel="Lọc theo cấp độ"
-            className="w-48"
+            className="flex-1 sm:flex-none sm:w-48"
             options={CEFR_OPTIONS}
           />
 
           <button
             type="button"
             onClick={() => setUncompletedOnly((v) => !v)}
-            className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+            className={`px-3 py-2 min-h-[40px] rounded-xl border text-xs font-semibold cursor-pointer transition-colors shrink-0 ${
               uncompletedOnly
                 ? 'bg-[#eef4ff] border-[#1849a9] text-[#1849a9]'
                 : 'bg-white border-[#e6e7eb] text-[#525866] hover:border-[#cfd4de] hover:text-[#14161a]'
@@ -657,9 +652,28 @@ function GrammarLessonDetailView({ slug }: { slug: string }) {
         </PhationButton>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+        {/* Mobile Horizontal Quick-Jump TOC Strip */}
+        {tocItems.length > 0 && (
+          <nav
+            aria-label="Mục lục nhanh"
+            className="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4"
+          >
+            {tocItems.map((sec) => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-[#e6e7eb] text-xs font-semibold text-[#525866] active:border-[#1849a9] active:text-[#1849a9]"
+              >
+                {sec.num && <span className="font-mono text-[#1849a9]">{sec.num}.</span>}
+                <span>{sec.title}</span>
+              </a>
+            ))}
+          </nav>
+        )}
+
         {/* Main Editorial Article + Interactive Quiz */}
-        <article className="lg:col-span-9 bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-8 shadow-[0_12px_32px_-24px_rgba(16,24,40,0.16)] space-y-6">
+        <article className="lg:col-span-9 min-w-0 bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-8 shadow-[0_12px_32px_-24px_rgba(16,24,40,0.16)] space-y-6 overflow-x-hidden">
           <header className="pb-5 border-b border-[#f0f1f4] space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <span

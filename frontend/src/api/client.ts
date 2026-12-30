@@ -1,6 +1,7 @@
 import { API_BASE_URL } from '@/config/shared';
 import { useAuthStore } from '@/store/useAuthStore';
 import {
+  ActivityHeatmapDto,
   AdminOverviewDto,
   AnalyticsOverviewDto,
   ApiResponse,
@@ -333,8 +334,13 @@ export const api = {
   ) => apiRequest<UserNoteDto>(`/notes/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteNote: (id: number) => apiRequest<void>(`/notes/${id}`, { method: 'DELETE' }),
 
-  // Analytics
+  // Analytics & Daily Activity
   getAnalytics: () => apiRequest<AnalyticsOverviewDto>('/analytics/overview'),
+  getActivityHeatmap: (year?: number | null) => {
+    const qs = year != null ? `?year=${year}` : '';
+    return apiRequest<ActivityHeatmapDto>(`/analytics/activity${qs}`);
+  },
+  dailyCheckIn: () => apiRequest<void>('/analytics/checkin', { method: 'POST' }),
 
   // Admin
   adminOverview: () => apiRequest<AdminOverviewDto>('/admin/overview'),

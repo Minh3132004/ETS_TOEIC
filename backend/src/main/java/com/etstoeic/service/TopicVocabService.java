@@ -20,15 +20,18 @@ public class TopicVocabService {
     private final TopicVocabRepository topicVocabRepository;
     private final UserTopicVocabProgressRepository progressRepository;
     private final UserVocabRepository userVocabRepository;
+    private final ActivityService activityService;
 
     public TopicVocabService(
             TopicVocabRepository topicVocabRepository,
             UserTopicVocabProgressRepository progressRepository,
-            UserVocabRepository userVocabRepository
+            UserVocabRepository userVocabRepository,
+            ActivityService activityService
     ) {
         this.topicVocabRepository = topicVocabRepository;
         this.progressRepository = progressRepository;
         this.userVocabRepository = userVocabRepository;
+        this.activityService = activityService;
     }
 
     @Transactional(readOnly = true)
@@ -144,6 +147,9 @@ public class TopicVocabService {
         prog.setMastered(!prog.isMastered());
         prog.setUpdatedAt(Instant.now());
         progressRepository.save(prog);
+        if (prog.isMastered() && userId != null) {
+            activityService.recordStudyAction(userId, 1);
+        }
         return prog.isMastered();
     }
 

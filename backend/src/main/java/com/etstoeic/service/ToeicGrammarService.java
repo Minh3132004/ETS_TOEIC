@@ -20,15 +20,18 @@ public class ToeicGrammarService {
     private final ToeicGrammarLessonRepository lessonRepository;
     private final ToeicGrammarCheckpointRepository checkpointRepository;
     private final UserToeicGrammarProgressRepository progressRepository;
+    private final ActivityService activityService;
 
     public ToeicGrammarService(
             ToeicGrammarLessonRepository lessonRepository,
             ToeicGrammarCheckpointRepository checkpointRepository,
-            UserToeicGrammarProgressRepository progressRepository
+            UserToeicGrammarProgressRepository progressRepository,
+            ActivityService activityService
     ) {
         this.lessonRepository = lessonRepository;
         this.checkpointRepository = checkpointRepository;
         this.progressRepository = progressRepository;
+        this.activityService = activityService;
     }
 
     @Transactional(readOnly = true)
@@ -227,6 +230,9 @@ public class ToeicGrammarService {
         }
         entity.setUpdatedAt(Instant.now());
         entity = progressRepository.save(entity);
+        if (userId != null) {
+            activityService.recordStudyAction(userId, 1);
+        }
 
         return new RoadmapProgressResultDto(
                 entity.getItemType(),

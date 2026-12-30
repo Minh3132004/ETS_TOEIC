@@ -618,45 +618,48 @@ function DictationStudioView({ slug }: { slug: string }) {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       {/* Studio Top Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link
-            to="/dictation"
-            className="w-9 h-9 rounded-xl bg-white border border-[#e6e7eb] hover:border-[#cfd4de] flex items-center justify-center text-[#525866] hover:text-[#14161a] shrink-0"
-            aria-label="Quay lại danh sách nghe chép"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-extrabold text-[#14161a] truncate">
-              Nghe chép · {detail.title.replace(/^ETS\s+/i, '')}
-            </h1>
-            <div className="text-xs text-[#6e7687] tabular-nums">
-              Part {activePart}: đã đạt <strong className="text-[#147a4c]">{completedInPart}/{totalInPart}</strong> câu thoại
+        <div className="flex items-center justify-between gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link
+              to="/dictation"
+              className="w-9 h-9 rounded-xl bg-white border border-[#e6e7eb] hover:border-[#cfd4de] flex items-center justify-center text-[#525866] hover:text-[#14161a] shrink-0"
+              aria-label="Quay lại danh sách nghe chép"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-xl font-extrabold text-[#14161a] truncate">
+                Nghe chép · {detail.title.replace(/^ETS\s+/i, '')}
+              </h1>
+              <div className="text-xs text-[#6e7687] tabular-nums">
+                Part {activePart}: đã đạt <strong className="text-[#147a4c]">{completedInPart}/{totalInPart}</strong> câu
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <SegmentedPill
-            layoutId="dictation-mode-pill"
-            value={mode}
-            onChange={(m) => setMode(m)}
-            options={[
-              { value: 'FILL_BLANK' as DictationMode, label: 'Bản thường (Điền từ)' },
-              { value: 'FULL_TYPING' as DictationMode, label: 'Bản khó (Chép cả câu)' },
-            ]}
-          />
           <button
             type="button"
             onClick={() => setNavModalOpen(true)}
-            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#e6e7eb] text-xs font-semibold text-[#14161a] cursor-pointer"
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl bg-white border border-[#e6e7eb] text-xs font-semibold text-[#14161a] cursor-pointer shrink-0 tabular-nums"
           >
             <ListChecks className="w-4 h-4 text-[#1849a9]" />
             <span>
-              Câu {currentIdx + 1}/{segments.length}
+              {currentIdx + 1}/{segments.length}
             </span>
           </button>
         </div>
+
+        <SegmentedPill
+          layoutId="dictation-mode-pill"
+          scrollable
+          className="w-full sm:w-auto"
+          value={mode}
+          onChange={(m) => setMode(m)}
+          options={[
+            { value: 'FILL_BLANK' as DictationMode, label: 'Bản thường (Điền từ)' },
+            { value: 'FULL_TYPING' as DictationMode, label: 'Bản khó (Chép cả câu)' },
+          ]}
+        />
       </div>
 
       {/* Part Tabs */}
@@ -718,7 +721,7 @@ function DictationStudioView({ slug }: { slug: string }) {
                     ? { opacity: 0, transition: { duration: MOTION.reducedFadeMs / 1000 } }
                     : { opacity: 0, y: -6, transition: { duration: 0.16, ease: MOTION.exit } }
                 }
-                className="bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-6 shadow-[0_12px_32px_-24px_rgba(16,24,40,0.16)] space-y-5"
+                className="bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-6 shadow-[0_12px_32px_-24px_rgba(16,24,40,0.16)] space-y-4 sm:space-y-5"
               >
                 {/* Segment Metadata Row */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#f0f1f4]">
@@ -741,45 +744,47 @@ function DictationStudioView({ slug }: { slug: string }) {
                   </div>
                 </div>
 
-                {/* Audio Controls Bar */}
-                <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] p-3.5 space-y-3">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <motion.button
-                      type="button"
-                      onClick={togglePlay}
-                      whileTap={
-                        reduce
-                          ? undefined
-                          : { scale: 0.92, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
-                      }
-                      className="w-10 h-10 rounded-full bg-[#1849a9] hover:bg-[#143b8a] text-white flex items-center justify-center shrink-0 cursor-pointer shadow-xs"
-                      aria-label={playing ? 'Tạm dừng' : 'Phát câu này'}
-                    >
-                      {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
-                    </motion.button>
+                {/* Audio Controls Bar — crisp 2-row layout on phones, single row on sm+ */}
+                <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] p-3 sm:p-3.5 space-y-2.5 sm:space-y-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                      <motion.button
+                        type="button"
+                        onClick={togglePlay}
+                        whileTap={
+                          reduce
+                            ? undefined
+                            : { scale: 0.92, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
+                        }
+                        className="w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-[#1849a9] hover:bg-[#143b8a] text-white flex items-center justify-center shrink-0 cursor-pointer shadow-xs"
+                        aria-label={playing ? 'Tạm dừng' : 'Phát câu này'}
+                      >
+                        {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+                      </motion.button>
 
-                    <button
-                      type="button"
-                      onClick={playFromStart}
-                      title="Nghe lại từ đầu (Ctrl+Space hoặc Alt+R)"
-                      className="px-2.5 py-1.5 rounded-lg bg-white border border-[#e6e7eb] hover:border-[#cfd4de] text-xs font-semibold text-[#14161a] inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Nghe lại</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={playFromStart}
+                        title="Nghe lại từ đầu (Ctrl+Space hoặc Alt+R)"
+                        className="px-2.5 py-2 sm:py-1.5 rounded-lg bg-white border border-[#e6e7eb] hover:border-[#cfd4de] text-xs font-semibold text-[#14161a] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Nghe lại</span>
+                      </button>
 
-                    <div className="flex-1 min-w-[100px] h-1.5 rounded-full bg-[#e6e7eb] overflow-hidden">
-                      <div
-                        className="h-full bg-[#1849a9] origin-left"
-                        style={{ transform: `scaleX(${progressRatio})` }}
-                      />
+                      <div className="flex-1 min-w-[60px] h-1.5 rounded-full bg-[#e6e7eb] overflow-hidden">
+                        <div
+                          className="h-full bg-[#1849a9] origin-left"
+                          style={{ transform: `scaleX(${progressRatio})` }}
+                        />
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#eceef2] shrink-0">
                       <button
                         type="button"
                         onClick={() => setRate((r) => SPEEDS[(SPEEDS.indexOf(r) + 1) % SPEEDS.length])}
-                        className="px-2 py-1.5 rounded-lg bg-white border border-[#e6e7eb] text-xs font-mono font-semibold text-[#14161a] cursor-pointer tabular-nums"
+                        className="flex-1 sm:flex-none px-2.5 py-2 sm:py-1.5 rounded-lg bg-white border border-[#e6e7eb] text-xs font-mono font-semibold text-[#14161a] cursor-pointer tabular-nums text-center"
                         title="Tốc độ phát"
                       >
                         {rate}x
@@ -787,7 +792,7 @@ function DictationStudioView({ slug }: { slug: string }) {
                       <button
                         type="button"
                         onClick={() => setLoop((v) => !v)}
-                        className={`px-2 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                        className={`flex-1 sm:flex-none justify-center px-2.5 py-2 sm:py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                           loop
                             ? 'bg-[#eef4ff] border-[#1849a9] text-[#1849a9]'
                             : 'bg-white border-[#e6e7eb] text-[#525866]'
@@ -795,12 +800,12 @@ function DictationStudioView({ slug }: { slug: string }) {
                         title="Lặp lại câu hiện tại"
                       >
                         <Repeat className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Lặp</span>
+                        <span>Lặp</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setAutoPlay((v) => !v)}
-                        className={`px-2 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                        className={`flex-1 sm:flex-none px-2.5 py-2 sm:py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors text-center ${
                           autoPlay
                             ? 'bg-[#e9f7ee] border-[#9fd7b5] text-[#147a4c]'
                             : 'bg-white border-[#e6e7eb] text-[#525866]'
@@ -868,9 +873,9 @@ function DictationStudioView({ slug }: { slug: string }) {
                                 }
                               }
                             }}
-                            style={{ width: `${widthCh}ch` }}
+                            style={{ width: `${widthCh}ch`, maxWidth: '100%' }}
                             placeholder={`${bIdx + 1}`}
-                            className={`px-2 py-0.5 text-center font-semibold rounded-lg border-2 outline-none transition-colors text-[15px] leading-snug ${
+                            className={`px-2 py-0.5 text-center font-semibold rounded-lg border-2 outline-none transition-colors text-[15px] leading-snug max-w-full ${
                               isRight
                                 ? 'bg-[#e9f7ee] border-[#147a4c] text-[#147a4c]'
                                 : isWrong
@@ -992,7 +997,7 @@ function DictationStudioView({ slug }: { slug: string }) {
                               type="button"
                               onClick={() => speakWord(v.word)}
                               title="Bấm để nghe phát âm"
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#dbe6fe] hover:border-[#1849a9] text-xs text-left cursor-pointer transition-colors"
+                              className="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-[#dbe6fe] hover:border-[#1849a9] text-xs text-left cursor-pointer transition-colors max-w-full break-words"
                             >
                               <Volume2 className="w-3 h-3 text-[#1849a9] shrink-0" />
                               <strong className="text-[#14161a]">{v.word}</strong>

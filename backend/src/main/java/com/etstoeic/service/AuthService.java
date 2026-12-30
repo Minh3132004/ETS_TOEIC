@@ -36,6 +36,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final MediaStorageService mediaStorageService;
     private final EmailService emailService;
+    private final ActivityService activityService;
     private final EntityManager entityManager;
 
     public AuthService(
@@ -45,6 +46,7 @@ public class AuthService {
             JwtService jwtService,
             MediaStorageService mediaStorageService,
             EmailService emailService,
+            ActivityService activityService,
             EntityManager entityManager
     ) {
         this.userRepository = userRepository;
@@ -53,6 +55,7 @@ public class AuthService {
         this.jwtService = jwtService;
         this.mediaStorageService = mediaStorageService;
         this.emailService = emailService;
+        this.activityService = activityService;
         this.entityManager = entityManager;
     }
 
@@ -71,6 +74,7 @@ public class AuthService {
         user.setEnabled(true);
         user = userRepository.save(user);
         claimGuestData(user.getId(), guestToken);
+        activityService.recordDailyCheckIn(user.getId());
         return issueTokens(user);
     }
 
@@ -85,6 +89,7 @@ public class AuthService {
             throw AppException.unauthorized("Email hoặc mật khẩu không đúng");
         }
         claimGuestData(user.getId(), guestToken);
+        activityService.recordDailyCheckIn(user.getId());
         return issueTokens(user);
     }
 
@@ -102,6 +107,7 @@ public class AuthService {
                 throw AppException.forbidden("Tài khoản đã bị vô hiệu hóa");
             }
             claimGuestData(user.getId(), guestToken);
+            activityService.recordDailyCheckIn(user.getId());
             return issueTokens(user);
         } catch (AppException ex) {
             throw ex;
@@ -115,6 +121,7 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
         claimGuestData(user.getId(), guestToken);
+        activityService.recordDailyCheckIn(user.getId());
         return toDto(user);
     }
 

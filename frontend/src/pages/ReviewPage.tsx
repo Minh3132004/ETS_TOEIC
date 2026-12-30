@@ -109,23 +109,23 @@ export function ReviewPage() {
   const renderedGroups = new Set<number>();
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <Link
           to="/tests"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-blue-700"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-blue-700 self-start"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Quay lại kho đề</span>
         </Link>
-        <div className="flex items-center gap-2">
-          <PhationButton variant="secondary" size="sm" onClick={() => setShowVi((v) => !v)}>
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
+          <PhationButton variant="secondary" size="sm" className="w-full sm:w-auto" onClick={() => setShowVi((v) => !v)}>
             <Languages className="w-4 h-4" />
-            <span>{showVi ? 'Ẩn dịch song ngữ' : 'Hiện dịch song ngữ'}</span>
+            <span className="truncate">{showVi ? 'Ẩn dịch' : 'Hiện dịch'}</span>
           </PhationButton>
-          <Link to="/analytics">
-            <PhationButton variant="primary" size="sm">
-              Xem biểu đồ tiến bộ
+          <Link to="/profile" className="w-full sm:w-auto">
+            <PhationButton variant="primary" size="sm" className="w-full sm:w-auto">
+              Xem thống kê
             </PhationButton>
           </Link>
         </div>
@@ -133,7 +133,7 @@ export function ReviewPage() {
 
       {/* Score Summary Card */}
       <StaggerItem index={0}>
-        <section className="bg-white border border-[#e6e7eb] rounded-2xl p-6 sm:p-8 shadow-[0_12px_32px_-24px_rgba(16,24,40,0.18)] space-y-6">
+        <section className="bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-6 lg:p-8 shadow-[0_12px_32px_-24px_rgba(16,24,40,0.18)] space-y-5 sm:space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -178,7 +178,7 @@ export function ReviewPage() {
                     {attempt.listeningCorrect} đúng
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-4 py-3 text-center min-w-[112px]">
+                <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-3 sm:px-4 py-3 text-center sm:min-w-[112px]">
                   <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Reading</div>
                   <div className="text-2xl font-extrabold text-[#14161a] mt-1">
                     <DigitRoll value={attempt.readingScore} />
@@ -291,7 +291,7 @@ export function ReviewPage() {
           return (
             <div key={q.questionNumber} className="space-y-3">
               {showGroupHeader && group && (
-                <div className="bg-slate-900 text-slate-100 rounded-2xl p-5 sm:p-6 space-y-4">
+                <div className="bg-slate-900 text-slate-100 rounded-2xl p-4 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
                     <span className="text-sm font-extrabold text-sky-300">
                       {group.instruction || `Questions ${group.questionStart}–${group.questionEnd}`}
@@ -337,7 +337,7 @@ export function ReviewPage() {
               )}
 
               <div
-                className={`bg-white border rounded-2xl p-5 shadow-2xs ${
+                className={`bg-white border rounded-2xl p-4 sm:p-5 shadow-2xs break-words ${
                   q.isCorrect
                     ? 'border-emerald-200'
                     : q.selectedAnswer

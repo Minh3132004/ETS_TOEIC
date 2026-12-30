@@ -184,7 +184,7 @@ export function PhationSelect<T extends string | number>({
                   right: coords.right,
                   minWidth: coords.minWidth,
                 }}
-                className="z-[100] w-max max-w-[min(280px,90vw)] max-h-64 overflow-y-auto rounded-xl bg-white border border-[#e6e7eb] p-1 shadow-[0_14px_34px_-12px_rgba(16,24,40,0.22),0_2px_6px_rgba(16,24,40,0.06)]"
+                className="z-[100] w-max max-w-[min(300px,calc(100vw-16px))] max-h-64 overflow-y-auto overscroll-contain rounded-xl bg-white border border-[#e6e7eb] p-1 shadow-[0_14px_34px_-12px_rgba(16,24,40,0.22),0_2px_6px_rgba(16,24,40,0.06)]"
               >
                 {options.map((opt, idx) => {
                   const isSelected = opt.value === value;
@@ -200,7 +200,7 @@ export function PhationSelect<T extends string | number>({
                         onChange(opt.value);
                         setOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-left text-sm cursor-pointer transition-colors ${
+                      className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-lg text-left text-sm cursor-pointer transition-colors ${
                         isSelected
                           ? 'bg-[#eef4ff] text-[#1849a9] font-semibold'
                           : isFocused

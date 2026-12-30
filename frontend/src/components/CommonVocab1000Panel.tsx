@@ -552,7 +552,9 @@ export function CommonVocab1000Panel() {
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
                   #{currentDeckCard.rank} · {currentDeckCard.partOfSpeech}
                 </span>
-                <h3 className="text-4xl font-extrabold text-slate-900">{currentDeckCard.word}</h3>
+                <h3 className="text-2xl sm:text-4xl font-extrabold text-slate-900 break-words max-w-full">
+                  {currentDeckCard.word}
+                </h3>
                 <button
                   type="button"
                   onClick={(e) => {
@@ -604,34 +606,39 @@ export function CommonVocab1000Panel() {
             }
           />
 
-          <div className="flex items-center justify-between gap-3">
-            <PhationButton
-              variant="secondary"
-              disabled={deckIndex === 0}
-              onClick={() => {
-                setDeckFlipped(false);
-                setDeckIndex((i) => Math.max(0, i - 1));
-              }}
-            >
-              <ChevronLeft className="w-4 h-4" /> Trước
-            </PhationButton>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-2 sm:contents gap-2.5 order-2 sm:order-none">
+              <PhationButton
+                variant="secondary"
+                className="w-full sm:w-auto sm:order-1"
+                disabled={deckIndex === 0}
+                onClick={() => {
+                  setDeckFlipped(false);
+                  setDeckIndex((i) => Math.max(0, i - 1));
+                }}
+              >
+                <ChevronLeft className="w-4 h-4" /> Trước
+              </PhationButton>
+
+              <PhationButton
+                className="w-full sm:w-auto sm:order-3"
+                disabled={deckIndex + 1 >= deckItems.length}
+                onClick={() => {
+                  setDeckFlipped(false);
+                  setDeckIndex((i) => Math.min(deckItems.length - 1, i + 1));
+                }}
+              >
+                Tiếp <ChevronRight className="w-4 h-4" />
+              </PhationButton>
+            </div>
 
             <PhationButton
+              className="w-full sm:w-auto order-1 sm:order-2"
               variant={currentDeckCard.mastered ? 'success' : 'secondary'}
               onClick={() => handleToggleMastered(currentDeckCard)}
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{currentDeckCard.mastered ? 'Đã thuộc từ này' : 'Đánh dấu Đã thuộc'}</span>
-            </PhationButton>
-
-            <PhationButton
-              disabled={deckIndex + 1 >= deckItems.length}
-              onClick={() => {
-                setDeckFlipped(false);
-                setDeckIndex((i) => Math.min(deckItems.length - 1, i + 1));
-              }}
-            >
-              Tiếp <ChevronRight className="w-4 h-4" />
             </PhationButton>
           </div>
         </div>

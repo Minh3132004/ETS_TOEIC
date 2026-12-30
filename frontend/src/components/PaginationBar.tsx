@@ -77,7 +77,7 @@ export function PaginationBar({
       )}
 
       {safeTotalPages > 1 && (
-        <nav aria-label="Phân trang" className="flex items-center gap-1">
+        <nav aria-label="Phân trang" className="flex items-center justify-center gap-1.5 sm:gap-1 max-w-full">
           <motion.button
             type="button"
             disabled={safePage <= 1}
@@ -88,13 +88,19 @@ export function PaginationBar({
                 : { scale: 0.94, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
             }
             aria-label="Trang trước"
-            className="h-9 px-2.5 rounded-xl border border-[#e6e7eb] bg-white text-[#14161a] text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#fafafa] hover:border-[#cfd4de] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="h-10 sm:h-9 px-3 sm:px-2.5 rounded-xl border border-[#e6e7eb] bg-white text-[#14161a] text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#fafafa] hover:border-[#cfd4de] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Trước</span>
+            <span>Trước</span>
           </motion.button>
 
-          <div className="flex items-center gap-1">
+          {/* Compact mobile indicator so pagination never overflows narrow phones */}
+          <span className="sm:hidden px-3 h-10 inline-flex items-center justify-center rounded-xl bg-[#f2f3f5] text-xs font-mono font-semibold text-[#14161a] tabular-nums">
+            {safePage} / {safeTotalPages}
+          </span>
+
+          {/* Full numbered strip on tablet & desktop */}
+          <div className="hidden sm:flex items-center gap-1">
             {pageList.map((entry, i) =>
               entry === 'ellipsis' ? (
                 <span key={`e-${i}`} className="w-8 text-center text-xs text-[#9aa2b1] select-none">
@@ -133,9 +139,9 @@ export function PaginationBar({
                 : { scale: 0.94, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
             }
             aria-label="Trang sau"
-            className="h-9 px-2.5 rounded-xl border border-[#e6e7eb] bg-white text-[#14161a] text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#fafafa] hover:border-[#cfd4de] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="h-10 sm:h-9 px-3 sm:px-2.5 rounded-xl border border-[#e6e7eb] bg-white text-[#14161a] text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#fafafa] hover:border-[#cfd4de] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
-            <span className="hidden sm:inline">Sau</span>
+            <span>Sau</span>
             <ChevronRight className="w-4 h-4" />
           </motion.button>
         </nav>

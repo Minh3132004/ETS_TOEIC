@@ -53,6 +53,18 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
+
+  /* Prevent iOS Safari auto-zoom when focusing form inputs on mobile */
+  @media (max-width: 767px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="search"],
+    textarea {
+      font-size: 16px;
+    }
+  }
 }
 
 .no-scrollbar {
@@ -132,6 +144,8 @@
   color: var(--ink);
   font-size: 15px;
   line-height: 1.7;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .grammar-article section {
@@ -274,6 +288,7 @@
   font-family: var(--font-mono);
   font-size: 0.92rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .grammar-article .ex {
@@ -314,7 +329,9 @@
 
 .grammar-article .tbl-wrap {
   margin: 0.85rem 0;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--paper);

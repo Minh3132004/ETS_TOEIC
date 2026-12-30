@@ -10,6 +10,8 @@ import {
   KeyRound,
   Loader2,
   LogIn,
+  LogOut,
+  ShieldCheck,
   Target,
   Trash2,
   User as UserIcon,
@@ -35,7 +37,7 @@ export function ProfilePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user, setUser } = useAuthStore();
+  const { user, setUser, logout } = useAuthStore();
   const pushToast = useToastStore((s) => s.push);
 
   const rawTab = searchParams.get('tab');
@@ -234,14 +236,37 @@ export function ProfilePage() {
           </div>
         )}
 
-        <div className="flex items-center gap-2 shrink-0">
-          {!user && (
-            <PhationButton variant="secondary" size="sm" onClick={() => navigate('/auth')}>
+        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+          {!user ? (
+            <PhationButton variant="secondary" size="sm" className="flex-1 sm:flex-none" onClick={() => navigate('/auth')}>
               <LogIn className="w-4 h-4" />
               <span>Đăng nhập</span>
             </PhationButton>
+          ) : (
+            <>
+              {user.role === 'ADMIN' && (
+                <PhationButton variant="secondary" size="sm" className="flex-1 sm:flex-none" onClick={() => navigate('/admin')}>
+                  <ShieldCheck className="w-4 h-4 text-[#1849a9]" />
+                  <span>Quản trị</span>
+                </PhationButton>
+              )}
+              <PhationButton
+                variant="secondary"
+                size="sm"
+                className="flex-1 sm:flex-none text-[#c4332b] hover:bg-[#fdecec] hover:border-[#f5b4b0]"
+                onClick={() => {
+                  logout();
+                  queryClient.clear();
+                  pushToast('Đã đăng xuất', 'info');
+                  navigate('/');
+                }}
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Đăng xuất</span>
+              </PhationButton>
+            </>
           )}
-          <PhationButton size="sm" onClick={() => navigate('/tests')}>
+          <PhationButton size="sm" className="flex-1 sm:flex-none" onClick={() => navigate('/tests')}>
             <span>Làm đề mới</span>
             <ArrowRight className="w-4 h-4" />
           </PhationButton>
@@ -367,7 +392,7 @@ export function ProfilePage() {
               </div>
 
               <div className="flex justify-end pt-1">
-                <PhationButton type="submit" loading={savingProfile}>
+                <PhationButton type="submit" className="w-full sm:w-auto" loading={savingProfile}>
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Lưu thay đổi</span>
                 </PhationButton>
@@ -433,7 +458,7 @@ export function ProfilePage() {
               </div>
 
               <div className="flex justify-end pt-1">
-                <PhationButton type="submit" loading={savingPwd}>
+                <PhationButton type="submit" className="w-full sm:w-auto" loading={savingPwd}>
                   <KeyRound className="w-4 h-4" />
                   <span>Cập nhật mật khẩu</span>
                 </PhationButton>

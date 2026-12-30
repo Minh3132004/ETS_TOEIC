@@ -31,34 +31,36 @@ export function HomePage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8">
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">
-        Luyện thi TOEIC
-      </h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">
+          Luyện thi TOEIC
+        </h1>
 
-      {/* Real User Progress Strip — only shown if user has actually taken a test */}
-      {hasHistory && analytics && (
-        <Link
-          to="/profile"
-          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white border border-[#e6e7eb] hover:border-[#cfd4de] transition-colors"
-        >
-          <div className="flex flex-wrap items-center gap-4 text-sm">
-            <span className="inline-flex items-center gap-1.5 font-bold text-[#14161a]">
-              <Trophy className="w-4 h-4 text-[#1849a9]" />
-              <DigitRoll value={analytics.highestScore ?? 0} />
-              <span className="text-xs font-normal text-[#6e7687]">/990</span>
+        {/* Compact User Progress Pill — sits right beside title */}
+        {hasHistory && analytics && (
+          <Link
+            to="/profile"
+            className="w-full sm:w-auto inline-flex flex-wrap items-center justify-between sm:justify-end gap-x-4 gap-y-2 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-white border border-[#e6e7eb] hover:border-[#cfd4de] transition-colors shrink-0"
+          >
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#14161a]">
+                <Trophy className="w-4 h-4 text-[#1849a9]" />
+                <DigitRoll value={analytics.highestScore ?? 0} />
+                <span className="text-xs font-normal text-[#6e7687]">/990</span>
+              </span>
+              <span className="text-xs text-[#525866] tabular-nums">
+                Đã làm <strong className="text-[#14161a]">{analytics.totalAttempts}</strong> bài
+              </span>
+              <span className="text-xs text-[#525866] tabular-nums">
+                Chính xác <strong className="text-[#147a4c]">{analytics.overallAccuracyPercent}%</strong>
+              </span>
+            </div>
+            <span className="text-xs font-semibold text-[#1849a9] inline-flex items-center gap-1 sm:pl-2 sm:border-l sm:border-[#eceef2]">
+              Thống kê <ArrowRight className="w-3.5 h-3.5" />
             </span>
-            <span className="text-xs text-[#525866] tabular-nums">
-              Đã làm <strong className="text-[#14161a]">{analytics.totalAttempts}</strong> bài
-            </span>
-            <span className="text-xs text-[#525866] tabular-nums">
-              Chính xác <strong className="text-[#147a4c]">{analytics.overallAccuracyPercent}%</strong>
-            </span>
-          </div>
-          <span className="text-xs font-semibold text-[#1849a9] inline-flex items-center gap-1">
-            Thống kê <ArrowRight className="w-3.5 h-3.5" />
-          </span>
-        </Link>
-      )}
+          </Link>
+        )}
+      </div>
 
       {/* Direct Year Collections Grid (2019–2027) */}
       <section className="space-y-3.5">
@@ -121,25 +123,25 @@ export function HomePage() {
             <table className="w-full text-sm text-left border-collapse">
               <thead>
                 <tr className="bg-[#f5f7fb] border-b border-[#e6e7eb] text-xs font-bold text-[#14161a]">
-                  <th className="px-5 py-3.5">CEFR</th>
-                  <th className="px-5 py-3.5">Nghe + Đọc</th>
-                  <th className="px-5 py-3.5">Nghe</th>
-                  <th className="px-5 py-3.5">Đọc</th>
+                  <th className="px-3.5 sm:px-5 py-3 sm:py-3.5">CEFR</th>
+                  <th className="px-3.5 sm:px-5 py-3 sm:py-3.5 whitespace-nowrap">Nghe + Đọc</th>
+                  <th className="px-3.5 sm:px-5 py-3 sm:py-3.5">Nghe</th>
+                  <th className="px-3.5 sm:px-5 py-3 sm:py-3.5">Đọc</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f0f1f4] tabular-nums">
                 {CEFR_TOEIC_ROWS.map((row) => (
                   <tr key={row.level} className="hover:bg-[#fafafa] transition-colors">
-                    <td className="px-5 py-3.5">
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5">
                       <span
                         className={`inline-flex items-center justify-center min-w-[34px] text-xs font-mono font-bold px-2 py-0.5 rounded-md border ${row.badge}`}
                       >
                         {row.level}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 font-semibold text-[#14161a]">{row.total}</td>
-                    <td className="px-5 py-3.5 text-[#525866]">{row.listening}</td>
-                    <td className="px-5 py-3.5 text-[#525866]">{row.reading}</td>
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 font-semibold text-[#14161a]">{row.total}</td>
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-[#525866]">{row.listening}</td>
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-[#525866]">{row.reading}</td>
                   </tr>
                 ))}
               </tbody>

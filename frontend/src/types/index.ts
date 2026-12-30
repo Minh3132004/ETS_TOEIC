@@ -272,6 +272,26 @@ export interface AnalyticsOverviewDto {
   recentAttempts: AttemptSummaryDto[];
 }
 
+export interface ActivityDayDto {
+  date: string;
+  totalCount: number;
+  loginCount: number;
+  studyActions: number;
+  level: number;
+}
+
+export interface ActivityHeatmapDto {
+  year?: number | null;
+  availableYears: number[];
+  totalActivities: number;
+  activeDays: number;
+  currentStreak: number;
+  longestStreak: number;
+  startDate: string;
+  endDate: string;
+  days: ActivityDayDto[];
+}
+
 export interface AdminOverviewDto {
   totalUsers: number;
   totalTests: number;

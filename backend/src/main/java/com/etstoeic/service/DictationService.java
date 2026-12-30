@@ -101,6 +101,7 @@ public class DictationService {
     private final QuestionRepository questionRepository;
     private final QuestionGroupRepository groupRepository;
     private final MediaStorageService mediaStorageService;
+    private final ActivityService activityService;
 
     public DictationService(
             ExamTestRepository testRepository,
@@ -108,7 +109,8 @@ public class DictationService {
             UserDictationProgressRepository progressRepository,
             QuestionRepository questionRepository,
             QuestionGroupRepository groupRepository,
-            MediaStorageService mediaStorageService
+            MediaStorageService mediaStorageService,
+            ActivityService activityService
     ) {
         this.testRepository = testRepository;
         this.segmentRepository = segmentRepository;
@@ -116,6 +118,7 @@ public class DictationService {
         this.questionRepository = questionRepository;
         this.groupRepository = groupRepository;
         this.mediaStorageService = mediaStorageService;
+        this.activityService = activityService;
     }
 
     @Transactional(readOnly = true)
@@ -281,6 +284,9 @@ public class DictationService {
         }
         entity.setUpdatedAt(Instant.now());
         entity = progressRepository.save(entity);
+        if (userId != null) {
+            activityService.recordStudyAction(userId, 1);
+        }
 
         return new DictationProgressResultDto(
                 entity.getSegmentId(),

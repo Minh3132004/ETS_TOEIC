@@ -324,7 +324,8 @@ export function ExamPage() {
               type="button"
               onClick={() => toggleFlag(q.questionNumber)}
               title="Đánh dấu xem lại"
-              className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
+              aria-label={`Đánh dấu câu ${q.questionNumber}`}
+              className={`w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer transition-colors ${
                 isFlag ? 'bg-amber-100 text-amber-700' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'
               }`}
             >
@@ -334,7 +335,8 @@ export function ExamPage() {
               type="button"
               onClick={() => setOpenNoteQ(openNoteQ === q.questionNumber ? null : q.questionNumber)}
               title="Ghi chú câu hỏi"
-              className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
+              aria-label={`Ghi chú câu ${q.questionNumber}`}
+              className={`w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer transition-colors ${
                 notes[q.questionNumber]
                   ? 'bg-blue-50 text-blue-700'
                   : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'
@@ -380,9 +382,9 @@ export function ExamPage() {
                     : { scale: 0.985, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
                 }
                 onClick={() => selectOption(q.questionNumber, letter)}
-                className={`text-left px-3 sm:px-3.5 py-3 sm:py-2.5 min-h-[46px] sm:min-h-0 rounded-xl border text-sm flex items-center ${
-                  q.partNumber <= 2 ? 'justify-center' : 'items-start'
-                } gap-2.5 cursor-pointer transition-colors ${
+                className={`text-left ${
+                  q.partNumber <= 2 ? 'px-2 sm:px-3.5 justify-center' : 'px-3 sm:px-3.5 items-start'
+                } py-3 sm:py-2.5 min-h-[46px] sm:min-h-0 rounded-xl border text-sm flex items-center gap-2.5 cursor-pointer transition-colors ${
                   active
                     ? 'bg-[#eef4ff] border-[#1849a9] text-[#14161a] font-semibold ring-1 ring-[#1849a9]'
                     : 'bg-white border-[#e6e7eb] text-[#272b33] hover:bg-[#fafafa] hover:border-[#cfd4de]'
@@ -420,16 +422,16 @@ export function ExamPage() {
 
   return (
     <div className="min-h-screen bg-[#fafafa] pb-24 lg:pb-12">
-      {/* Sticky Exam Control Header — ultra compact on mobile */}
+      {/* Sticky Exam Control Header — 2 tidy rows on narrow phones, 1 row on sm+ */}
       <div className="sticky top-14 z-30 bg-white/95 backdrop-blur-md border-b border-[#e6e7eb]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
-          <div className="min-w-0 flex-1">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+          <div className="min-w-0 flex items-center justify-between sm:block gap-2">
             <h1 className="font-bold text-[#14161a] text-[13.5px] sm:text-base leading-tight truncate">
               {session.paper.test.title}
             </h1>
-            <div className="text-[11.5px] sm:text-xs text-[#6e7687] flex items-center gap-1.5 sm:gap-2 mt-0.5">
-              <span>{session.mode === 'FULL_TEST' ? 'Full Test' : 'Practice'}</span>
-              <span>·</span>
+            <div className="text-[11.5px] sm:text-xs text-[#6e7687] flex items-center gap-1.5 sm:gap-2 sm:mt-0.5 shrink-0">
+              <span className="hidden sm:inline">{session.mode === 'FULL_TEST' ? 'Full Test' : 'Practice'}</span>
+              <span className="hidden sm:inline">·</span>
               <span className="font-mono font-semibold text-[#1849a9] tabular-nums">
                 {answeredCount}/{questions.length} câu
               </span>
@@ -437,7 +439,7 @@ export function ExamPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-2.5 shrink-0">
             <div
               className={`px-2.5 sm:px-3.5 py-1.5 rounded-xl border font-mono font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 tabular-nums ${
                 isTimeLow
@@ -449,21 +451,23 @@ export function ExamPage() {
               <DigitRoll value={formatClock(remainingSec !== null ? remainingSec : elapsed)} />
             </div>
 
-            <PhationButton
-              variant="secondary"
-              size="sm"
-              loading={saving}
-              onClick={() => saveDraftNow(false)}
-              aria-label="Lưu nháp"
-            >
-              <Save className="w-4 h-4" />
-              <span className="hidden sm:inline">Lưu nháp</span>
-            </PhationButton>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <PhationButton
+                variant="secondary"
+                size="sm"
+                loading={saving}
+                onClick={() => saveDraftNow(false)}
+                aria-label="Lưu nháp"
+              >
+                <Save className="w-4 h-4" />
+                <span>Lưu nháp</span>
+              </PhationButton>
 
-            <PhationButton variant="primary" size="sm" onClick={() => setSubmitModalOpen(true)}>
-              <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>Nộp bài</span>
-            </PhationButton>
+              <PhationButton variant="primary" size="sm" onClick={() => setSubmitModalOpen(true)}>
+                <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <span>Nộp bài</span>
+              </PhationButton>
+            </div>
           </div>
         </div>
         {/* Hairline animated completion bar (transform scaleX only) */}
@@ -548,7 +552,7 @@ export function ExamPage() {
                   );
                   const gImg = resolveMediaUrl(g.imageUrl);
                   return (
-                    <div key={g.id} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-xs">
+                    <div key={g.id} className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 shadow-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                         <span className="text-sm font-extrabold text-blue-700">
                           Questions {g.questionStart}–{g.questionEnd}
@@ -590,7 +594,7 @@ export function ExamPage() {
                       className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-xs grid grid-cols-1 xl:grid-cols-12"
                     >
                       {/* Left Passage Pane — bounded scrollable height + collapse toggle on mobile */}
-                      <div className="xl:col-span-6 p-4 sm:p-5 bg-[#fafafa] border-b xl:border-b-0 xl:border-r border-[#e6e7eb] xl:max-h-[75vh] xl:overflow-y-auto space-y-3 sm:space-y-4">
+                      <div className="xl:col-span-6 p-3 sm:p-5 bg-[#fafafa] border-b xl:border-b-0 xl:border-r border-[#e6e7eb] xl:max-h-[75vh] xl:overflow-y-auto space-y-3 sm:space-y-4">
                         <div className="flex items-center justify-between gap-2 sticky top-0 bg-[#fafafa]/95 backdrop-blur py-1 z-10 border-b border-[#e6e7eb]">
                           <span className="text-xs font-bold text-[#1849a9] truncate">
                             {g.instruction || `Questions ${g.questionStart}–${g.questionEnd}`}
@@ -635,11 +639,11 @@ export function ExamPage() {
                         </div>
 
                         {!isPassageCollapsed && (
-                          <div className="space-y-3.5 max-h-[42dvh] overflow-y-auto overscroll-contain xl:max-h-none xl:overflow-visible pr-1 xl:pr-0">
+                          <div className="space-y-3 max-h-[46dvh] overflow-y-auto overscroll-contain xl:max-h-none xl:overflow-visible pr-0.5 xl:pr-0">
                             {passages.map((pText, idx) => (
                               <div
                                 key={idx}
-                                className="bg-white border border-[#e6e7eb] rounded-xl p-4 sm:p-5 text-[14px] leading-7 text-[#14161a] shadow-2xs"
+                                className="bg-white border border-[#e6e7eb] rounded-xl p-3.5 sm:p-5 text-[14px] leading-7 text-[#14161a] shadow-2xs break-words"
                               >
                                 {passages.length > 1 && (
                                   <div className="text-[11px] font-bold uppercase tracking-wider text-[#1849a9] mb-2">
@@ -654,7 +658,7 @@ export function ExamPage() {
                       </div>
 
                       {/* Right Questions Pane */}
-                      <div className="xl:col-span-6 p-4 sm:p-5 space-y-4 xl:max-h-[75vh] xl:overflow-y-auto">
+                      <div className="xl:col-span-6 p-3 sm:p-5 space-y-3.5 sm:space-y-4 xl:max-h-[75vh] xl:overflow-y-auto">
                         {gQs.map(renderQuestionCard)}
                       </div>
                     </div>
@@ -663,8 +667,8 @@ export function ExamPage() {
               </div>
             )}
 
-            {/* Next Part Quick Footer */}
-            <div className="flex items-center justify-between pt-2">
+            {/* Next Part Quick Footer (Desktop only — mobile/tablet uses fixed thumb bottom bar) */}
+            <div className="hidden lg:flex items-center justify-between pt-2">
               {parts.indexOf(activePart) > 0 ? (
                 <PhationButton
                   variant="secondary"
@@ -746,11 +750,12 @@ export function ExamPage() {
       </div>
 
       {/* Thumb-friendly Fixed Mobile Exam Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-lg border-t border-[#e6e7eb] px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgba(16,24,40,0.18)]">
-        <div className="flex items-center justify-between gap-2">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-lg border-t border-[#e6e7eb] px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgba(16,24,40,0.18)]">
+        <div className="flex items-center justify-between gap-2 max-w-2xl mx-auto">
           <PhationButton
             variant="secondary"
             size="sm"
+            className="min-h-[40px] whitespace-nowrap"
             disabled={parts.indexOf(activePart) <= 0}
             onClick={() => {
               setActivePart(parts[parts.indexOf(activePart) - 1]);
@@ -760,7 +765,7 @@ export function ExamPage() {
             ← Part {parts.indexOf(activePart) > 0 ? parts[parts.indexOf(activePart) - 1] : activePart}
           </PhationButton>
 
-          <PhationButton variant="secondary" size="sm" onClick={() => setSheetOpen(true)} className="flex-1">
+          <PhationButton variant="secondary" size="sm" onClick={() => setSheetOpen(true)} className="flex-1 min-h-[40px]">
             <Grid className="w-4 h-4 text-[#1849a9]" />
             <span className="tabular-nums">
               Phiếu {answeredCount}/{questions.length}
@@ -771,6 +776,7 @@ export function ExamPage() {
             <PhationButton
               variant="primary"
               size="sm"
+              className="min-h-[40px] whitespace-nowrap"
               onClick={() => {
                 setActivePart(parts[parts.indexOf(activePart) + 1]);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -779,7 +785,7 @@ export function ExamPage() {
               Part {parts[parts.indexOf(activePart) + 1]} →
             </PhationButton>
           ) : (
-            <PhationButton variant="success" size="sm" onClick={() => setSubmitModalOpen(true)}>
+            <PhationButton variant="success" size="sm" className="min-h-[40px] whitespace-nowrap" onClick={() => setSubmitModalOpen(true)}>
               Nộp bài
             </PhationButton>
           )}

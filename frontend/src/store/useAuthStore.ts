@@ -51,6 +51,10 @@ export const useAuthStore = create<AuthState>((set) => ({
     }),
   logout: () => {
     localStorage.removeItem(STORAGE_KEY);
-    set({ accessToken: null, refreshToken: null, user: null });
+    const nextGuest = crypto.randomUUID
+      ? crypto.randomUUID()
+      : `guest-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    localStorage.setItem(GUEST_KEY, nextGuest);
+    set({ accessToken: null, refreshToken: null, user: null, guestToken: nextGuest });
   },
 }));

@@ -17,13 +17,16 @@ import java.util.stream.Collectors;
 public class GrammarService {
     private final GrammarLessonRepository lessonRepository;
     private final UserGrammarProgressRepository progressRepository;
+    private final ActivityService activityService;
 
     public GrammarService(
             GrammarLessonRepository lessonRepository,
-            UserGrammarProgressRepository progressRepository
+            UserGrammarProgressRepository progressRepository,
+            ActivityService activityService
     ) {
         this.lessonRepository = lessonRepository;
         this.progressRepository = progressRepository;
+        this.activityService = activityService;
     }
 
     @Transactional(readOnly = true)
@@ -199,6 +202,9 @@ public class GrammarService {
         }
         entity.setUpdatedAt(Instant.now());
         entity = progressRepository.save(entity);
+        if (userId != null) {
+            activityService.recordStudyAction(userId, 1);
+        }
 
         return new GrammarProgressResultDto(
                 entity.getLessonId(),

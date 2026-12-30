@@ -945,7 +945,7 @@ export function ToastStack() {
   const reduce = useReducedMotion();
 
   return (
-    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-4 right-0 md:right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 md:px-0">
+    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-20 inset-x-0 md:inset-x-auto md:right-5 z-[60] flex flex-col gap-2 max-w-sm mx-auto md:mx-0 w-full pointer-events-none px-4 md:px-0">
       <AnimatePresence initial={false}>
         {toasts.map((t) => {
           const styleMap = {

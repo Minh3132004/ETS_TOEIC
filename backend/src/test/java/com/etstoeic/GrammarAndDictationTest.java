@@ -18,7 +18,7 @@ class GrammarAndDictationTest {
     @Test
     @SuppressWarnings("unchecked")
     void dictationVocabFilterDoesNotLeakNextSentences() throws Exception {
-        DictationService service = new DictationService(null, null, null, null, null, null);
+        DictationService service = new DictationService(null, null, null, null, null, null, null);
         Method filter = DictationService.class.getDeclaredMethod("filterVocabForSegment", String.class, List.class);
         filter.setAccessible(true);
 

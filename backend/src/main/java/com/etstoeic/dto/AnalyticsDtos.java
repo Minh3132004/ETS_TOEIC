@@ -40,4 +40,24 @@ public final class AnalyticsDtos {
             List<ScoreTrendPointDto> scoreTrend,
             List<ExamDtos.AttemptSummaryDto> recentAttempts
     ) {}
+
+    public record ActivityDayDto(
+            String date,
+            int totalCount,
+            int loginCount,
+            int studyActions,
+            int level
+    ) {}
+
+    public record ActivityHeatmapDto(
+            Integer year,
+            List<Integer> availableYears,
+            int totalActivities,
+            int activeDays,
+            int currentStreak,
+            int longestStreak,
+            String startDate,
+            String endDate,
+            List<ActivityDayDto> days
+    ) {}
 }

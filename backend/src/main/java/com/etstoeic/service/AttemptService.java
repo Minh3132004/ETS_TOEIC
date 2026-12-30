@@ -26,6 +26,7 @@ public class AttemptService {
     private final TestCatalogService catalogService;
     private final SharedConfigLoader sharedConfig;
     private final MediaStorageService mediaStorageService;
+    private final ActivityService activityService;
 
     public AttemptService(
             ExamAttemptRepository attemptRepository,
@@ -37,7 +38,8 @@ public class AttemptService {
             UserVocabRepository userVocabRepository,
             TestCatalogService catalogService,
             SharedConfigLoader sharedConfig,
-            MediaStorageService mediaStorageService
+            MediaStorageService mediaStorageService,
+            ActivityService activityService
     ) {
         this.attemptRepository = attemptRepository;
         this.answerRepository = answerRepository;
@@ -49,6 +51,7 @@ public class AttemptService {
         this.catalogService = catalogService;
         this.sharedConfig = sharedConfig;
         this.mediaStorageService = mediaStorageService;
+        this.activityService = activityService;
     }
 
     @Transactional
@@ -234,6 +237,9 @@ public class AttemptService {
         attempt.setTotalScore(listeningScore + readingScore);
         attempt.setPartBreakdown(breakdown);
         attempt = attemptRepository.save(attempt);
+        if (attempt.getUserId() != null) {
+            activityService.recordStudyAction(attempt.getUserId(), 1);
+        }
 
         return toSummary(attempt, test);
     }

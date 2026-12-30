@@ -121,10 +121,10 @@ function FormulaBreakdown({ formula, variant = 'rule' }: { formula: string; vari
                 key={idx}
                 className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 px-3 py-2 rounded-xl bg-white border border-[#e6e7eb] text-xs sm:text-[13px] leading-snug"
               >
-                <span className="text-[#272b33] font-medium">{renderHighlightedSlots(left)}</span>
-                <span className="inline-flex items-center gap-1.5 shrink-0">
-                  <ArrowRight className="w-3.5 h-3.5 text-[#9aa2b1]" />
-                  <span className="px-2 py-0.5 rounded-lg bg-[#eef4ff] text-[#1849a9] font-bold">
+                <span className="text-[#272b33] font-medium break-words min-w-0">{renderHighlightedSlots(left)}</span>
+                <span className="inline-flex items-center gap-1.5 min-w-0 max-w-full">
+                  <ArrowRight className="w-3.5 h-3.5 text-[#9aa2b1] shrink-0" />
+                  <span className="px-2 py-0.5 rounded-lg bg-[#eef4ff] text-[#1849a9] font-bold break-words">
                     {renderHighlightedSlots(right)}
                   </span>
                 </span>
@@ -317,6 +317,7 @@ export function ToeicGrammarRoadmapCatalog() {
 
               <PhationButton
                 size="sm"
+                className="w-full sm:w-auto"
                 variant={stage.checkpoint.passed ? 'secondary' : 'primary'}
                 onClick={() => navigate(`/grammar/checkpoint/${stage.checkpoint!.stageKey}`)}
               >
@@ -1359,7 +1360,7 @@ export function ToeicGrammarCheckpointPage() {
 
       {!submitted && (
         <div className="flex justify-end pt-2">
-          <PhationButton size="lg" onClick={handleSubmit} disabled={answeredCount === 0}>
+          <PhationButton size="lg" className="w-full sm:w-auto" onClick={handleSubmit} disabled={answeredCount === 0}>
             <CheckCircle2 className="w-4 h-4" />
             <span>Nộp bài &amp; chấm điểm ({answeredCount}/{cp.questions.length})</span>
           </PhationButton>

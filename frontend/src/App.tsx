@@ -1,9 +1,12 @@
+import { useEffect, useRef } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'motion/react';
 import { Navbar } from '@/components/Navbar';
 import { FloatingNotesWidget } from '@/components/FloatingNotesWidget';
 import { ToastStack } from '@/motion/PhationPrimitives';
+import { api } from '@/api/client';
+import { useAuthStore } from '@/store/useAuthStore';
 import { HomePage } from '@/pages/HomePage';
 import { TestsPage } from '@/pages/TestsPage';
 import { DictationPage } from '@/pages/DictationPage';
@@ -28,11 +31,48 @@ const queryClient = new QueryClient({
 function AppShell() {
   const { pathname } = useLocation();
   const isExam = pathname.startsWith('/exam/');
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  const prevUserIdRef = useRef<number | null>(userId);
+
+  // Whenever auth identity changes (guest <-> user or switching accounts), wipe React Query cache
+  // so stale guest data is never shown after login without a manual page reload.
+  useEffect(() => {
+    if (prevUserIdRef.current !== userId) {
+      prevUserIdRef.current = userId;
+      queryClient.clear();
+    }
+  }, [userId]);
+
+  // Silently record today's login check-in (Asia/Ho_Chi_Minh) once per day per user
+  // so returning logged-in users automatically light up today's square on the heatmap.
+  useEffect(() => {
+    if (!userId) return;
+    let todayKey = '';
+    try {
+      todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+    } catch {
+      todayKey = new Date().toISOString().slice(0, 10);
+    }
+    const storageKey = `toeic-checkin:${userId}:${todayKey}`;
+    try {
+      if (sessionStorage.getItem(storageKey)) return;
+      sessionStorage.setItem(storageKey, '1');
+    } catch {
+      // Ignore storage access errors in private mode
+    }
+    api.dailyCheckIn().catch(() => {
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch {
+        // Ignore
+      }
+    });
+  }, [userId]);
 
   return (
     <div
       className={`min-h-screen flex flex-col bg-[#fafafa] text-[#14161a] overflow-x-clip ${
-        isExam ? '' : 'pb-[calc(4.25rem+env(safe-area-inset-bottom,0px))] md:pb-0'
+        isExam ? '' : 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-12'
       }`}
     >
       <Navbar />

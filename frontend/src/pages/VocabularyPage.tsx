@@ -286,12 +286,12 @@ export function VocabularyPage() {
                   ? `Bạn vừa hoàn thành ${reviewedCount} lượt ôn tập trong phiên này.`
                   : 'Hãy lưu thêm từ từ kho Từ điển TOEIC hoặc từ trang Review sau mỗi bài thi.'}
               </p>
-              <div className="flex justify-center gap-3">
-                <PhationButton variant="secondary" onClick={() => setTab('dictionary')}>
+              <div className="flex flex-col sm:flex-row justify-center gap-2.5 sm:gap-3">
+                <PhationButton variant="secondary" className="w-full sm:w-auto" onClick={() => setTab('dictionary')}>
                   <BookOpen className="w-4 h-4" />
                   <span>Khám phá kho từ vựng</span>
                 </PhationButton>
-                <PhationButton onClick={() => setAddOpen(true)}>
+                <PhationButton className="w-full sm:w-auto" onClick={() => setAddOpen(true)}>
                   <Plus className="w-4 h-4" />
                   <span>Thêm từ thủ công</span>
                 </PhationButton>
@@ -312,7 +312,9 @@ export function VocabularyPage() {
                     {currentCard.partOfSpeech && (
                       <div className="text-xs font-semibold text-slate-500 italic">{currentCard.partOfSpeech}</div>
                     )}
-                    <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight">{currentCard.word}</h2>
+                    <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight break-words max-w-full">
+                      {currentCard.word}
+                    </h2>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -358,7 +360,7 @@ export function VocabularyPage() {
                     )}
 
                     {(currentCard.collocations || currentCard.synonyms) && (
-                      <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         {currentCard.collocations && (
                           <div className="bg-white/80 rounded-xl p-2.5 border border-slate-200/70">
                             <div className="font-bold text-slate-500">Cụm từ</div>

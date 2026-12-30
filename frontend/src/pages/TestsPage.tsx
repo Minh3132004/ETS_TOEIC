@@ -193,7 +193,7 @@ export function TestsPage() {
                     </h3>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#f0f1f4] flex items-center justify-between gap-2">
+                  <div className="mt-4 pt-3 border-t border-[#f0f1f4] flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs text-[#6e7687] tabular-nums">
                       {test.bestScore != null ? (
                         <span className="inline-flex items-center gap-1 font-semibold text-[#1849a9]">
@@ -206,7 +206,7 @@ export function TestsPage() {
                         <span />
                       )}
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 ml-auto">
                       {test.hasDictation && (
                         <PhationButton
                           size="sm"
@@ -215,7 +215,7 @@ export function TestsPage() {
                           title="Luyện nghe chép chính tả"
                         >
                           <Keyboard className="w-3.5 h-3.5 text-[#1849a9]" />
-                          <span className="hidden sm:inline">Nghe chép</span>
+                          <span>Nghe chép</span>
                         </PhationButton>
                       )}
                       <PhationButton size="sm" variant="primary" onClick={() => openLauncher(test)}>
@@ -268,7 +268,7 @@ export function TestsPage() {
           )}
 
           {mode === 'FULL_TEST' ? (
-            <div className="px-4 py-3 rounded-xl bg-[#fafafa] border border-[#e6e7eb] text-xs text-[#525866] flex items-center justify-between">
+            <div className="px-4 py-3 rounded-xl bg-[#fafafa] border border-[#e6e7eb] text-xs text-[#525866] flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <span className="font-semibold text-[#14161a]">Full 7 Parts (Listening + Reading)</span>
               <span className="font-mono tabular-nums">
                 200 câu · {unlimited ? 'Không giới hạn' : `${Number.isFinite(parsedMinutes) && parsedMinutes > 0 ? parsedMinutes : 120} phút`}
@@ -335,7 +335,7 @@ export function TestsPage() {
             <label htmlFor="exam-duration-input" className="block text-xs font-bold text-[#14161a]">
               Thời gian làm bài
             </label>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5">
               <div className="relative flex-1">
                 <Clock className="w-4 h-4 text-[#6e7687] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -345,7 +345,7 @@ export function TestsPage() {
                   min={1}
                   max={600}
                   value={unlimited ? '' : minutesInput}
-                  placeholder={unlimited ? 'Đang bật không giới hạn' : 'Nhập số phút (mặc định 120)'}
+                  placeholder={unlimited ? 'Không giới hạn' : 'Mặc định 120'}
                   onFocus={() => {
                     if (unlimited) {
                       setUnlimited(false);
@@ -356,7 +356,7 @@ export function TestsPage() {
                     setUnlimited(false);
                     setMinutesInput(e.target.value);
                   }}
-                  className={`w-full pl-9 pr-14 py-2 text-sm rounded-xl border outline-none transition-colors tabular-nums ${
+                  className={`w-full pl-9 pr-14 py-2.5 sm:py-2 text-sm rounded-xl border outline-none transition-colors tabular-nums ${
                     unlimited
                       ? 'bg-[#fafafa] border-[#e6e7eb] text-[#6e7687]'
                       : 'bg-white border-[#cfd4de] text-[#14161a] font-semibold focus:border-[#1849a9] focus:ring-2 focus:ring-[#1849a9]/20'
@@ -386,7 +386,7 @@ export function TestsPage() {
                     : { scale: 0.96, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
                 }
                 aria-pressed={unlimited}
-                className={`px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
+                className={`w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-[38px] rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
                   unlimited
                     ? 'bg-[#14161a] text-white border-[#14161a]'
                     : 'bg-white text-[#525866] border-[#e6e7eb] hover:border-[#cfd4de] hover:text-[#14161a]'

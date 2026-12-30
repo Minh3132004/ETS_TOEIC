@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useQuery } from '@tanstack/react-query';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   BookMarked,
   BookOpen,
@@ -7,14 +8,15 @@ import {
   Headphones,
   Layers,
   LogIn,
-  LogOut,
   Search,
   ShieldCheck,
+  StickyNote,
   User as UserIcon,
-  X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { api } from '@/api/client';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useNotesStore } from '@/store/useNotesStore';
 import { resolveMediaUrl, SHARED_CONSTANTS } from '@/config/shared';
 import { MOTION } from '@/motion/tokens';
 import { CommandItem, CommandPalette, PhationButton } from '@/motion/PhationPrimitives';
@@ -30,11 +32,19 @@ const NAV_ITEMS = [
 export function Navbar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuthStore();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { user } = useAuthStore();
+  const { open: notesOpen, toggle: toggleNotes } = useNotesStore();
   const [cmdOpen, setCmdOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const reduce = useReducedMotion();
+
+  const isAuthPage = pathname.startsWith('/auth');
+  const { data: userNotes = [] } = useQuery({
+    queryKey: ['user-notes', user?.id || 'guest'],
+    queryFn: () => api.getNotes(),
+    enabled: !isAuthPage,
+    staleTime: 20_000,
+  });
 
   const items =
     user?.role === 'ADMIN'
@@ -193,49 +203,35 @@ export function Navbar() {
             </button>
 
             {user ? (
-              <>
-                <Link
-                  to="/profile"
-                  title="Hồ sơ & Thống kê học tập"
-                  className={`flex items-center gap-2 pl-2 pr-3 py-1 rounded-lg border text-sm transition-colors ${
-                    pathname === '/profile' || pathname === '/analytics'
-                      ? 'bg-[#eef4ff] border-[#c7d7fe] text-[#1849a9]'
-                      : 'bg-white border-[#e6e7eb] hover:border-[#cfd4de] text-[#14161a]'
-                  }`}
-                >
-                  {resolveMediaUrl(user.avatarUrl) ? (
-                    <img
-                      src={resolveMediaUrl(user.avatarUrl)!}
-                      alt={user.fullName}
-                      className="w-6 h-6 rounded-full object-cover shrink-0 border border-[#e6e7eb]"
-                    />
-                  ) : (
-                    <span className="w-6 h-6 rounded-full bg-[#eef4ff] text-[#1849a9] flex items-center justify-center shrink-0">
-                      <UserIcon className="w-3.5 h-3.5" />
-                    </span>
-                  )}
-                  <span className="font-semibold max-w-[130px] truncate text-xs">
-                    {user.fullName}
+              <Link
+                to="/profile"
+                title="Hồ sơ & Thống kê học tập"
+                className={`flex items-center gap-2 pl-2 pr-3 py-1 rounded-lg border text-sm transition-colors ${
+                  pathname === '/profile' || pathname === '/analytics'
+                    ? 'bg-[#eef4ff] border-[#c7d7fe] text-[#1849a9]'
+                    : 'bg-white border-[#e6e7eb] hover:border-[#cfd4de] text-[#14161a]'
+                }`}
+              >
+                {resolveMediaUrl(user.avatarUrl) ? (
+                  <img
+                    src={resolveMediaUrl(user.avatarUrl)!}
+                    alt={user.fullName}
+                    className="w-6 h-6 rounded-full object-cover shrink-0 border border-[#e6e7eb]"
+                  />
+                ) : (
+                  <span className="w-6 h-6 rounded-full bg-[#eef4ff] text-[#1849a9] flex items-center justify-center shrink-0">
+                    <UserIcon className="w-3.5 h-3.5" />
                   </span>
-                  {user.role === 'ADMIN' && (
-                    <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#14161a] text-white">
-                      ADMIN
-                    </span>
-                  )}
-                </Link>
-                <PhationButton
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    logout();
-                    navigate('/');
-                  }}
-                  aria-label="Đăng xuất"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Thoát</span>
-                </PhationButton>
-              </>
+                )}
+                <span className="font-semibold max-w-[130px] truncate text-xs">
+                  {user.fullName}
+                </span>
+                {user.role === 'ADMIN' && (
+                  <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#14161a] text-white">
+                    ADMIN
+                  </span>
+                )}
+              </Link>
             ) : (
               <PhationButton variant="primary" size="sm" onClick={() => navigate('/auth')}>
                 <LogIn className="w-3.5 h-3.5" />
@@ -244,7 +240,7 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Mobile actions — quick search + account/menu with 44px touch targets */}
+          {/* Mobile actions — quick search + notes sheet trigger + direct link to profile/login */}
           <div className="flex md:hidden items-center gap-1">
             <button
               type="button"
@@ -254,17 +250,37 @@ export function Navbar() {
             >
               <Search className="w-[18px] h-[18px]" />
             </button>
-            {user ? (
+            {!isAuthPage && (
               <button
                 type="button"
-                className="w-10 h-10 rounded-xl text-[#14161a] hover:bg-[#f2f3f5] flex items-center justify-center cursor-pointer"
-                onClick={() => setMobileOpen((v) => !v)}
-                aria-label={mobileOpen ? 'Đóng menu tài khoản' : 'Mở menu tài khoản'}
-                aria-expanded={mobileOpen}
+                onClick={toggleNotes}
+                aria-label={notesOpen ? 'Đóng sổ ghi chú' : 'Mở sổ ghi chú'}
+                aria-expanded={notesOpen}
+                className={`relative w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer transition-colors ${
+                  notesOpen
+                    ? 'bg-[#eef4ff] text-[#1849a9]'
+                    : 'text-[#525866] hover:bg-[#f2f3f5]'
+                }`}
               >
-                {mobileOpen ? (
-                  <X className="w-5 h-5" />
-                ) : resolveMediaUrl(user.avatarUrl) ? (
+                <StickyNote className="w-[18px] h-[18px]" />
+                {!notesOpen && userNotes.length > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#1849a9] text-white font-mono text-[9px] font-bold flex items-center justify-center tabular-nums leading-none">
+                    {userNotes.length > 99 ? '99+' : userNotes.length}
+                  </span>
+                )}
+              </button>
+            )}
+            {user ? (
+              <Link
+                to="/profile"
+                aria-label="Hồ sơ & Thống kê học tập"
+                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+                  pathname === '/profile' || pathname === '/analytics'
+                    ? 'bg-[#eef4ff] text-[#1849a9]'
+                    : 'text-[#14161a] hover:bg-[#f2f3f5]'
+                }`}
+              >
+                {resolveMediaUrl(user.avatarUrl) ? (
                   <img
                     src={resolveMediaUrl(user.avatarUrl)!}
                     alt={user.fullName}
@@ -273,11 +289,11 @@ export function Navbar() {
                 ) : (
                   <UserIcon className="w-[18px] h-[18px] text-[#1849a9]" />
                 )}
-              </button>
+              </Link>
             ) : (
               <Link
                 to="/auth"
-                className="px-3 py-1.5 min-h-[36px] inline-flex items-center gap-1.5 rounded-lg bg-[#14161a] text-white text-xs font-semibold"
+                className="px-3 py-1.5 min-h-[36px] inline-flex items-center gap-1.5 rounded-lg bg-[#14161a] text-white text-xs font-semibold shrink-0"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Đăng nhập</span>
@@ -285,106 +301,25 @@ export function Navbar() {
             )}
           </div>
         </div>
-
-        {/* Animated Mobile Drawer (Phation enter / move exit) */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              animate={
-                reduce
-                  ? { opacity: 1, transition: { duration: MOTION.reducedFadeMs / 1000 } }
-                  : { opacity: 1, y: 0, transition: { duration: MOTION.smallMs / 1000, ease: MOTION.enter } }
-              }
-              exit={
-                reduce
-                  ? { opacity: 0, transition: { duration: MOTION.reducedFadeMs / 1000 } }
-                  : { opacity: 0, y: -6, transition: { duration: 0.22, ease: MOTION.move } }
-              }
-              className="md:hidden border-t border-[#e6e7eb] bg-white px-4 py-3 space-y-1 shadow-[0_18px_40px_-20px_rgba(16,24,40,0.22)]"
-            >
-              {items.map((item) => {
-                const Icon = item.icon;
-                const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] font-medium ${
-                      active ? 'bg-[#f2f3f5] text-[#14161a] font-semibold' : 'text-[#525866] hover:bg-[#fafafa]'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-              <div className="pt-2 mt-2 border-t border-[#f0f1f4] space-y-1">
-                {user ? (
-                  <>
-                    <Link
-                      to="/profile"
-                      onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
-                        pathname === '/profile'
-                          ? 'bg-[#eef4ff] text-[#1849a9]'
-                          : 'text-[#14161a] hover:bg-[#fafafa]'
-                      }`}
-                    >
-                      <UserIcon className="w-4 h-4 text-[#1849a9]" />
-                      <span>Hồ sơ &amp; Thống kê ({user.fullName})</span>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        logout();
-                        setMobileOpen(false);
-                        navigate('/');
-                      }}
-                      className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#c4332b] hover:bg-[#fdecec] cursor-pointer"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Đăng xuất</span>
-                    </button>
-                  </>
-                ) : (
-                  <Link
-                    to="/auth"
-                    onClick={() => setMobileOpen(false)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#14161a] text-white"
-                  >
-                    <LogIn className="w-4 h-4" />
-                    <span>Đăng nhập / Đăng ký</span>
-                  </Link>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </header>
 
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />
 
-      {/* Native-feel Fixed Mobile Bottom Tab Bar (hidden on Exam screen so zero distraction) */}
+      {/* Native-feel Fixed Mobile Bottom Tab Bar — always 5 clean spacious tabs (hidden on Exam screen) */}
       {!pathname.startsWith('/exam/') && (
         <nav
           aria-label="Điều hướng di động"
           className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-[#e6e7eb] pb-safe shadow-[0_-8px_24px_-16px_rgba(16,24,40,0.16)]"
         >
-          <div
-            className="grid items-center px-1.5 py-1.5"
-            style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
-          >
-            {items.map((item) => {
+          <div className="grid grid-cols-5 items-center px-1 py-1.5">
+            {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  onClick={() => setMobileOpen(false)}
-                  className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 min-h-[48px] rounded-xl text-[11px] font-medium transition-colors ${
+                  className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 min-h-[48px] rounded-xl text-[10.5px] font-medium transition-colors ${
                     active ? 'text-[#1849a9] font-semibold' : 'text-[#6e7687]'
                   }`}
                 >
@@ -392,11 +327,11 @@ export function Navbar() {
                     <motion.span
                       layoutId={reduce ? undefined : 'mobile-bottom-active'}
                       transition={reduce ? { duration: MOTION.reducedFadeMs / 1000 } : MOTION.snap}
-                      className="absolute inset-x-1.5 inset-y-0.5 rounded-xl bg-[#eef4ff]"
+                      className="absolute inset-x-1 inset-y-0.5 rounded-xl bg-[#eef4ff]"
                     />
                   )}
                   <Icon className="w-[19px] h-[19px] relative z-10" />
-                  <span className="relative z-10 truncate max-w-full px-1">{item.label}</span>
+                  <span className="relative z-10 truncate max-w-full px-0.5">{item.label}</span>
                 </Link>
               );
             })}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, KeyRound, Lock, Mail, ShieldCheck, Target, User } from 'lucide-react';
 import { api } from '@/api/client';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -25,6 +26,7 @@ export function AuthPage() {
 
   const setSession = useAuthStore((s) => s.setSession);
   const pushToast = useToastStore((s) => s.push);
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export function AuthPage() {
           ? await api.login({ email, password })
           : await api.register({ email, password, fullName, targetScore });
       setSession(res.accessToken, res.refreshToken, res.user);
+      queryClient.clear();
       pushToast(mode === 'login' ? `Chào mừng ${res.user.fullName}!` : 'Đăng ký tài khoản thành công!', 'success');
       navigate(res.user.role === 'ADMIN' ? '/admin' : '/tests');
     } catch (err: any) {

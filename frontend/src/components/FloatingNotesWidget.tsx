@@ -18,6 +18,7 @@ import { api } from '@/api/client';
 import { NoteColor, UserNoteDto } from '@/types';
 import { MOTION } from '@/motion/tokens';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useNotesStore } from '@/store/useNotesStore';
 import { useToastStore } from '@/store/useToastStore';
 
 const NOTE_COLORS: { id: NoteColor; label: string; dot: string; card: string; editorBg: string }[] = [
@@ -67,9 +68,9 @@ export function FloatingNotesWidget() {
   const queryClient = useQueryClient();
   const reduce = useReducedMotion();
   const { user } = useAuthStore();
+  const { open, setOpen } = useNotesStore();
   const pushToast = useToastStore((s) => s.push);
 
-  const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<'all' | 'pinned' | 'page'>('all');
   const [search, setSearch] = useState('');
 
@@ -107,7 +108,25 @@ export function FloatingNotesWidget() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, [open, setOpen]);
+
+  // Lock background page scroll while mobile bottom-sheet is open
+  useEffect(() => {
+    if (!open || typeof window === 'undefined') return;
+    if (window.innerWidth >= 768) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
   }, [open]);
+
+  // Close sheet automatically if user navigates to /auth
+  useEffect(() => {
+    if (isAuthPage && open) {
+      setOpen(false);
+    }
+  }, [isAuthPage, open, setOpen]);
 
   const persistEditor = useCallback(async () => {
     if (activeNoteId === null || savingRef.current) return;
@@ -255,22 +274,42 @@ export function FloatingNotesWidget() {
   if (isAuthPage) return null;
 
   const activeColorMeta = getColorMeta(color);
-  // Keep above mobile bottom navigation bar (except on exam screen where bottom bar is hidden)
-  const bottomPosClass = isExamPage
-    ? 'bottom-5 right-4 sm:right-5'
-    : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-5 right-4 sm:right-5';
+  // Desktop-only floating bubble (mobile uses the dedicated Notes button in the top Navbar so it NEVER overlaps cards or exam bars).
+  // On tablets (md..lg) inside ExamPage, stay well above the mobile/tablet exam bottom bar.
+  const desktopBubblePosClass = isExamPage
+    ? 'bottom-20 lg:bottom-5 right-5'
+    : 'bottom-5 right-5';
+  const desktopPanelPosClass = isExamPage
+    ? 'md:bottom-36 lg:bottom-20 md:right-5'
+    : 'md:bottom-20 md:right-5';
 
   return (
     <>
-      {/* Floating Popover Window */}
+      {/* Mobile Backdrop (dim + tap outside to save & close) */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: MOTION.reducedFadeMs / 1000, ease: MOTION.fade } }}
+            exit={{ opacity: 0, transition: { duration: MOTION.reducedFadeMs / 1000, ease: MOTION.fade } }}
+            onClick={handleClosePanel}
+            aria-hidden="true"
+            className="md:hidden fixed inset-0 z-50 bg-[#14161a]/35 backdrop-blur-[2px]"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Responsive Notes Surface: Native Bottom Sheet on Mobile (< md), Floating Chat Popover on Desktop (md+) */}
       <AnimatePresence>
         {open && (
           <motion.aside
+            role="dialog"
+            aria-modal="true"
             aria-label="Sổ ghi chú nhanh"
             initial={
               reduce
                 ? { opacity: 0 }
-                : { opacity: 0, y: 14, scale: 0.94 }
+                : { opacity: 0, y: 20, scale: 0.97 }
             }
             animate={
               reduce
@@ -280,15 +319,16 @@ export function FloatingNotesWidget() {
             exit={
               reduce
                 ? { opacity: 0, transition: { duration: MOTION.reducedFadeMs / 1000 } }
-                : { opacity: 0, y: 10, scale: 0.95, transition: { duration: 0.16, ease: MOTION.exit } }
+                : { opacity: 0, y: 14, scale: 0.97, transition: { duration: 0.16, ease: MOTION.exit } }
             }
             style={{ transformOrigin: 'bottom right' }}
-            className={`fixed z-50 ${
-              isExamPage
-                ? 'bottom-20 right-4 sm:right-5'
-                : 'bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))] md:bottom-20 right-3 sm:right-5'
-            } w-[calc(100vw-1.5rem)] sm:w-[385px] h-[min(520px,calc(100vh-11rem))] bg-white border border-[#e6e7eb] rounded-2xl shadow-[0_24px_56px_-18px_rgba(16,24,40,0.28),0_0_0_1px_rgba(16,24,40,0.06)] flex flex-col overflow-hidden`}
+            className={`fixed z-50 inset-x-0 bottom-0 h-[82dvh] max-h-[85dvh] rounded-t-2xl pb-safe md:pb-0 md:inset-x-auto ${desktopPanelPosClass} md:w-[390px] md:h-[min(520px,calc(100vh-7rem))] md:rounded-2xl bg-white border-t md:border border-[#e6e7eb] shadow-[0_24px_56px_-18px_rgba(16,24,40,0.28),0_0_0_1px_rgba(16,24,40,0.06)] flex flex-col overflow-hidden`}
           >
+            {/* Mobile Sheet Grab Handle */}
+            <div className="md:hidden flex justify-center pt-2.5 pb-1 bg-[#fafafa] shrink-0" aria-hidden="true">
+              <span className="w-10 h-1 rounded-full bg-[#d5d8df]" />
+            </div>
+
             {/* Header */}
             <div className="px-4 py-3 border-b border-[#f0f1f4] bg-[#fafafa] flex items-center justify-between gap-2 shrink-0">
               {activeNoteId !== null ? (
@@ -392,6 +432,9 @@ export function FloatingNotesWidget() {
                         onClick={() => {
                           if (pagePath && pagePath !== pathname) {
                             navigate(pagePath);
+                            if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                              handleClosePanel();
+                            }
                           }
                         }}
                         title={pagePath ? `Đi tới ${pageLabel}` : undefined}
@@ -405,7 +448,7 @@ export function FloatingNotesWidget() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1.5" role="group" aria-label="Chọn màu ghi chú">
+                  <div className="flex items-center gap-2 sm:gap-1.5" role="group" aria-label="Chọn màu ghi chú">
                     {NOTE_COLORS.map((c) => (
                       <button
                         key={c.id}
@@ -415,7 +458,7 @@ export function FloatingNotesWidget() {
                           setColor(c.id);
                           dirtyRef.current = true;
                         }}
-                        className={`w-4 h-4 rounded-full border cursor-pointer transition-transform ${c.dot} ${
+                        className={`w-5 h-5 sm:w-4 sm:h-4 rounded-full border cursor-pointer transition-transform ${c.dot} ${
                           color === c.id ? 'ring-2 ring-[#1849a9] ring-offset-1 scale-110' : 'hover:scale-110'
                         }`}
                       />
@@ -588,16 +631,16 @@ export function FloatingNotesWidget() {
         )}
       </AnimatePresence>
 
-      {/* Floating Chat-Style Bubble Trigger */}
+      {/* Floating Chat-Style Bubble Trigger (Desktop / Tablet md+ only — mobile uses the top Navbar button) */}
       <motion.button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(!open)}
         whileHover={reduce ? undefined : { scale: 1.05, transition: { duration: MOTION.cardHoverMs / 1000, ease: MOTION.enter } }}
         whileTap={reduce ? undefined : { scale: 0.93, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }}
         aria-label={open ? 'Đóng sổ ghi chú' : 'Mở sổ ghi chú'}
         aria-expanded={open}
         title="Sổ ghi chú"
-        className={`fixed z-50 ${bottomPosClass} w-13 h-13 rounded-full shadow-[0_14px_30px_-10px_rgba(24,73,169,0.55),0_2px_6px_rgba(16,24,40,0.16)] flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1849a9] ${
+        className={`hidden md:flex fixed z-50 ${desktopBubblePosClass} w-13 h-13 rounded-full shadow-[0_14px_30px_-10px_rgba(24,73,169,0.55),0_2px_6px_rgba(16,24,40,0.16)] items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1849a9] ${
           open ? 'bg-[#14161a] text-white' : 'bg-[#1849a9] hover:bg-[#143b8a] text-white'
         }`}
       >

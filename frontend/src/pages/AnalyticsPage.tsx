@@ -18,6 +18,7 @@ import { api } from '@/api/client';
 import { getPartMeta } from '@/config/shared';
 import { DigitRoll, PhationButton, SpotlightCard, StaggerItem } from '@/motion/PhationPrimitives';
 import { PaginationBar } from '@/components/PaginationBar';
+import { ActivityHeatmap } from '@/components/ActivityHeatmap';
 
 export function AnalyticsContent() {
   const navigate = useNavigate();
@@ -54,7 +55,7 @@ export function AnalyticsContent() {
     <div className="space-y-5 sm:space-y-6">
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {[
           {
             label: 'Điểm Full Test cao nhất',
@@ -88,7 +89,7 @@ export function AnalyticsContent() {
           const Icon = k.icon;
           return (
             <StaggerItem key={k.label} index={idx}>
-              <SpotlightCard className="p-4 sm:p-5">
+              <SpotlightCard className="p-3.5 sm:p-5">
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-xs font-semibold text-[#525866] leading-snug">{k.label}</span>
                   <div className={`w-8 h-8 rounded-lg ${k.color} flex items-center justify-center shrink-0`}>
@@ -104,6 +105,9 @@ export function AnalyticsContent() {
           );
         })}
       </div>
+
+      {/* GitHub-style Daily Check-in & Activity Heatmap */}
+      <ActivityHeatmap />
 
       {/* Weakest Parts Recommendation */}
       {overview && overview.weakestParts.length > 0 && (
@@ -121,7 +125,7 @@ export function AnalyticsContent() {
               </p>
             </div>
           </div>
-          <PhationButton size="sm" onClick={() => navigate('/tests')}>
+          <PhationButton size="sm" className="w-full sm:w-auto" onClick={() => navigate('/tests')}>
             Chọn đề luyện Part này
           </PhationButton>
         </div>
