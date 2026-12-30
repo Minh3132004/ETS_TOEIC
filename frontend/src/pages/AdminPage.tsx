@@ -155,7 +155,7 @@ export function AdminPage() {
       {overview && (
         <div className="bg-white border border-slate-200 rounded-2xl p-5">
           <h2 className="text-sm font-bold text-slate-800 mb-3">Độ phủ Audio MP3 theo từng năm (2019–2027)</h2>
-          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2.5">
+          <div className="flex overflow-x-auto no-scrollbar gap-2.5 pb-1 sm:grid sm:grid-cols-5 lg:grid-cols-9 sm:overflow-visible">
             {overview.coverageByYear.map((c) => {
               const pct = c.totalTests > 0 ? Math.round((c.testsWithAudio / c.totalTests) * 100) : 0;
               return (
@@ -163,8 +163,8 @@ export function AdminPage() {
                   key={c.year}
                   type="button"
                   onClick={() => setYearFilter(yearFilter === c.year ? 0 : c.year)}
-                  className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
-                    yearFilter === c.year ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100'
+                  className={`shrink-0 w-[96px] sm:w-auto p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                    yearFilter === c.year ? 'border-[#1849a9] bg-[#eef4ff]' : 'border-[#e6e7eb] bg-[#fafafa] hover:bg-[#f2f3f5]'
                   }`}
                 >
                   <div className="font-extrabold text-sm text-slate-900">{c.year}</div>
@@ -186,6 +186,7 @@ export function AdminPage() {
 
       <SegmentedPill
         layoutId="admin-tabs"
+        scrollable
         value={tab}
         onChange={setTab}
         options={[
@@ -222,7 +223,55 @@ export function AdminPage() {
             <span className="text-xs text-slate-500 font-semibold">Hiển thị {filteredTests.length} bộ đề</span>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card List for Admin Tests */}
+          <div className="md:hidden divide-y divide-[#f0f1f4]">
+            {filteredTests.map((t) => (
+              <div key={t.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-[#14161a] text-sm">{t.title}</div>
+                    <div className="text-xs text-[#6e7687] mt-0.5">{t.totalQuestions} câu</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePublish(t)}
+                    className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0 ${
+                      t.published ? 'bg-[#eef4ff] text-[#1849a9]' : 'bg-[#f2f3f5] text-[#6e7687]'
+                    }`}
+                  >
+                    {t.published ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                    <span>{t.published ? 'Công khai' : 'Ẩn'}</span>
+                  </button>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  {t.hasAudio ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#147a4c] bg-[#e9f7ee] px-2.5 py-1 rounded-full">
+                      <Headphones className="w-3.5 h-3.5" />
+                      {t.audioFullUrl ? 'Full MP3' : 'Part MP3'}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b45309] bg-[#fef7e6] px-2.5 py-1 rounded-full">
+                      <VolumeX className="w-3.5 h-3.5" /> Thiếu Audio
+                    </span>
+                  )}
+                  <PhationButton
+                    size="sm"
+                    variant={t.hasAudio ? 'secondary' : 'primary'}
+                    onClick={() => {
+                      setUploadTarget(t);
+                      setUploadPart('full');
+                      setUploadFile(null);
+                    }}
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{t.hasAudio ? 'Đổi Audio' : 'Upload MP3'}</span>
+                  </PhationButton>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
                 <tr>
@@ -287,8 +336,53 @@ export function AdminPage() {
       )}
 
       {tab === 'users' && (
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+        <div className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-2xs">
+          {/* Mobile Card List for Admin Users */}
+          <div className="md:hidden divide-y divide-[#f0f1f4]">
+            {users.map((u) => (
+              <div key={u.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-[#14161a] text-sm truncate">{u.fullName}</div>
+                    <div className="text-xs text-[#6e7687] truncate">{u.email}</div>
+                  </div>
+                  <span
+                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                      u.enabled ? 'bg-[#e9f7ee] text-[#147a4c]' : 'bg-[#fdecec] text-[#c4332b]'
+                    }`}
+                  >
+                    {u.enabled ? 'Hoạt động' : 'Đã khóa'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-semibold px-2 py-0.5 rounded bg-[#f2f3f5] text-[#14161a]">
+                      {u.role}
+                    </span>
+                    <span className="text-[#525866] tabular-nums">Mục tiêu {u.targetScore}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleUser(u, u.role === 'ADMIN' ? 'USER' : 'ADMIN', u.enabled)}
+                      className="font-semibold text-[#1849a9] cursor-pointer py-1"
+                    >
+                      Đổi quyền
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleUser(u, u.role, !u.enabled)}
+                      className="font-semibold text-[#c4332b] cursor-pointer py-1"
+                    >
+                      {u.enabled ? 'Khóa' : 'Mở khóa'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
                 <tr>

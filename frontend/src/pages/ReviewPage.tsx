@@ -144,17 +144,17 @@ export function ReviewPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0 w-full lg:w-auto">
               <MilestoneRing
                 value={attempt.totalScore}
                 max={990}
-                size={110}
+                size={108}
                 strokeWidth={8}
                 color="#1849a9"
                 label="/ 990"
               />
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-4 py-3 text-center min-w-[112px]">
+              <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
+                <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-4 py-3 text-center sm:min-w-[112px]">
                   <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Listening</div>
                   <div className="text-2xl font-extrabold text-[#14161a] mt-1">
                     <DigitRoll value={attempt.listeningScore} />
@@ -219,10 +219,11 @@ export function ReviewPage() {
         <AudioPlayer audioFullUrl={test.audioFullUrl} audioPartUrls={test.audioPartUrls} allowSeek={true} />
       )}
 
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-3.5">
+      {/* Filter Bar — swipeable pills + full-width Part select on mobile */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-[#e6e7eb] rounded-2xl p-3 sm:p-3.5">
         <SegmentedPill
           layoutId="review-status-filter"
+          scrollable
           value={statusFilter}
           onChange={setStatusFilter}
           options={[
@@ -237,7 +238,7 @@ export function ReviewPage() {
         <select
           value={partFilter}
           onChange={(e) => setPartFilter(Number(e.target.value))}
-          className="text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 cursor-pointer"
+          className="w-full sm:w-auto text-sm font-medium bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl px-3.5 py-2.5 sm:py-2 text-[#14161a] cursor-pointer shrink-0"
         >
           <option value={0}>Tất cả các Part</option>
           {attempt.selectedParts.map((p) => (

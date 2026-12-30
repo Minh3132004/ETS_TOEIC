@@ -49,17 +49,17 @@ export function AnalyticsPage() {
   }));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900">Phân tích kết quả & Điểm yếu theo Part</h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Phân tích kết quả & Điểm yếu theo Part</h1>
+          <p className="text-sm text-[#525866] mt-1">
             {user
               ? `Hồ sơ học tập của ${user.fullName} · Mục tiêu: ${overview?.targetScore ?? user.targetScore}/990`
               : 'Thống kê phiên Khách hiện tại — đăng nhập để đồng bộ dài hạn trên mọi thiết bị.'}
           </p>
         </div>
-        <PhationButton onClick={() => navigate('/tests')}>
+        <PhationButton className="w-full sm:w-auto" onClick={() => navigate('/tests')}>
           <span>Làm đề thi mới</span>
           <ArrowRight className="w-4 h-4" />
         </PhationButton>
@@ -100,16 +100,16 @@ export function AnalyticsPage() {
           const Icon = k.icon;
           return (
             <StaggerItem key={k.label} index={idx}>
-              <SpotlightCard className="p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#525866]">{k.label}</span>
-                  <div className={`w-8 h-8 rounded-lg ${k.color} flex items-center justify-center`}>
+              <SpotlightCard className="p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#525866] leading-snug">{k.label}</span>
+                  <div className={`w-8 h-8 rounded-lg ${k.color} flex items-center justify-center shrink-0`}>
                     <Icon className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-3xl font-extrabold text-[#14161a] mt-3 flex items-baseline gap-1.5">
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#14161a] mt-2.5 flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-1.5">
                   <DigitRoll value={k.value} />
-                  <span className="text-xs font-mono text-[#6e7687]">{k.suffix}</span>
+                  <span className="text-[11.5px] sm:text-xs font-mono text-[#6e7687] font-normal">{k.suffix}</span>
                 </div>
               </SpotlightCard>
             </StaggerItem>
@@ -200,23 +200,72 @@ export function AnalyticsPage() {
         </div>
       </div>
 
-      {/* Attempt History Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Lịch sử làm bài gần đây</h2>
-          <span className="text-xs text-slate-500 font-medium">{overview?.recentAttempts.length || 0} phiên</span>
+      {/* Attempt History — Mobile Cards + Desktop Table */}
+      <div className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-2xs">
+        <div className="px-4 sm:px-6 py-4 border-b border-[#f0f1f4] flex items-center justify-between">
+          <h2 className="text-base sm:text-lg font-bold text-[#14161a]">Lịch sử làm bài gần đây</h2>
+          <span className="text-xs text-[#6e7687] font-medium tabular-nums">
+            {overview?.recentAttempts.length || 0} phiên
+          </span>
         </div>
 
         {!overview || overview.recentAttempts.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500">
+          <div className="p-10 text-center text-sm text-[#525866]">
             Bạn chưa thực hiện bài thi nào. Hãy bắt đầu ngay tại{' '}
-            <Link to="/tests" className="text-blue-700 font-semibold hover:underline">
+            <Link to="/tests" className="text-[#1849a9] font-semibold hover:underline">
               Kho đề ETS 2019–2027
             </Link>
             !
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Card List */}
+            <div className="md:hidden divide-y divide-[#f0f1f4]">
+              {overview.recentAttempts.map((a) => (
+                <div key={a.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-[#14161a] text-sm leading-snug">{a.testTitle}</div>
+                      <div className="text-xs text-[#6e7687] flex items-center gap-1 mt-0.5">
+                        <Clock className="w-3 h-3 shrink-0" />
+                        <span>{new Date(a.startedAt).toLocaleString('vi-VN')}</span>
+                      </div>
+                    </div>
+                    {a.status === 'SUBMITTED' ? (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#e9f7ee] text-[#147a4c] shrink-0">
+                        {a.totalScore}/990
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#fef7e6] text-[#b45309] shrink-0">
+                        Đang làm
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-1 text-xs">
+                    <div className="flex items-center gap-2 text-[#525866]">
+                      <span className="px-2 py-0.5 rounded bg-[#f2f3f5] font-medium">
+                        {a.mode === 'FULL_TEST' ? 'Full Test' : `Part ${a.selectedParts.join(',')}`}
+                      </span>
+                      <span className="tabular-nums">
+                        {a.status === 'SUBMITTED' ? `${a.totalCorrect}/${a.totalQuestions} đúng` : `${a.totalAnswered} câu`}
+                      </span>
+                    </div>
+                    {a.status === 'SUBMITTED' ? (
+                      <Link to={`/review/${a.id}`} className="font-bold text-[#1849a9]">
+                        Lời giải →
+                      </Link>
+                    ) : (
+                      <Link to={`/exam/${a.id}`} className="font-bold text-[#b45309]">
+                        Làm tiếp →
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
                 <tr>
@@ -282,6 +331,7 @@ export function AnalyticsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </div>

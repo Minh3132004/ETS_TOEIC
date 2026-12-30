@@ -76,15 +76,15 @@ export function HomePage() {
   );
 
   return (
-    <div className="space-y-16 sm:space-y-20 pb-16">
+    <div className="space-y-12 sm:space-y-20 pb-10 sm:pb-16">
       {/* ====================================================================
        * 1. EDITORIAL HERO — 3-second clarity + Live interactive ETS preview
        * ==================================================================== */}
       <section className="relative border-b border-[#e6e7eb] bg-[#fafafa] studio-grid-bg overflow-x-clip">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-12 sm:pt-14 sm:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-10 sm:pt-14 sm:pb-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-start">
             {/* Left: Typographic Opening */}
-            <div className="lg:col-span-7 min-w-0 space-y-5 sm:space-y-6 pt-1">
+            <div className="lg:col-span-7 min-w-0 space-y-4 sm:space-y-6 pt-1">
               <div className="inline-flex items-center gap-2 text-xs font-medium text-[#525866]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#1849a9] shrink-0" />
                 <span>
@@ -92,7 +92,7 @@ export function HomePage() {
                 </span>
               </div>
 
-              <h1 className="text-[31px] sm:text-[46px] lg:text-[52px] font-extrabold text-[#14161a] tracking-[-0.03em] leading-[1.12]">
+              <h1 className="text-[28px] sm:text-[46px] lg:text-[52px] font-extrabold text-[#14161a] tracking-[-0.03em] leading-[1.15] sm:leading-[1.12]">
                 <MaskRise delayIndex={0}>Luyện đề chuẩn ETS.</MaskRise>
                 <MaskRise delayIndex={1}>
                   <HighlighterDraw color="rgba(24, 73, 169, 0.12)" delayMs={280}>
@@ -102,16 +102,16 @@ export function HomePage() {
                 </MaskRise>
               </h1>
 
-              <p className="text-[16px] sm:text-[17px] text-[#525866] max-w-xl leading-[1.65]">
+              <p className="text-[15px] sm:text-[17px] text-[#525866] max-w-xl leading-[1.65]">
                 Thi thử 120 phút giống phòng thi thật hoặc tách riêng từng Part 1–7. Nộp bài xem ngay dịch song ngữ, dẫn chứng paraphrase và ôn lại bằng Flashcard SM-2.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <PhationButton size="lg" variant="primary" onClick={() => navigate('/tests')}>
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
+                <PhationButton size="lg" variant="primary" className="w-full sm:w-auto" onClick={() => navigate('/tests')}>
                   <span>Vào kho {totalTests || 85} đề thi</span>
                   <ArrowRight className="w-4 h-4" />
                 </PhationButton>
-                <PhationButton size="lg" variant="secondary" onClick={() => navigate('/vocabulary')}>
+                <PhationButton size="lg" variant="secondary" className="w-full sm:w-auto" onClick={() => navigate('/vocabulary')}>
                   <BookOpen className="w-4 h-4 text-[#525866]" />
                   <span>1.000 từ cốt lõi & Flashcard</span>
                 </PhationButton>
@@ -511,6 +511,7 @@ export function HomePage() {
           </div>
           <SegmentedPill
             layoutId="home-blueprint-section"
+            scrollable
             value={partSection}
             onChange={(val) => {
               setPartSection(val);
@@ -532,14 +533,16 @@ export function HomePage() {
               open={openPart === p.partNumber}
               onToggle={() => setOpenPart(openPart === p.partNumber ? null : p.partNumber)}
               header={
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-[#f2f3f5] text-[#14161a]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-[#f2f3f5] text-[#14161a] shrink-0">
                       Part {p.partNumber}
                     </span>
-                    <span className="font-bold text-[15px] text-[#14161a]">{p.titleVi}</span>
+                    <span className="font-bold text-[14.5px] sm:text-[15px] text-[#14161a] truncate">
+                      {p.titleVi}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-3 sm:gap-4 text-xs text-[#6e7687] tabular-nums">
+                  <div className="flex items-center gap-3 sm:gap-4 text-xs text-[#6e7687] tabular-nums pl-0.5 sm:pl-0">
                     <span>
                       Câu {p.questionStart}–{p.questionEnd}
                     </span>

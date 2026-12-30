@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Flag,
   Grid,
@@ -100,7 +102,17 @@ export function ExamPage() {
   const [submitting, setSubmitting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [collapsedPassages, setCollapsedPassages] = useState<Set<number>>(new Set());
   const initializedRef = useRef(false);
+
+  const togglePassageCollapse = (groupId: number) => {
+    setCollapsedPassages((prev) => {
+      const next = new Set(prev);
+      if (next.has(groupId)) next.delete(groupId);
+      else next.add(groupId);
+      return next;
+    });
+  };
 
   // Hydrate draft state on load
   useEffect(() => {
@@ -343,7 +355,11 @@ export function ExamPage() {
           </div>
         )}
 
-        <div className={`mt-3.5 grid gap-2 ${q.partNumber <= 2 ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-1'}`}>
+        <div
+          className={`mt-3.5 grid gap-2 ${
+            q.partNumber === 2 ? 'grid-cols-3' : q.partNumber === 1 ? 'grid-cols-4' : 'grid-cols-1'
+          }`}
+        >
           {optLetters.map((letter) => {
             const active = selected === letter;
             const optText = q.options?.[letter];
@@ -357,7 +373,9 @@ export function ExamPage() {
                     : { scale: 0.985, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
                 }
                 onClick={() => selectOption(q.questionNumber, letter)}
-                className={`text-left px-3.5 py-2.5 rounded-xl border text-sm flex items-start gap-2.5 cursor-pointer transition-colors ${
+                className={`text-left px-3 sm:px-3.5 py-3 sm:py-2.5 min-h-[46px] sm:min-h-0 rounded-xl border text-sm flex items-center ${
+                  q.partNumber <= 2 ? 'justify-center' : 'items-start'
+                } gap-2.5 cursor-pointer transition-colors ${
                   active
                     ? 'bg-[#eef4ff] border-[#1849a9] text-[#14161a] font-semibold ring-1 ring-[#1849a9]'
                     : 'bg-white border-[#e6e7eb] text-[#272b33] hover:bg-[#fafafa] hover:border-[#cfd4de]'
@@ -394,55 +412,49 @@ export function ExamPage() {
   const completionRatio = questions.length > 0 ? answeredCount / questions.length : 0;
 
   return (
-    <div className="min-h-screen bg-[#fafafa] pb-12">
-      {/* Sticky Exam Control Header */}
+    <div className="min-h-screen bg-[#fafafa] pb-24 lg:pb-12">
+      {/* Sticky Exam Control Header — ultra compact on mobile */}
       <div className="sticky top-14 z-30 bg-white/95 backdrop-blur-md border-b border-[#e6e7eb]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div>
-              <h1 className="font-bold text-[#14161a] text-sm sm:text-base leading-tight">
-                {session.paper.test.title}
-              </h1>
-              <div className="text-xs text-[#6e7687] flex items-center gap-2 mt-0.5">
-                <span>{session.mode === 'FULL_TEST' ? 'Full Test' : 'Practice'}</span>
-                <span>·</span>
-                <span className="font-mono font-semibold text-[#1849a9] tabular-nums">
-                  {answeredCount}/{questions.length} câu
-                </span>
-                {lastSavedAt && <span className="hidden sm:inline text-[#147a4c]">· Đã lưu {lastSavedAt}</span>}
-              </div>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-bold text-[#14161a] text-[13.5px] sm:text-base leading-tight truncate">
+              {session.paper.test.title}
+            </h1>
+            <div className="text-[11.5px] sm:text-xs text-[#6e7687] flex items-center gap-1.5 sm:gap-2 mt-0.5">
+              <span>{session.mode === 'FULL_TEST' ? 'Full Test' : 'Practice'}</span>
+              <span>·</span>
+              <span className="font-mono font-semibold text-[#1849a9] tabular-nums">
+                {answeredCount}/{questions.length} câu
+              </span>
+              {lastSavedAt && <span className="hidden sm:inline text-[#147a4c]">· Đã lưu {lastSavedAt}</span>}
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <div
-              className={`px-3.5 py-1.5 rounded-xl border font-mono font-bold text-sm inline-flex items-center gap-2 tabular-nums ${
+              className={`px-2.5 sm:px-3.5 py-1.5 rounded-xl border font-mono font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 tabular-nums ${
                 isTimeLow
                   ? 'bg-[#fdecec] border-[#f5b4b0] text-[#c4332b]'
                   : 'bg-[#f2f3f5] border-[#e6e7eb] text-[#14161a]'
               }`}
             >
-              <Clock className="w-4 h-4" />
+              <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <DigitRoll value={formatClock(remainingSec !== null ? remainingSec : elapsed)} />
             </div>
-
-            <PhationButton variant="secondary" size="sm" loading={saving} onClick={() => saveDraftNow(false)}>
-              <Save className="w-4 h-4" />
-              <span className="hidden sm:inline">Lưu nháp</span>
-            </PhationButton>
 
             <PhationButton
               variant="secondary"
               size="sm"
-              className="lg:hidden"
-              onClick={() => setSheetOpen(true)}
+              loading={saving}
+              onClick={() => saveDraftNow(false)}
+              aria-label="Lưu nháp"
             >
-              <Grid className="w-4 h-4" />
-              <span>Phiếu ({answeredCount})</span>
+              <Save className="w-4 h-4" />
+              <span className="hidden sm:inline">Lưu nháp</span>
             </PhationButton>
 
             <PhationButton variant="primary" size="sm" onClick={() => setSubmitModalOpen(true)}>
-              <Send className="w-4 h-4" />
+              <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Nộp bài</span>
             </PhationButton>
           </div>
@@ -472,23 +484,22 @@ export function ExamPage() {
           />
         )}
 
-        {/* Part Navigation Tabs */}
-        <div className="overflow-x-auto pb-1">
-          <SegmentedPill
-            layoutId="exam-active-part"
-            value={activePart}
-            onChange={setActivePart}
-            options={parts.map((p) => {
-              const pQs = questions.filter((q) => q.partNumber === p);
-              const pAns = pQs.filter((q) => answers[q.questionNumber]).length;
-              return {
-                value: p,
-                label: `Part ${p}`,
-                badge: `${pAns}/${pQs.length}`,
-              };
-            })}
-          />
-        </div>
+        {/* Part Navigation Tabs — swipeable strip on mobile */}
+        <SegmentedPill
+          layoutId="exam-active-part"
+          scrollable
+          value={activePart}
+          onChange={setActivePart}
+          options={parts.map((p) => {
+            const pQs = questions.filter((q) => q.partNumber === p);
+            const pAns = pQs.filter((q) => answers[q.questionNumber]).length;
+            return {
+              value: p,
+              label: `Part ${p}`,
+              badge: `${pAns}/${pQs.length}`,
+            };
+          })}
+        />
 
         {/* Main Workspace + Right Answer Sheet */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -561,25 +572,26 @@ export function ExamPage() {
                   );
                   const gHighlights = highlights[String(g.id)] || [];
                   const passages = (g.passageEn || '').split('\n---\n').filter((p) => p.trim());
+                  const isPassageCollapsed = collapsedPassages.has(g.id);
 
                   return (
                     <div
                       key={g.id}
-                      className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs grid grid-cols-1 xl:grid-cols-12"
+                      className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-xs grid grid-cols-1 xl:grid-cols-12"
                     >
-                      {/* Left Passage Pane */}
-                      <div className="xl:col-span-6 p-5 bg-slate-50/70 border-b xl:border-b-0 xl:border-r border-slate-200 xl:max-h-[75vh] xl:overflow-y-auto space-y-4">
-                        <div className="flex items-center justify-between gap-2 sticky top-0 bg-slate-50/95 backdrop-blur py-1 z-10 border-b border-slate-200/70">
-                          <span className="text-xs font-extrabold text-blue-700">
+                      {/* Left Passage Pane — bounded scrollable height + collapse toggle on mobile */}
+                      <div className="xl:col-span-6 p-4 sm:p-5 bg-[#fafafa] border-b xl:border-b-0 xl:border-r border-[#e6e7eb] xl:max-h-[75vh] xl:overflow-y-auto space-y-3 sm:space-y-4">
+                        <div className="flex items-center justify-between gap-2 sticky top-0 bg-[#fafafa]/95 backdrop-blur py-1 z-10 border-b border-[#e6e7eb]">
+                          <span className="text-xs font-bold text-[#1849a9] truncate">
                             {g.instruction || `Questions ${g.questionStart}–${g.questionEnd}`}
                           </span>
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
                               onClick={() => handleHighlightSelection(g.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-400 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#e6e7eb] text-xs font-semibold text-[#14161a] hover:border-[#1849a9] cursor-pointer"
                             >
-                              <Highlighter className="w-3.5 h-3.5 text-amber-500" />
+                              <Highlighter className="w-3.5 h-3.5 text-[#b45309]" />
                               <span>Highlight</span>
                             </button>
                             {gHighlights.length > 0 && (
@@ -587,33 +599,52 @@ export function ExamPage() {
                                 type="button"
                                 onClick={() => setHighlights((prev) => ({ ...prev, [String(g.id)]: [] }))}
                                 title="Xóa highlight đoạn này"
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                                className="p-1.5 rounded-lg text-[#6e7687] hover:text-[#c4332b] hover:bg-[#fdecec] cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             )}
+                            <button
+                              type="button"
+                              onClick={() => togglePassageCollapse(g.id)}
+                              className="xl:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-[#e6e7eb] text-xs font-semibold text-[#525866] cursor-pointer"
+                            >
+                              {isPassageCollapsed ? (
+                                <>
+                                  <span>Mở bài</span>
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                </>
+                              ) : (
+                                <>
+                                  <span>Thu gọn</span>
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                </>
+                              )}
+                            </button>
                           </div>
                         </div>
 
-                        <div className="space-y-4">
-                          {passages.map((pText, idx) => (
-                            <div
-                              key={idx}
-                              className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 text-sm leading-7 text-slate-800 shadow-2xs"
-                            >
-                              {passages.length > 1 && (
-                                <div className="text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-2">
-                                  Đoạn văn {idx + 1}
-                                </div>
-                              )}
-                              {renderHighlightedPassage(pText, gHighlights)}
-                            </div>
-                          ))}
-                        </div>
+                        {!isPassageCollapsed && (
+                          <div className="space-y-3.5 max-h-[42dvh] overflow-y-auto overscroll-contain xl:max-h-none xl:overflow-visible pr-1 xl:pr-0">
+                            {passages.map((pText, idx) => (
+                              <div
+                                key={idx}
+                                className="bg-white border border-[#e6e7eb] rounded-xl p-4 sm:p-5 text-[14px] leading-7 text-[#14161a] shadow-2xs"
+                              >
+                                {passages.length > 1 && (
+                                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#1849a9] mb-2">
+                                    Đoạn văn {idx + 1}
+                                  </div>
+                                )}
+                                {renderHighlightedPassage(pText, gHighlights)}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
                       {/* Right Questions Pane */}
-                      <div className="xl:col-span-6 p-5 space-y-4 xl:max-h-[75vh] xl:overflow-y-auto">
+                      <div className="xl:col-span-6 p-4 sm:p-5 space-y-4 xl:max-h-[75vh] xl:overflow-y-auto">
                         {gQs.map(renderQuestionCard)}
                       </div>
                     </div>
@@ -701,6 +732,47 @@ export function ExamPage() {
               })}
             </div>
           </aside>
+        </div>
+      </div>
+
+      {/* Thumb-friendly Fixed Mobile Exam Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-lg border-t border-[#e6e7eb] px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgba(16,24,40,0.18)]">
+        <div className="flex items-center justify-between gap-2">
+          <PhationButton
+            variant="secondary"
+            size="sm"
+            disabled={parts.indexOf(activePart) <= 0}
+            onClick={() => {
+              setActivePart(parts[parts.indexOf(activePart) - 1]);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            ← Part {parts.indexOf(activePart) > 0 ? parts[parts.indexOf(activePart) - 1] : activePart}
+          </PhationButton>
+
+          <PhationButton variant="secondary" size="sm" onClick={() => setSheetOpen(true)} className="flex-1">
+            <Grid className="w-4 h-4 text-[#1849a9]" />
+            <span className="tabular-nums">
+              Phiếu {answeredCount}/{questions.length}
+            </span>
+          </PhationButton>
+
+          {parts.indexOf(activePart) < parts.length - 1 ? (
+            <PhationButton
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setActivePart(parts[parts.indexOf(activePart) + 1]);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              Part {parts[parts.indexOf(activePart) + 1]} →
+            </PhationButton>
+          ) : (
+            <PhationButton variant="success" size="sm" onClick={() => setSubmitModalOpen(true)}>
+              Nộp bài
+            </PhationButton>
+          )}
         </div>
       </div>
 

@@ -7,7 +7,6 @@ import {
   Layers,
   LogIn,
   LogOut,
-  Menu,
   Search,
   ShieldCheck,
   User as UserIcon,
@@ -117,8 +116,8 @@ export function Navbar() {
         }`}
       >
         <div
-          className={`max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 transition-[height] duration-300 ${
-            scrolled ? 'h-14' : 'h-16'
+          className={`max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 transition-[height] duration-300 ${
+            scrolled ? 'h-14' : 'h-14 md:h-16'
           }`}
         >
           {/* Minimal architectural brand mark (Taste Skill: clean, no generic blob box) */}
@@ -207,25 +206,35 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Mobile actions */}
-          <div className="flex md:hidden items-center gap-1.5">
+          {/* Mobile actions — quick search + account/menu with 44px touch targets */}
+          <div className="flex md:hidden items-center gap-1">
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
               aria-label="Tìm nhanh"
-              className="p-2 rounded-lg text-[#525866] hover:bg-[#f2f3f5] cursor-pointer"
+              className="w-10 h-10 rounded-xl text-[#525866] hover:bg-[#f2f3f5] flex items-center justify-center cursor-pointer"
             >
-              <Search className="w-5 h-5" />
+              <Search className="w-[18px] h-[18px]" />
             </button>
-            <button
-              type="button"
-              className="p-2 rounded-lg text-[#14161a] hover:bg-[#f2f3f5] cursor-pointer"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
-              aria-expanded={mobileOpen}
-            >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            {user ? (
+              <button
+                type="button"
+                className="w-10 h-10 rounded-xl text-[#14161a] hover:bg-[#f2f3f5] flex items-center justify-center cursor-pointer"
+                onClick={() => setMobileOpen((v) => !v)}
+                aria-label={mobileOpen ? 'Đóng menu tài khoản' : 'Mở menu tài khoản'}
+                aria-expanded={mobileOpen}
+              >
+                {mobileOpen ? <X className="w-5 h-5" /> : <UserIcon className="w-[18px] h-[18px] text-[#1849a9]" />}
+              </button>
+            ) : (
+              <Link
+                to="/auth"
+                className="px-3 py-1.5 min-h-[36px] inline-flex items-center gap-1.5 rounded-lg bg-[#14161a] text-white text-xs font-semibold"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Đăng nhập</span>
+              </Link>
+            )}
           </div>
         </div>
 
@@ -294,6 +303,44 @@ export function Navbar() {
       </header>
 
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />
+
+      {/* Native-feel Fixed Mobile Bottom Tab Bar (hidden on Exam screen so zero distraction) */}
+      {!pathname.startsWith('/exam/') && (
+        <nav
+          aria-label="Điều hướng di động"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-[#e6e7eb] pb-safe shadow-[0_-8px_24px_-16px_rgba(16,24,40,0.16)]"
+        >
+          <div
+            className="grid items-center px-1.5 py-1.5"
+            style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+          >
+            {items.map((item) => {
+              const Icon = item.icon;
+              const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileOpen(false)}
+                  className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 min-h-[48px] rounded-xl text-[11px] font-medium transition-colors ${
+                    active ? 'text-[#1849a9] font-semibold' : 'text-[#6e7687]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId={reduce ? undefined : 'mobile-bottom-active'}
+                      transition={reduce ? { duration: MOTION.reducedFadeMs / 1000 } : MOTION.snap}
+                      className="absolute inset-x-1.5 inset-y-0.5 rounded-xl bg-[#eef4ff]"
+                    />
+                  )}
+                  <Icon className="w-[19px] h-[19px] relative z-10" />
+                  <span className="relative z-10 truncate max-w-full px-1">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </>
   );
 }

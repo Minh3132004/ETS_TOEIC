@@ -258,7 +258,7 @@ export function CommonVocab1000Panel() {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-10 gap-2">
+        <div className="flex overflow-x-auto no-scrollbar snap-x gap-2 pb-1 sm:grid sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-10 sm:overflow-visible">
           {(data?.units || []).map((u) => {
             const active = selectedUnit === u.unit;
             const pct = u.total > 0 ? Math.round((u.mastered / u.total) * 100) : 0;
@@ -273,10 +273,10 @@ export function CommonVocab1000Panel() {
                   setDeckOrder(null);
                   if (subMode === 'quiz') setSubMode('list');
                 }}
-                className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
+                className={`snap-start shrink-0 w-[108px] sm:w-auto p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
                   active
-                    ? 'bg-blue-50 border-blue-600 ring-1 ring-blue-600'
-                    : 'bg-slate-50/70 border-slate-200 hover:border-blue-300 hover:bg-white'
+                    ? 'bg-[#eef4ff] border-[#1849a9] ring-1 ring-[#1849a9]'
+                    : 'bg-[#fafafa] border-[#e6e7eb] hover:border-[#cfd4de] hover:bg-white'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -302,9 +302,10 @@ export function CommonVocab1000Panel() {
       </div>
 
       {/* Mode Switcher + Bulk Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <SegmentedPill
           layoutId="common-1000-submode"
+          scrollable
           value={subMode}
           onChange={(val) => {
             if (val === 'quiz') startQuiz();
@@ -318,8 +319,8 @@ export function CommonVocab1000Panel() {
         />
 
         {selectedUnit > 0 && (
-          <PhationButton size="sm" variant="secondary" loading={addingUnit} onClick={handleBulkAddUnit}>
-            <BookmarkPlus className="w-4 h-4 text-blue-700" />
+          <PhationButton size="sm" variant="secondary" className="w-full sm:w-auto" loading={addingUnit} onClick={handleBulkAddUnit}>
+            <BookmarkPlus className="w-4 h-4 text-[#1849a9]" />
             <span>Nạp cả Bài {selectedUnit} vào Flashcard SM-2</span>
           </PhationButton>
         )}
@@ -328,49 +329,118 @@ export function CommonVocab1000Panel() {
       {/* SUBMODE 1: LIST */}
       {subMode === 'list' && (
         <div className="space-y-4">
-          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="bg-white border border-[#e6e7eb] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-4 h-4 text-[#6e7687] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..."
-                className="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none"
+                className="w-full pl-10 pr-4 py-2.5 sm:py-2 text-sm border border-[#e6e7eb] rounded-xl focus:ring-2 focus:ring-[#1849a9] outline-none"
               />
             </div>
 
-            <select
-              value={posFilter}
-              onChange={(e) => setPosFilter(e.target.value)}
-              className="text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"
-            >
-              <option value="">Tất cả loại từ</option>
-              <option value="n">Danh từ (n)</option>
-              <option value="v">Động từ (v)</option>
-              <option value="adj">Tính từ (adj)</option>
-              <option value="adv">Trạng từ (adv)</option>
-              <option value="prep">Giới từ (prep)</option>
-            </select>
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
+              <select
+                value={posFilter}
+                onChange={(e) => setPosFilter(e.target.value)}
+                className="text-sm font-medium bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl px-3 py-2.5 sm:py-2 cursor-pointer"
+              >
+                <option value="">Tất cả loại từ</option>
+                <option value="n">Danh từ (n)</option>
+                <option value="v">Động từ (v)</option>
+                <option value="adj">Tính từ (adj)</option>
+                <option value="adv">Trạng từ (adv)</option>
+                <option value="prep">Giới từ (prep)</option>
+              </select>
 
-            <button
-              type="button"
-              onClick={() => setUnlearnedOnly((v) => !v)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
-                unlearnedOnly
-                  ? 'bg-amber-50 border-amber-300 text-amber-800'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              {unlearnedOnly ? 'Đang lọc: Chưa thuộc' : 'Chỉ hiện từ chưa thuộc'}
-            </button>
+              <button
+                type="button"
+                onClick={() => setUnlearnedOnly((v) => !v)}
+                className={`px-3 py-2.5 sm:py-2 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
+                  unlearnedOnly
+                    ? 'bg-[#fef7e6] border-[#f5d896] text-[#92400e]'
+                    : 'bg-white border-[#e6e7eb] text-[#525866] hover:bg-[#fafafa]'
+                }`}
+              >
+                {unlearnedOnly ? 'Đang lọc: Chưa thuộc' : 'Chưa thuộc'}
+              </button>
+            </div>
           </div>
 
           {isLoading ? (
-            <div className="p-10 text-center text-slate-500">Đang tải danh sách từ vựng...</div>
+            <div className="p-10 text-center text-[#525866]">Đang tải danh sách từ vựng...</div>
           ) : (
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-              <div className="overflow-x-auto">
+            <div className="bg-white border border-[#e6e7eb] rounded-2xl overflow-hidden shadow-2xs">
+              {/* Mobile Card List (Zero horizontal scroll on phones) */}
+              <div className="md:hidden divide-y divide-[#f0f1f4]">
+                {items.map((it) => (
+                  <div
+                    key={it.id}
+                    className={`p-4 space-y-2.5 transition-colors ${
+                      it.mastered ? 'bg-[#e9f7ee]/45' : 'bg-white'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-[11px] font-semibold text-[#6e7687] tabular-nums">
+                            #{it.rank}
+                          </span>
+                          <span className="font-bold text-[#14161a] text-base">{it.word}</span>
+                          <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#f2f3f5] text-[#525866] italic">
+                            {it.partOfSpeech}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakWord(it.word, 'en-US')}
+                          className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-mono text-[#1849a9] bg-[#eef4ff] px-2.5 py-1 rounded-lg cursor-pointer"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                          <span>{it.ipa || 'Nghe phát âm'}</span>
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleMastered(it)}
+                          className={`inline-flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
+                            it.mastered
+                              ? 'bg-[#147a4c] border-[#147a4c] text-white'
+                              : 'bg-white border-[#e6e7eb] text-[#525866]'
+                          }`}
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>{it.mastered ? 'Đã thuộc' : 'Thuộc'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSaveSingleToSm2(it)}
+                          aria-label="Lưu vào Flashcard SM-2"
+                          className={`w-[38px] h-[38px] rounded-xl border flex items-center justify-center cursor-pointer ${
+                            it.savedToFlashcards
+                              ? 'bg-[#eef4ff] border-[#c7d7fe] text-[#1849a9]'
+                              : 'bg-white border-[#e6e7eb] text-[#525866]'
+                          }`}
+                        >
+                          {it.savedToFlashcards ? (
+                            <BookmarkCheck className="w-4 h-4" />
+                          ) : (
+                            <BookmarkPlus className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-sm text-[#272b33] font-medium leading-snug">{it.meaningVi}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm text-left">
                   <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
                     <tr>

@@ -128,6 +128,7 @@ interface SegmentedPillProps<T extends string | number> {
   onChange: (val: T) => void;
   layoutId: string;
   className?: string;
+  scrollable?: boolean;
   values?: MotionOverrides;
 }
 
@@ -137,6 +138,7 @@ export function SegmentedPill<T extends string | number>({
   onChange,
   layoutId,
   className = '',
+  scrollable = false,
   values,
 }: SegmentedPillProps<T>) {
   const reduce = useReducedMotion();
@@ -145,7 +147,11 @@ export function SegmentedPill<T extends string | number>({
   return (
     <div
       role="tablist"
-      className={`inline-flex flex-wrap items-center gap-1 p-1 bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl ${className}`}
+      className={`p-1 bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl ${
+        scrollable
+          ? 'flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar max-w-full'
+          : 'inline-flex flex-wrap items-center gap-1'
+      } ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -156,7 +162,7 @@ export function SegmentedPill<T extends string | number>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.value)}
-            className={`relative px-3.5 py-1.5 text-[13.5px] font-medium rounded-lg cursor-pointer transition-colors min-h-[34px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] ${
+            className={`relative px-3.5 py-2 sm:py-1.5 text-[13.5px] font-medium rounded-lg cursor-pointer transition-colors min-h-[38px] sm:min-h-[34px] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] ${
               active ? 'text-[#14161a] font-semibold' : 'text-[#525866] hover:text-[#14161a]'
             }`}
           >
@@ -605,23 +611,29 @@ export function SheetModal({
                 ? { opacity: 0, transition: { duration: m.reducedFadeMs / 1000, ease: m.fade } }
                 : { opacity: 0, y: 24, scale: 0.985, transition: { duration: m.sheetDownMs / 1000, ease: m.move } }
             }
-            className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-t-2xl sm:rounded-2xl shadow-[0_24px_48px_-20px_rgba(16,24,40,0.28)] border border-[#e6e7eb] max-h-[90vh] flex flex-col outline-none`}
+            className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-t-2xl sm:rounded-2xl shadow-[0_24px_48px_-20px_rgba(16,24,40,0.28)] border border-[#e6e7eb] max-h-[88dvh] flex flex-col outline-none`}
           >
-            <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#f0f1f4]">
-              <div>
-                <h3 className="text-lg font-bold text-[#14161a]">{title}</h3>
-                {subtitle && <p className="text-sm text-[#525866] mt-0.5">{subtitle}</p>}
+            {/* Mobile bottom-sheet grab handle */}
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
+              <span className="w-10 h-1 rounded-full bg-[#d5d8df]" />
+            </div>
+            <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#f0f1f4] shrink-0">
+              <div className="min-w-0">
+                <h3 className="text-base sm:text-lg font-bold text-[#14161a] leading-snug">{title}</h3>
+                {subtitle && <p className="text-xs sm:text-sm text-[#525866] mt-0.5">{subtitle}</p>}
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng hộp thoại"
-                className="p-2 rounded-lg text-[#525866] hover:bg-[#f2f3f5] hover:text-[#14161a] cursor-pointer transition-colors"
+                className="p-2 -mr-1 rounded-lg text-[#525866] hover:bg-[#f2f3f5] hover:text-[#14161a] cursor-pointer transition-colors shrink-0 min-w-[40px] min-h-[40px] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-6 overflow-y-auto">{children}</div>
+            <div className="px-5 sm:px-6 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain">
+              {children}
+            </div>
           </motion.div>
         </div>
       )}
@@ -708,7 +720,7 @@ export function CommandPalette({
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-[12vh] px-3 sm:px-4"
           onKeyDown={handleKeyDown}
         >
           <motion.div
@@ -752,7 +764,7 @@ export function CommandPalette({
               </kbd>
             </div>
 
-            <div className="max-h-[340px] overflow-y-auto p-2">
+            <div className="max-h-[55dvh] sm:max-h-[340px] overflow-y-auto overscroll-contain p-2">
               {filtered.length === 0 ? (
                 <div className="py-10 text-center text-sm text-[#6e7687]">
                   Không tìm thấy mục phù hợp.
@@ -838,8 +850,8 @@ export function Flashcard3D({ flipped, onToggle, front, back, values }: Flashcar
     }
   };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reduce) return;
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
@@ -847,7 +859,7 @@ export function Flashcard3D({ flipped, onToggle, front, back, values }: Flashcar
     tiltXRaw.set(-py * 5);
   };
 
-  const handleMouseLeave = () => {
+  const handlePointerLeave = () => {
     tiltXRaw.set(0);
     tiltYRaw.set(0);
   };
@@ -860,7 +872,7 @@ export function Flashcard3D({ flipped, onToggle, front, back, values }: Flashcar
         onClick={onToggle}
         onKeyDown={handleKeyDown}
         aria-pressed={flipped}
-        className="w-full min-h-[320px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] rounded-2xl"
+        className="w-full min-h-[290px] sm:min-h-[320px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] rounded-2xl"
       >
         <AnimatePresence mode="wait">
           <motion.div
@@ -868,7 +880,7 @@ export function Flashcard3D({ flipped, onToggle, front, back, values }: Flashcar
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { duration: m.reducedFadeMs / 1000 } }}
             exit={{ opacity: 0, transition: { duration: m.reducedFadeMs / 1000 } }}
-            className="w-full min-h-[320px] bg-white border border-[#e6e7eb] rounded-2xl shadow-[0_12px_32px_-20px_rgba(16,24,40,0.18)] p-8 flex flex-col justify-between"
+            className="w-full min-h-[290px] sm:min-h-[320px] bg-white border border-[#e6e7eb] rounded-2xl shadow-[0_12px_32px_-20px_rgba(16,24,40,0.18)] p-5 sm:p-8 flex flex-col justify-between"
           >
             {flipped ? back : front}
           </motion.div>
@@ -883,10 +895,10 @@ export function Flashcard3D({ flipped, onToggle, front, back, values }: Flashcar
       tabIndex={0}
       onClick={onToggle}
       onKeyDown={handleKeyDown}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       aria-pressed={flipped}
-      className="perspective-1000 relative w-full min-h-[340px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] rounded-2xl"
+      className="perspective-1000 relative w-full min-h-[300px] sm:min-h-[340px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] rounded-2xl"
     >
       {/* Subtle stacked paper card deck depth */}
       <div
@@ -895,17 +907,17 @@ export function Flashcard3D({ flipped, onToggle, front, back, values }: Flashcar
       />
       <motion.div
         style={{ rotateX: tiltX, rotateY: tiltY }}
-        className="w-full min-h-[340px] preserve-3d"
+        className="w-full min-h-[300px] sm:min-h-[340px] preserve-3d"
       >
         <motion.div
           animate={{ rotateY: flipped ? 180 : 0 }}
           transition={m.soft}
-          className="relative w-full min-h-[340px] preserve-3d"
+          className="relative w-full min-h-[300px] sm:min-h-[340px] preserve-3d"
         >
-          <div className="absolute inset-0 backface-hidden bg-white border border-[#e6e7eb] rounded-2xl shadow-[0_14px_34px_-22px_rgba(16,24,40,0.2)] p-8 flex flex-col justify-between">
+          <div className="absolute inset-0 backface-hidden bg-white border border-[#e6e7eb] rounded-2xl shadow-[0_14px_34px_-22px_rgba(16,24,40,0.2)] p-5 sm:p-8 flex flex-col justify-between">
             {front}
           </div>
-          <div className="absolute inset-0 backface-hidden rotate-y-180 bg-[#f8faff] border border-[#c7d7fe] rounded-2xl shadow-[0_14px_34px_-22px_rgba(24,73,169,0.22)] p-8 flex flex-col justify-between overflow-y-auto">
+          <div className="absolute inset-0 backface-hidden rotate-y-180 bg-[#f8faff] border border-[#c7d7fe] rounded-2xl shadow-[0_14px_34px_-22px_rgba(24,73,169,0.22)] p-5 sm:p-8 flex flex-col justify-between overflow-y-auto overscroll-contain">
             {back}
           </div>
         </motion.div>
@@ -922,7 +934,7 @@ export function ToastStack() {
   const reduce = useReducedMotion();
 
   return (
-    <div className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-4 right-0 md:right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 md:px-0">
       <AnimatePresence initial={false}>
         {toasts.map((t) => {
           const styleMap = {

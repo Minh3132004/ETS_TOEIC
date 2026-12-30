@@ -113,34 +113,34 @@ export function TestsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-[#14161a]">Kho đề thi ETS TOEIC 2019–2027</h1>
-          <p className="text-sm text-[#525866] mt-1 flex items-center gap-1.5 flex-wrap">
-            <span>Hiển thị</span>
-            <strong className="text-[#14161a] font-mono">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Kho đề thi ETS TOEIC 2019–2027</h1>
+          <p className="text-sm text-[#525866] mt-1 leading-relaxed">
+            Hiển thị{' '}
+            <strong className="text-[#14161a] font-mono inline-flex align-baseline">
               <DigitRoll value={filtered.length} />
-            </strong>
-            <span>bộ đề · Chọn đề để làm Full Test 120 phút hoặc tách từng Part.</span>
+            </strong>{' '}
+            bộ đề · Full Test 120 phút hoặc luyện từng Part.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+          <div className="relative flex-1 sm:flex-initial">
             <Search className="w-4 h-4 text-[#6e7687] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Tìm đề (VD: 2027, Test 05)..."
-              className="pl-9 pr-3.5 py-2 text-sm bg-white border border-[#e6e7eb] rounded-xl w-64 text-[#14161a] placeholder:text-[#6e7687] focus:outline-none focus:ring-2 focus:ring-[#1849a9] focus:border-transparent"
+              className="pl-9 pr-3.5 py-2.5 sm:py-2 text-sm bg-white border border-[#e6e7eb] rounded-xl w-full sm:w-64 text-[#14161a] placeholder:text-[#6e7687] focus:outline-none focus:ring-2 focus:ring-[#1849a9] focus:border-transparent"
             />
           </div>
           <button
             type="button"
             onClick={() => setAudioOnly((v) => !v)}
-            className={`px-3.5 py-2 rounded-xl text-sm font-medium border inline-flex items-center gap-2 cursor-pointer transition-colors ${
+            className={`px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-xl text-sm font-medium border inline-flex items-center justify-center gap-2 cursor-pointer transition-colors shrink-0 ${
               audioOnly
                 ? 'bg-[#e9f7ee] border-[#9fd7b5] text-[#147a4c] font-semibold'
                 : 'bg-white border-[#e6e7eb] text-[#525866] hover:text-[#14161a] hover:bg-[#f6f7f9]'
@@ -152,15 +152,14 @@ export function TestsPage() {
         </div>
       </div>
 
-      {/* Year Filter Pills */}
-      <div className="overflow-x-auto pb-1">
-        <SegmentedPill
-          layoutId="tests-year-filter"
-          options={yearOptions}
-          value={year}
-          onChange={handleSelectYear}
-        />
-      </div>
+      {/* Year Filter Pills — horizontal swipe strip on mobile */}
+      <SegmentedPill
+        layoutId="tests-year-filter"
+        scrollable
+        options={yearOptions}
+        value={year}
+        onChange={handleSelectYear}
+      />
 
       {/* Tests Grid */}
       {isLoading ? (
@@ -350,11 +349,11 @@ export function TestsPage() {
             </div>
           )}
 
-          <div className="pt-2 flex items-center justify-end gap-3">
-            <PhationButton variant="secondary" onClick={() => setSelectedTest(null)}>
+          <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3">
+            <PhationButton variant="secondary" className="w-full sm:w-auto" onClick={() => setSelectedTest(null)}>
               Hủy
             </PhationButton>
-            <PhationButton variant="primary" loading={starting} onClick={handleStart}>
+            <PhationButton variant="primary" className="w-full sm:w-auto" loading={starting} onClick={handleStart}>
               <Play className="w-4 h-4" />
               <span>Bắt đầu làm bài ngay</span>
             </PhationButton>

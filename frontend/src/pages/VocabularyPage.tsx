@@ -199,12 +199,12 @@ export function VocabularyPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 sm:space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900">Từ vựng TOEIC & Flashcard SM-2</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Tra cứu toàn bộ kho từ vựng ETS 2019–2027 (IPA, CEFR, đồng/trái nghĩa, họ từ, mẹo thi) và ôn tập lặp lại ngắt quãng.
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">Từ vựng TOEIC & Flashcard SM-2</h1>
+          <p className="text-sm text-[#525866] mt-1">
+            Tra cứu kho từ vựng ETS 2019–2027 (IPA, CEFR, đồng/trái nghĩa, mẹo thi) và ôn tập lặp lại ngắt quãng.
           </p>
         </div>
 
@@ -237,16 +237,17 @@ export function VocabularyPage() {
         </div>
       )}
 
-      {/* Mode Tabs */}
+      {/* Mode Tabs — horizontal swipe strip on mobile */}
       <SegmentedPill
         layoutId="vocab-page-tabs"
+        scrollable
         value={tab}
         onChange={setTab}
         options={[
           { value: 'common1000', label: '1000 Từ Thông Dụng', badge: '20 bài' },
-          { value: 'flashcards', label: 'Ôn tập Flashcard SM-2', badge: user ? dueCards.length : undefined },
-          { value: 'notebook', label: 'Sổ từ vựng của tôi', badge: user ? notebook.length : undefined },
-          { value: 'dictionary', label: 'Kho từ điển ETS' },
+          { value: 'flashcards', label: 'Flashcard SM-2', badge: user ? dueCards.length : undefined },
+          { value: 'notebook', label: 'Sổ của tôi', badge: user ? notebook.length : undefined },
+          { value: 'dictionary', label: 'Từ điển ETS' },
         ]}
       />
 
@@ -388,7 +389,7 @@ export function VocabularyPage() {
                 <div className="text-center text-xs font-semibold text-slate-500">
                   {flipped ? 'Đánh giá mức độ ghi nhớ (phím 1–4):' : 'Lật thẻ trước khi đánh giá'}
                 </div>
-                <div className="grid grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-4 gap-2">
                   {SHARED_CONSTANTS.sm2.ratings.map((r, i) => (
                     <button
                       key={r.code}
@@ -396,12 +397,12 @@ export function VocabularyPage() {
                       disabled={!flipped || ratingBusy}
                       onClick={() => handleRate(r.quality)}
                       style={{ borderColor: flipped ? `${r.color}55` : undefined }}
-                      className="py-3 px-2 rounded-xl border bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-all text-center shadow-2xs"
+                      className="py-3 px-1.5 sm:px-2 min-h-[52px] rounded-xl border bg-white hover:bg-[#fafafa] active:scale-[0.96] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-all text-center shadow-2xs"
                     >
-                      <div style={{ color: r.color }} className="font-extrabold text-sm">
+                      <div style={{ color: r.color }} className="font-bold text-xs sm:text-sm">
                         {r.label}
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">Phím {i + 1}</div>
+                      <div className="hidden sm:block text-[11px] text-[#6e7687] mt-0.5">Phím {i + 1}</div>
                     </button>
                   ))}
                 </div>
@@ -495,9 +496,9 @@ export function VocabularyPage() {
       {/* TAB 3: Global ETS TOEIC Dictionary */}
       {tab === 'dictionary' && (
         <div className="space-y-4">
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[220px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="bg-white border border-[#e6e7eb] rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-4 h-4 text-[#6e7687] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={dictQuery}
@@ -506,41 +507,43 @@ export function VocabularyPage() {
                   setDictPage(0);
                 }}
                 placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..."
-                className="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full pl-10 pr-4 py-2.5 sm:py-2 text-sm border border-[#e6e7eb] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1849a9]"
               />
             </div>
 
-            <select
-              value={dictCefr}
-              onChange={(e) => {
-                setDictCefr(e.target.value);
-                setDictPage(0);
-              }}
-              className="text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"
-            >
-              <option value="">Mọi trình độ CEFR</option>
-              {SHARED_CONSTANTS.cefrLevels.map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  CEFR {lvl}
-                </option>
-              ))}
-            </select>
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
+              <select
+                value={dictCefr}
+                onChange={(e) => {
+                  setDictCefr(e.target.value);
+                  setDictPage(0);
+                }}
+                className="text-sm font-medium bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl px-3 py-2.5 sm:py-2 cursor-pointer"
+              >
+                <option value="">Mọi CEFR</option>
+                {SHARED_CONSTANTS.cefrLevels.map((lvl) => (
+                  <option key={lvl} value={lvl}>
+                    CEFR {lvl}
+                  </option>
+                ))}
+              </select>
 
-            <select
-              value={dictPart}
-              onChange={(e) => {
-                setDictPart(Number(e.target.value));
-                setDictPage(0);
-              }}
-              className="text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"
-            >
-              <option value={0}>Mọi Part (1–7)</option>
-              {[1, 2, 3, 4, 5, 6, 7].map((p) => (
-                <option key={p} value={p}>
-                  Part {p}
-                </option>
-              ))}
-            </select>
+              <select
+                value={dictPart}
+                onChange={(e) => {
+                  setDictPart(Number(e.target.value));
+                  setDictPage(0);
+                }}
+                className="text-sm font-medium bg-[#f2f3f5] border border-[#e6e7eb] rounded-xl px-3 py-2.5 sm:py-2 cursor-pointer"
+              >
+                <option value={0}>Mọi Part (1–7)</option>
+                {[1, 2, 3, 4, 5, 6, 7].map((p) => (
+                  <option key={p} value={p}>
+                    Part {p}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {dictLoading ? (

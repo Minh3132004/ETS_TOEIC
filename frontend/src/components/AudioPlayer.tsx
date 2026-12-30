@@ -108,14 +108,14 @@ export function AudioPlayer({
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
       />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
         {/* Tactile Play/Pause button */}
         <motion.button
           type="button"
           onClick={togglePlay}
           whileTap={reduce ? undefined : { scale: 0.92, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }}
           aria-label={playing ? 'Tạm dừng' : 'Phát audio'}
-          className="w-10 h-10 rounded-full bg-[#14161a] hover:bg-[#272b33] text-white flex items-center justify-center shrink-0 cursor-pointer transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] focus-visible:ring-offset-2"
+          className="w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-[#14161a] hover:bg-[#272b33] text-white flex items-center justify-center shrink-0 cursor-pointer transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] focus-visible:ring-offset-2"
         >
           {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
         </motion.button>
@@ -144,35 +144,12 @@ export function AudioPlayer({
           ))}
         </div>
 
-        {allowSeek && (
-          <div className="flex items-center gap-1">
-            <motion.button
-              type="button"
-              onClick={() => skip(-5)}
-              whileTap={reduce ? undefined : { scale: 0.94, transition: { duration: MOTION.microPressMs / 1000 } }}
-              title="Lùi 5 giây"
-              className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium text-[#525866] hover:text-[#14161a] hover:bg-[#f2f3f5] inline-flex items-center gap-1 cursor-pointer transition-colors"
-            >
-              <RotateCcw className="w-3.5 h-3.5" /> -5s
-            </motion.button>
-            <motion.button
-              type="button"
-              onClick={() => skip(10)}
-              whileTap={reduce ? undefined : { scale: 0.94, transition: { duration: MOTION.microPressMs / 1000 } }}
-              title="Tua 10 giây"
-              className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium text-[#525866] hover:text-[#14161a] hover:bg-[#f2f3f5] inline-flex items-center gap-1 cursor-pointer transition-colors"
-            >
-              +10s <RotateCw className="w-3.5 h-3.5" />
-            </motion.button>
-          </div>
-        )}
-
         {/* Scrubber with custom hairline track */}
-        <div className="flex-1 min-w-[160px] flex items-center gap-3">
-          <span className="text-xs font-mono font-medium text-[#14161a] tabular-nums w-11 text-right">
+        <div className="flex-1 min-w-[140px] flex items-center gap-2 sm:gap-3">
+          <span className="text-[11.5px] sm:text-xs font-mono font-medium text-[#14161a] tabular-nums w-10 sm:w-11 text-right">
             {fmtTime(currentTime)}
           </span>
-          <div className="relative flex-1 h-5 flex items-center">
+          <div className="relative flex-1 h-7 sm:h-5 flex items-center">
             <div className="w-full h-1.5 rounded-full bg-[#e9ebef] overflow-hidden">
               <div
                 className="h-full bg-[#1849a9] origin-left"
@@ -195,40 +172,68 @@ export function AudioPlayer({
               className="absolute inset-0 w-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
             />
           </div>
-          <span className="text-xs font-mono font-medium text-[#6e7687] tabular-nums w-11">
+          <span className="text-[11.5px] sm:text-xs font-mono font-medium text-[#6e7687] tabular-nums w-10 sm:w-11">
             {fmtTime(duration)}
           </span>
         </div>
 
-        {/* Speed Cycler & Mute */}
-        <div className="flex items-center gap-1.5">
-          <motion.button
-            type="button"
-            onClick={cycleRate}
-            whileTap={reduce ? undefined : { scale: 0.94, transition: { duration: MOTION.microPressMs / 1000 } }}
-            aria-label={`Tốc độ phát ${rate}x, nhấn để đổi`}
-            title="Đổi tốc độ phát"
-            className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-[#f2f3f5] hover:bg-[#e6e7eb] text-[#14161a] cursor-pointer transition-colors tabular-nums min-w-[48px]"
-          >
-            {rate}x
-          </motion.button>
-          <button
-            type="button"
-            onClick={() => setMuted((v) => !v)}
-            aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-            className="p-2 rounded-lg text-[#525866] hover:text-[#14161a] hover:bg-[#f2f3f5] cursor-pointer transition-colors"
-          >
-            {muted ? <VolumeX className="w-4 h-4 text-[#c4332b]" /> : <Volume2 className="w-4 h-4" />}
-          </button>
+        {/* Seek + Speed + Mute controls — neat row on mobile */}
+        <div className="flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto pt-1 sm:pt-0 border-t sm:border-t-0 border-[#f0f1f4]">
+          {allowSeek ? (
+            <div className="flex items-center gap-1">
+              <motion.button
+                type="button"
+                onClick={() => skip(-5)}
+                whileTap={reduce ? undefined : { scale: 0.94, transition: { duration: MOTION.microPressMs / 1000 } }}
+                title="Lùi 5 giây"
+                className="px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-mono font-medium text-[#525866] hover:text-[#14161a] hover:bg-[#f2f3f5] inline-flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> -5s
+              </motion.button>
+              <motion.button
+                type="button"
+                onClick={() => skip(10)}
+                whileTap={reduce ? undefined : { scale: 0.94, transition: { duration: MOTION.microPressMs / 1000 } }}
+                title="Tua 10 giây"
+                className="px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-mono font-medium text-[#525866] hover:text-[#14161a] hover:bg-[#f2f3f5] inline-flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                +10s <RotateCw className="w-3.5 h-3.5" />
+              </motion.button>
+            </div>
+          ) : (
+            <div />
+          )}
+
+          <div className="flex items-center gap-1.5">
+            <motion.button
+              type="button"
+              onClick={cycleRate}
+              whileTap={reduce ? undefined : { scale: 0.94, transition: { duration: MOTION.microPressMs / 1000 } }}
+              aria-label={`Tốc độ phát ${rate}x, nhấn để đổi`}
+              title="Đổi tốc độ phát"
+              className="px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-mono font-semibold bg-[#f2f3f5] hover:bg-[#e6e7eb] text-[#14161a] cursor-pointer transition-colors tabular-nums min-w-[48px]"
+            >
+              {rate}x
+            </motion.button>
+            <button
+              type="button"
+              onClick={() => setMuted((v) => !v)}
+              aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
+              className="p-2 rounded-lg text-[#525866] hover:text-[#14161a] hover:bg-[#f2f3f5] cursor-pointer transition-colors"
+            >
+              {muted ? <VolumeX className="w-4 h-4 text-[#c4332b]" /> : <Volume2 className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Track selector with Phation SegmentedPill if per-part audio exists */}
       {partKeys.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#f0f1f4]">
-          <span className="text-xs text-[#6e7687] font-medium">Nguồn nghe:</span>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-[#f0f1f4]">
+          <span className="text-xs text-[#6e7687] font-medium shrink-0">Nguồn nghe:</span>
           <SegmentedPill
             layoutId="audio-track-source"
+            scrollable
             value={selectedSource}
             onChange={(val) => {
               setSelectedSource(val);
