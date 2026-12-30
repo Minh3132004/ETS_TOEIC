@@ -550,7 +550,7 @@ def parse_reading_de(pdf_path: Path, year: int, test_num: int) -> Tuple[Dict[int
         cur_buf: List[str] = []
         for row in ordered_rows:
             m = re.match(r"^(\d{3})\.?(?:\s+(.*))?$", row["text"])
-            if m and (row["x0"] < 65 or (295 <= row["x0"] <= 340)):
+            if m and (row["x0"] < 58 or (300 <= row["x0"] <= 328)):
                 qc = int(m.group(1))
                 if s <= qc <= e:
                     if cur_q is not None:
@@ -1052,6 +1052,7 @@ def parse_reading_da(pdf_path: Path, questions: Dict[int, dict], groups: Dict[Tu
     q_left_lines: Dict[int, List[dict]] = {q: [] for q in range(101, 201)}
     q_right_lines: Dict[int, List[dict]] = {q: [] for q in range(101, 201)}
     g_bilingual_lines: Dict[Tuple[int, int], List[dict]] = {}
+    orphan_lines: List[dict] = []
 
     for pno in range(2, len(doc)):
         page = doc[pno]
@@ -1073,7 +1074,8 @@ def parse_reading_da(pdf_path: Path, questions: Dict[int, dict], groups: Dict[Tu
             l = payload
             txt = l["text"]
             if txt.startswith("Part 5 ·"):
-                cur_part, in_passage_box, cur_group = 5, False, None
+                cur_part, in_passage_box, cur_group, cur_q = 5, False, None, None
+                orphan_lines.clear()
                 continue
             elif txt.startswith("Part 6 ·"):
                 cur_part, in_passage_box = 6, False
@@ -1108,13 +1110,15 @@ def parse_reading_da(pdf_path: Path, questions: Dict[int, dict], groups: Dict[Tu
                     if m_badge or (m_pref and m_pref.group(2).startswith("(A)")):
                         qc = cand
                 elif cur_part == 7 and 147 <= cand <= 200:
-                    # In Part 7 DA, question header is in left column (x1 < 275)
-                    if l["x1"] < 278:
+                    # In Part 7 DA, real question cards always use standalone badge at x0 < 60
+                    # (inline evidence numbers inside passages like "197 Date:" start at x0 >= 61 as m_pref)
+                    if m_badge and l["x0"] < 60:
                         qc = cand
 
             if qc is not None:
                 # Steal lines on the exact same visual row (within 4.5pt above) that arrived right before badge qc
                 stolen_l, stolen_r = [], []
+                split_x = 260.0 if cur_part == 5 else 270.0
                 if cur_q is not None and cur_q != qc:
                     stolen_l = [x for x in q_left_lines[cur_q] if x["pno"] == pno and abs(x["y0"] - l["y0"]) <= 4.5]
                     stolen_r = [x for x in q_right_lines[cur_q] if x["pno"] == pno and abs(x["y0"] - l["y0"]) <= 4.5]
@@ -1135,6 +1139,18 @@ def parse_reading_da(pdf_path: Path, questions: Dict[int, dict], groups: Dict[Tu
                         else:
                             keep.append(x)
                     g_bilingual_lines[cur_group] = keep
+                elif cur_q is None and orphan_lines:
+                    # Catch first-question (e.g. Q101) stem/explanation lines sitting ~0.5-1.5pt above badge
+                    keep_orph = []
+                    for x in orphan_lines:
+                        if x["pno"] == pno and abs(x["y0"] - l["y0"]) <= 4.5:
+                            if x["x0"] < split_x:
+                                stolen_l.append(x)
+                            else:
+                                stolen_r.append(x)
+                        else:
+                            keep_orph.append(x)
+                    orphan_lines = keep_orph
                 in_passage_box = False
                 cur_q = qc
                 q_left_lines[cur_q].extend(stolen_l)
@@ -1151,6 +1167,8 @@ def parse_reading_da(pdf_path: Path, questions: Dict[int, dict], groups: Dict[Tu
                     q_left_lines[cur_q].append(l)
                 else:
                     q_right_lines[cur_q].append(l)
+            else:
+                orphan_lines.append(l)
 
     for gk, blines in g_bilingual_lines.items():
         if gk in groups:
