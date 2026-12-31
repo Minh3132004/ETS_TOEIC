@@ -68,6 +68,7 @@ export function VocabularyPage() {
   const [flipped, setFlipped] = useState(false);
   const [ratingBusy, setRatingBusy] = useState(false);
   const [reviewedCount, setReviewedCount] = useState(0);
+  const [swipeNonce, setSwipeNonce] = useState(0);
 
   // Add custom word modal & clear-all confirmation
   const [addOpen, setAddOpen] = useState(false);
@@ -146,6 +147,7 @@ export function VocabularyPage() {
           queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] }),
         ]);
         setCardIdx(0);
+        setSwipeNonce((n) => n + 1);
       } catch (e: any) {
         pushToast(e.message || 'Không thể lưu kết quả ôn tập', 'error');
       } finally {
@@ -487,8 +489,12 @@ export function VocabularyPage() {
                       </div>
 
                       <Flashcard3D
+                        cardKey={`${currentCard.id}-${swipeNonce}`}
                         flipped={flipped}
                         onToggle={() => setFlipped((v) => !v)}
+                        swipeDisabled={ratingBusy}
+                        onSwipeLeft={() => handleRate(1)}
+                        onSwipeRight={() => handleRate(5)}
                         front={
                           <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-6">
                             {currentCard.partOfSpeech && (
@@ -568,31 +574,31 @@ export function VocabularyPage() {
                         }
                       />
 
-                      {/* 2-choice Review Controls */}
-                      <div className="space-y-2">
-                        <div className="text-center text-xs font-semibold text-[#6e7687]">
-                          {flipped ? 'Chọn trạng thái ghi nhớ:' : 'Chạm vào thẻ để lật xem nghĩa trước'}
-                        </div>
+                      {/* 2-choice Review Controls — always active on both English & Vietnamese sides */}
+                      <div className="space-y-2.5">
                         <div className="grid grid-cols-2 gap-3">
                           <button
                             type="button"
-                            disabled={!flipped || ratingBusy}
+                            disabled={ratingBusy}
                             onClick={() => handleRate(1)}
                             className="py-3 px-3 min-h-[58px] rounded-xl border border-[#f5b4b0] bg-white hover:bg-[#fdecec]/50 active:scale-[0.97] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-all text-center shadow-2xs"
                           >
-                            <div className="font-bold text-sm text-[#c4332b]">Chưa nhớ</div>
+                            <div className="font-bold text-sm text-[#c4332b]">← Chưa nhớ</div>
                             <div className="text-[11px] text-[#6e7687] mt-0.5">Đưa xuống cuối lượt ôn</div>
                           </button>
                           <button
                             type="button"
-                            disabled={!flipped || ratingBusy}
+                            disabled={ratingBusy}
                             onClick={() => handleRate(5)}
                             className="py-3 px-3 min-h-[58px] rounded-xl border border-[#9fd7b5] bg-white hover:bg-[#e9f7ee]/60 active:scale-[0.97] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-all text-center shadow-2xs"
                           >
-                            <div className="font-bold text-sm text-[#147a4c]">Đã thuộc</div>
+                            <div className="font-bold text-sm text-[#147a4c]">Đã thuộc →</div>
                             <div className="text-[11px] text-[#6e7687] mt-0.5">Hoàn thành từ này</div>
                           </button>
                         </div>
+                        <p className="sm:hidden text-center text-[11px] text-[#9aa2b1]">
+                          Vuốt trái: Chưa nhớ · Vuốt phải: Đã thuộc
+                        </p>
                       </div>
                     </>
                   )}

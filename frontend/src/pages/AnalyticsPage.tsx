@@ -59,8 +59,8 @@ export function AnalyticsContent() {
         {[
           {
             label: 'Điểm Full Test cao nhất',
-            value: overview?.highestScore ?? 0,
-            suffix: '/990',
+            value: overview?.highestScore != null ? overview.highestScore : '—',
+            suffix: overview?.highestScore != null ? '/990' : 'Chưa thi Full Test',
             icon: Award,
             color: 'text-blue-700 bg-blue-50',
           },
@@ -168,7 +168,7 @@ export function AnalyticsContent() {
           <h2 className="text-base font-bold text-[#14161a] mb-4">Xu hướng điểm 990</h2>
           {trendData.length === 0 ? (
             <div className="h-56 sm:h-64 flex items-center justify-center text-sm text-[#6e7687]">
-              Chưa có dữ liệu điểm.
+              Chưa có dữ liệu điểm Full Test.
             </div>
           ) : (
             <div className="h-56 sm:h-64">
@@ -225,9 +225,15 @@ export function AnalyticsContent() {
                         <span>{new Date(a.submittedAt || a.startedAt).toLocaleString('vi-VN')}</span>
                       </div>
                     </div>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#eef4ff] text-[#1849a9] shrink-0 tabular-nums">
-                      {a.totalScore}/990
-                    </span>
+                    {a.mode === 'FULL_TEST' ? (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#eef4ff] text-[#1849a9] shrink-0 tabular-nums">
+                        {a.totalScore}/990
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#147a4c] shrink-0 tabular-nums">
+                        {a.totalQuestions > 0 ? Math.round((a.totalCorrect / a.totalQuestions) * 100) : 0}%
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center justify-between gap-2 pt-1 text-xs">
                     <div className="flex items-center gap-2 text-[#525866]">
@@ -254,7 +260,7 @@ export function AnalyticsContent() {
                   <th className="px-5 py-3">Bộ đề</th>
                   <th className="px-5 py-3">Chế độ</th>
                   <th className="px-5 py-3">Kết quả</th>
-                  <th className="px-5 py-3">Điểm 990</th>
+                  <th className="px-5 py-3">Điểm / Chính xác</th>
                   <th className="px-5 py-3 text-right">Thao tác</th>
                 </tr>
               </thead>
@@ -278,8 +284,14 @@ export function AnalyticsContent() {
                     <td className="px-5 py-3.5 tabular-nums font-semibold text-slate-700">
                       {a.totalCorrect}/{a.totalQuestions} đúng
                     </td>
-                    <td className="px-5 py-3.5 tabular-nums font-extrabold text-blue-700">
-                      {a.totalScore}
+                    <td className="px-5 py-3.5 tabular-nums font-extrabold">
+                      {a.mode === 'FULL_TEST' ? (
+                        <span className="text-blue-700">{a.totalScore}/990</span>
+                      ) : (
+                        <span className="text-emerald-700">
+                          {a.totalQuestions > 0 ? Math.round((a.totalCorrect / a.totalQuestions) * 100) : 0}%
+                        </span>
+                      )}
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <Link

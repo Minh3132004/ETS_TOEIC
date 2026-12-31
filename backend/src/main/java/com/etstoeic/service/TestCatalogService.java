@@ -137,9 +137,9 @@ public class TestCatalogService {
 
     public static TestSummaryDto toSummary(ExamTest t, List<ExamAttempt> attempts, MediaStorageService media) {
         Integer bestScore = attempts.stream()
-                .filter(a -> "SUBMITTED".equals(a.getStatus()))
+                .filter(a -> "SUBMITTED".equals(a.getStatus()) && "FULL_TEST".equals(a.getMode()))
                 .map(ExamAttempt::getTotalScore)
-                .filter(Objects::nonNull)
+                .filter(s -> s != null && s > 0)
                 .max(Integer::compareTo)
                 .orElse(null);
         long count = attempts.stream().filter(a -> "SUBMITTED".equals(a.getStatus())).count();

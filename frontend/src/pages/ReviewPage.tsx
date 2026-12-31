@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/api/client';
 import { getPartMeta, getScoreBand, resolveMediaUrl } from '@/config/shared';
+import { extractClosestMeaningTerms, renderPassageText } from '@/utils/passageHighlight';
 import { GroupReviewDto, QuestionReviewDto } from '@/types';
 import { AudioPlayer } from '@/components/AudioPlayer';
 import { InlineAudioPlayer } from '@/components/InlineAudioPlayer';
@@ -98,6 +99,10 @@ export function ReviewPage() {
   }
 
   const { attempt, test } = review;
+  const isFullTest = attempt.mode === 'FULL_TEST';
+  const selectedPartSet = new Set(attempt.selectedParts || []);
+  const hasFullListening = [1, 2, 3, 4].every((p) => selectedPartSet.has(p));
+  const hasFullReading = [5, 6, 7].every((p) => selectedPartSet.has(p));
   const band = getScoreBand(attempt.totalScore);
   const accuracy =
     attempt.totalQuestions > 0 ? Math.round((attempt.totalCorrect / attempt.totalQuestions) * 1000) / 10 : 0;
@@ -138,14 +143,20 @@ export function ReviewPage() {
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-[#f2f3f5] text-[#14161a]">
-                  {attempt.mode === 'FULL_TEST' ? 'FULL TEST' : 'PRACTICE'}
+                  {isFullTest ? 'FULL TEST' : 'PRACTICE'}
                 </span>
-                <span
-                  style={{ backgroundColor: `${band.color}16`, color: band.color }}
-                  className="text-xs font-bold px-2.5 py-1 rounded-lg"
-                >
-                  {band.level} · {band.label}
-                </span>
+                {isFullTest ? (
+                  <span
+                    style={{ backgroundColor: `${band.color}16`, color: band.color }}
+                    className="text-xs font-bold px-2.5 py-1 rounded-lg"
+                  >
+                    {band.level} · {band.label}
+                  </span>
+                ) : (
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#eef4ff] text-[#1849a9]">
+                    Part {attempt.selectedParts.join(', ')}
+                  </span>
+                )}
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14161a]">{test.title}</h1>
               <div className="flex flex-wrap items-center gap-4 text-xs text-[#6e7687] tabular-nums">
@@ -160,34 +171,95 @@ export function ReviewPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0 w-full lg:w-auto">
-              <MilestoneRing
-                value={attempt.totalScore}
-                max={990}
-                size={108}
-                strokeWidth={8}
-                color="#1849a9"
-                label="/ 990"
-              />
-              <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
-                <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-4 py-3 text-center sm:min-w-[112px]">
-                  <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Listening</div>
-                  <div className="text-2xl font-extrabold text-[#14161a] mt-1">
-                    <DigitRoll value={attempt.listeningScore} />
+              {isFullTest ? (
+                <>
+                  <MilestoneRing
+                    value={attempt.totalScore}
+                    max={990}
+                    size={108}
+                    strokeWidth={8}
+                    color="#1849a9"
+                    label="/ 990"
+                  />
+                  <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
+                    <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-4 py-3 text-center sm:min-w-[112px]">
+                      <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Listening</div>
+                      <div className="text-2xl font-extrabold text-[#14161a] mt-1">
+                        <DigitRoll value={attempt.listeningScore} />
+                      </div>
+                      <div className="text-[11px] text-[#1849a9] tabular-nums mt-0.5">
+                        {attempt.listeningCorrect} đúng
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-3 sm:px-4 py-3 text-center sm:min-w-[112px]">
+                      <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Reading</div>
+                      <div className="text-2xl font-extrabold text-[#14161a] mt-1">
+                        <DigitRoll value={attempt.readingScore} />
+                      </div>
+                      <div className="text-[11px] text-[#147a4c] tabular-nums mt-0.5">
+                        {attempt.readingCorrect} đúng
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-[11px] text-[#1849a9] tabular-nums mt-0.5">
-                    {attempt.listeningCorrect} đúng
+                </>
+              ) : (
+                <>
+                  <MilestoneRing
+                    value={Math.round(accuracy)}
+                    max={100}
+                    size={108}
+                    strokeWidth={8}
+                    color={accuracy >= 80 ? '#147a4c' : accuracy >= 55 ? '#1849a9' : '#d97706'}
+                    label="% đúng"
+                  />
+                  <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
+                    {hasFullListening ? (
+                      <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-4 py-3 text-center sm:min-w-[112px]">
+                        <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Listening</div>
+                        <div className="text-2xl font-extrabold text-[#14161a] mt-1">
+                          <DigitRoll value={attempt.listeningScore} />
+                        </div>
+                        <div className="text-[11px] text-[#1849a9] tabular-nums mt-0.5">
+                          {attempt.listeningCorrect}/100 đúng
+                        </div>
+                      </div>
+                    ) : null}
+                    {hasFullReading ? (
+                      <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-3 sm:px-4 py-3 text-center sm:min-w-[112px]">
+                        <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Reading</div>
+                        <div className="text-2xl font-extrabold text-[#14161a] mt-1">
+                          <DigitRoll value={attempt.readingScore} />
+                        </div>
+                        <div className="text-[11px] text-[#147a4c] tabular-nums mt-0.5">
+                          {attempt.readingCorrect}/100 đúng
+                        </div>
+                      </div>
+                    ) : null}
+                    {!(hasFullListening && hasFullReading) && (
+                      <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-4 py-3 text-center sm:min-w-[112px]">
+                        <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Câu đúng</div>
+                        <div className="text-2xl font-extrabold text-[#147a4c] mt-1">
+                          <DigitRoll value={attempt.totalCorrect} />
+                        </div>
+                        <div className="text-[11px] text-[#6e7687] tabular-nums mt-0.5">
+                          / {attempt.totalQuestions} câu
+                        </div>
+                      </div>
+                    )}
+                    {!hasFullListening && !hasFullReading && (
+                      <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-3 sm:px-4 py-3 text-center sm:min-w-[112px]">
+                        <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Sai / Bỏ</div>
+                        <div className="text-2xl font-extrabold text-[#b45309] mt-1">
+                          <DigitRoll value={wrongCount + blankCount} />
+                        </div>
+                        <div className="text-[11px] text-[#6e7687] tabular-nums mt-0.5">
+                          {wrongCount} sai · {blankCount} bỏ
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-                <div className="rounded-xl bg-[#fafafa] border border-[#e6e7eb] px-3 sm:px-4 py-3 text-center sm:min-w-[112px]">
-                  <div className="text-[11px] font-mono font-semibold text-[#525866] uppercase">Reading</div>
-                  <div className="text-2xl font-extrabold text-[#14161a] mt-1">
-                    <DigitRoll value={attempt.readingScore} />
-                  </div>
-                  <div className="text-[11px] text-[#147a4c] tabular-nums mt-0.5">
-                    {attempt.readingCorrect} đúng
-                  </div>
-                </div>
-              </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -316,14 +388,31 @@ export function ReviewPage() {
                   )}
 
                   <div className={`grid gap-4 ${showVi && group.passageVi ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
-                    {group.passageEn && (
-                      <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 text-sm leading-7 text-slate-100 whitespace-pre-line">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-2">
-                          English {group.partNumber <= 4 ? 'Transcript' : 'Passage'}
+                    {group.passageEn && (() => {
+                      const focusTerms =
+                        group.partNumber === 7
+                          ? extractClosestMeaningTerms(
+                              review.questions.filter(
+                                (rq) =>
+                                  rq.groupId === group.id ||
+                                  (rq.questionNumber >= group.questionStart && rq.questionNumber <= group.questionEnd)
+                              )
+                            )
+                          : [];
+                      return (
+                        <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4 text-sm leading-7 text-slate-100 whitespace-pre-line">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-2">
+                            English {group.partNumber <= 4 ? 'Transcript' : 'Passage'}
+                          </div>
+                          {renderPassageText(
+                            group.passageEn.replace(/\n---\n/g, '\n\n━━━━━━━━━━\n\n'),
+                            [],
+                            focusTerms,
+                            true
+                          )}
                         </div>
-                        {group.passageEn.replace(/\n---\n/g, '\n\n━━━━━━━━━━\n\n')}
-                      </div>
-                    )}
+                      );
+                    })()}
                     {showVi && group.passageVi && (
                       <div className="bg-blue-950/60 border border-blue-800/60 rounded-xl p-4 text-sm leading-7 text-blue-100 whitespace-pre-line">
                         <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-2">
@@ -446,25 +535,141 @@ export function ReviewPage() {
                 )}
 
                 {/* Detailed Explanation */}
-                {q.explanationVi && (
-                  <div className="mt-4 p-4 rounded-xl bg-blue-50/60 border border-blue-200/70 text-sm text-slate-800 space-y-1.5">
-                    <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-800 mb-1">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Giải thích & Dẫn chứng chi tiết</span>
+                {q.explanationVi && (() => {
+                  const rawLines = q.explanationVi.split('\n').map((l) => l.trim()).filter(Boolean);
+                  const isStructured =
+                    rawLines.length >= 2 &&
+                    rawLines[0].startsWith('Dạng câu:') &&
+                    rawLines.some((l) => l.startsWith('✓ (') || l.startsWith('✕ ('));
+
+                  if (isStructured) {
+                    const typeLabel = rawLines[0].replace(/^Dạng câu:\s*/i, '');
+                    const items = rawLines.slice(1).map((line) => {
+                      const m = line.match(/^([✓✕])\s*\(([A-D])\):\s*(.+)$/);
+                      if (!m) return { kind: 'other' as const, letter: '', text: line };
+                      return {
+                        kind: m[1] === '✓' ? ('correct' as const) : ('wrong' as const),
+                        letter: m[2],
+                        text: m[3],
+                      };
+                    });
+
+                    // Put user's own wrong choice FIRST so they immediately see why they fell for the trap
+                    const userPickedWrong = !q.isCorrect && Boolean(q.selectedAnswer);
+                    const ordered = userPickedWrong
+                      ? [
+                          ...items.filter((it) => it.letter === q.selectedAnswer),
+                          ...items.filter((it) => it.kind === 'correct' && it.letter !== q.selectedAnswer),
+                          ...items.filter((it) => it.kind !== 'correct' && it.letter !== q.selectedAnswer),
+                        ]
+                      : items;
+
+                    return (
+                      <div className="mt-4 p-3.5 sm:p-4 rounded-xl bg-slate-50/80 border border-slate-200/90 text-[13.5px] space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-800">
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>Giải thích</span>
+                          </div>
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">
+                            {typeLabel}
+                          </span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {ordered.map((it, idx) => {
+                            const isMine = userPickedWrong && it.letter === q.selectedAnswer;
+                            if (isMine) {
+                              return (
+                                <div
+                                  key={idx}
+                                  className="flex items-start gap-2 px-2.5 py-2 rounded-lg bg-rose-50 border-l-2 border-rose-500 text-rose-950"
+                                >
+                                  <span className="font-mono font-bold text-xs text-rose-700 shrink-0 mt-0.5">
+                                    ✕ {it.letter}
+                                  </span>
+                                  <span className="leading-snug flex-1">
+                                    <span className="inline-block text-[10.5px] font-bold uppercase tracking-wide px-1.5 py-0.5 mr-1.5 rounded bg-rose-600 text-white align-middle">
+                                      Bạn chọn
+                                    </span>
+                                    {it.text}
+                                  </span>
+                                </div>
+                              );
+                            }
+                            if (it.kind === 'correct') {
+                              return (
+                                <div
+                                  key={idx}
+                                  className="flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/80 border-l-2 border-emerald-500 text-emerald-950"
+                                >
+                                  <span className="font-mono font-bold text-xs text-emerald-700 shrink-0 mt-0.5">
+                                    ✓ {it.letter}
+                                  </span>
+                                  <span className="leading-snug flex-1">{it.text}</span>
+                                </div>
+                              );
+                            }
+                            return (
+                              <div
+                                key={idx}
+                                className="flex items-start gap-2 px-2.5 py-1 text-slate-600 text-[13px]"
+                              >
+                                <span className="font-mono font-semibold text-xs text-slate-400 shrink-0 mt-0.5">
+                                  ✕ {it.letter}
+                                </span>
+                                <span className="leading-snug flex-1">{it.text}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  const userPickedWrong = !q.isCorrect && Boolean(q.selectedAnswer);
+                  const wrongRe = userPickedWrong
+                    ? new RegExp(`(^|\\s|["'“”])\\(${q.selectedAnswer}\\)(\\s|:|,|\\.|—|-|$)`)
+                    : null;
+
+                  return (
+                    <div className="mt-4 p-4 rounded-xl bg-blue-50/60 border border-blue-200/70 text-sm text-slate-800 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-800 mb-1">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Giải thích & Dẫn chứng chi tiết</span>
+                      </div>
+                      <div className="space-y-1.5 leading-relaxed text-[13.5px]">
+                        {rawLines.map((line, lineIdx) => {
+                          const highlightsUserMistake = Boolean(wrongRe && wrongRe.test(line));
+                          return (
+                            <div
+                              key={lineIdx}
+                              className={
+                                highlightsUserMistake
+                                  ? 'px-2.5 py-1.5 rounded-lg bg-rose-50/90 border-l-2 border-rose-500 text-rose-950'
+                                  : undefined
+                              }
+                            >
+                              {highlightsUserMistake && (
+                                <span className="inline-block text-[10.5px] font-bold uppercase tracking-wide px-1.5 py-0.5 mr-1.5 rounded bg-rose-600 text-white align-middle">
+                                  Bạn chọn ({q.selectedAnswer})
+                                </span>
+                              )}
+                              {line.split(/(\*\*.*?\*\*)/g).map((seg, i) =>
+                                seg.startsWith('**') && seg.endsWith('**') ? (
+                                  <strong key={i} className="text-blue-950">
+                                    {seg.slice(2, -2)}
+                                  </strong>
+                                ) : (
+                                  <span key={i}>{seg}</span>
+                                )
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <div className="whitespace-pre-line leading-relaxed text-[13.5px]">
-                      {q.explanationVi.split(/(\*\*.*?\*\*)/g).map((seg, i) =>
-                        seg.startsWith('**') && seg.endsWith('**') ? (
-                          <strong key={i} className="text-blue-950 block mt-1.5">
-                            {seg.slice(2, -2)}
-                          </strong>
-                        ) : (
-                          <span key={i}>{seg}</span>
-                        )
-                      )}
-                    </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 {/* Collapsible Vocabulary Table */}
                 {q.vocab && q.vocab.length > 0 && (

@@ -80,6 +80,7 @@ export function CommonVocab1000Panel() {
   const [deckIndex, setDeckIndex] = useState(0);
   const [deckFlipped, setDeckFlipped] = useState(false);
   const [deckOrder, setDeckOrder] = useState<number[] | null>(null);
+  const [deckSwipeNonce, setDeckSwipeNonce] = useState(0);
 
   // Mini Quiz state
   const [quizQs, setQuizQs] = useState<QuizQuestion[]>([]);
@@ -545,8 +546,21 @@ export function CommonVocab1000Panel() {
           </div>
 
           <Flashcard3D
+            cardKey={`${currentDeckCard.id}-${deckSwipeNonce}`}
             flipped={deckFlipped}
             onToggle={() => setDeckFlipped((v) => !v)}
+            onSwipeLeft={() => {
+              if (currentDeckCard.mastered) handleToggleMastered(currentDeckCard);
+              setDeckFlipped(false);
+              setDeckIndex((i) => (i + 1 < deckItems.length ? i + 1 : 0));
+              setDeckSwipeNonce((n) => n + 1);
+            }}
+            onSwipeRight={() => {
+              if (!currentDeckCard.mastered) handleToggleMastered(currentDeckCard);
+              setDeckFlipped(false);
+              setDeckIndex((i) => (i + 1 < deckItems.length ? i + 1 : 0));
+              setDeckSwipeNonce((n) => n + 1);
+            }}
             front={
               <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-8">
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
@@ -606,40 +620,47 @@ export function CommonVocab1000Panel() {
             }
           />
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-            <div className="grid grid-cols-2 sm:contents gap-2.5 order-2 sm:order-none">
-              <PhationButton
-                variant="secondary"
-                className="w-full sm:w-auto sm:order-1"
-                disabled={deckIndex === 0}
-                onClick={() => {
-                  setDeckFlipped(false);
-                  setDeckIndex((i) => Math.max(0, i - 1));
-                }}
-              >
-                <ChevronLeft className="w-4 h-4" /> Trước
-              </PhationButton>
+          <div className="space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+              <div className="grid grid-cols-2 sm:contents gap-2.5 order-2 sm:order-none">
+                <PhationButton
+                  variant="secondary"
+                  className="w-full sm:w-auto sm:order-1"
+                  disabled={deckIndex === 0}
+                  onClick={() => {
+                    setDeckFlipped(false);
+                    setDeckIndex((i) => Math.max(0, i - 1));
+                    setDeckSwipeNonce((n) => n + 1);
+                  }}
+                >
+                  <ChevronLeft className="w-4 h-4" /> Trước
+                </PhationButton>
+
+                <PhationButton
+                  className="w-full sm:w-auto sm:order-3"
+                  disabled={deckIndex + 1 >= deckItems.length}
+                  onClick={() => {
+                    setDeckFlipped(false);
+                    setDeckIndex((i) => Math.min(deckItems.length - 1, i + 1));
+                    setDeckSwipeNonce((n) => n + 1);
+                  }}
+                >
+                  Tiếp <ChevronRight className="w-4 h-4" />
+                </PhationButton>
+              </div>
 
               <PhationButton
-                className="w-full sm:w-auto sm:order-3"
-                disabled={deckIndex + 1 >= deckItems.length}
-                onClick={() => {
-                  setDeckFlipped(false);
-                  setDeckIndex((i) => Math.min(deckItems.length - 1, i + 1));
-                }}
+                className="w-full sm:w-auto order-1 sm:order-2"
+                variant={currentDeckCard.mastered ? 'success' : 'secondary'}
+                onClick={() => handleToggleMastered(currentDeckCard)}
               >
-                Tiếp <ChevronRight className="w-4 h-4" />
+                <CheckCircle2 className="w-4 h-4" />
+                <span>{currentDeckCard.mastered ? 'Đã thuộc từ này' : 'Đánh dấu Đã thuộc'}</span>
               </PhationButton>
             </div>
-
-            <PhationButton
-              className="w-full sm:w-auto order-1 sm:order-2"
-              variant={currentDeckCard.mastered ? 'success' : 'secondary'}
-              onClick={() => handleToggleMastered(currentDeckCard)}
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{currentDeckCard.mastered ? 'Đã thuộc từ này' : 'Đánh dấu Đã thuộc'}</span>
-            </PhationButton>
+            <p className="sm:hidden text-center text-[11px] text-[#9aa2b1]">
+              Vuốt trái: Chưa nhớ · Vuốt phải: Đã thuộc
+            </p>
           </div>
         </div>
       )}

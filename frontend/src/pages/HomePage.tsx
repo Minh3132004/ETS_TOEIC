@@ -43,11 +43,13 @@ export function HomePage() {
             className="w-full sm:w-auto inline-flex flex-wrap items-center justify-between sm:justify-end gap-x-4 gap-y-2 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-white border border-[#e6e7eb] hover:border-[#cfd4de] transition-colors shrink-0"
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-              <span className="inline-flex items-center gap-1.5 font-bold text-[#14161a]">
-                <Trophy className="w-4 h-4 text-[#1849a9]" />
-                <DigitRoll value={analytics.highestScore ?? 0} />
-                <span className="text-xs font-normal text-[#6e7687]">/990</span>
-              </span>
+              {analytics.highestScore != null && (
+                <span className="inline-flex items-center gap-1.5 font-bold text-[#14161a]">
+                  <Trophy className="w-4 h-4 text-[#1849a9]" />
+                  <DigitRoll value={analytics.highestScore} />
+                  <span className="text-xs font-normal text-[#6e7687]">/990</span>
+                </span>
+              )}
               <span className="text-xs text-[#525866] tabular-nums">
                 Đã làm <strong className="text-[#14161a]">{analytics.totalAttempts}</strong> bài
               </span>

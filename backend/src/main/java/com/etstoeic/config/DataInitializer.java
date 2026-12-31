@@ -25,8 +25,10 @@ import org.springframework.stereotype.Component;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -97,9 +99,6 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedCommon1000() {
-        if (commonVocabRepository.count() >= 1000) {
-            return;
-        }
         Path jsonFile = sharedConfigDir.resolve("toeic-1000-common.json");
         if (!Files.exists(jsonFile)) {
             log.warn("Common 1000 vocab file not found at {}", jsonFile);
@@ -107,9 +106,33 @@ public class DataInitializer implements CommandLineRunner {
         }
         try {
             JsonNode arr = objectMapper.readTree(Files.readString(jsonFile));
-            if (!arr.isArray()) return;
+            if (!arr.isArray() || arr.isEmpty()) return;
+
+            List<CommonVocab> existing = commonVocabRepository.findAll();
+            if (existing.size() == arr.size()) {
+                Map<Integer, CommonVocab> byRank = new HashMap<>(existing.size() * 2);
+                for (CommonVocab cv : existing) {
+                    byRank.put(cv.getRankOrder(), cv);
+                }
+                boolean upToDate = true;
+                for (JsonNode n : arr) {
+                    CommonVocab cv = byRank.get(n.path("rank").asInt());
+                    if (cv == null
+                            || !Objects.equals(cv.getWord(), n.path("word").asText())
+                            || !Objects.equals(cv.getPartOfSpeech(), n.path("partOfSpeech").asText(""))
+                            || !Objects.equals(cv.getIpa(), n.path("ipa").asText(""))
+                            || !Objects.equals(cv.getMeaningVi(), n.path("meaningVi").asText(""))) {
+                        upToDate = false;
+                        break;
+                    }
+                }
+                if (upToDate) {
+                    return;
+                }
+            }
+
             commonVocabRepository.deleteAllInBatch();
-            List<CommonVocab> batch = new ArrayList<>(1000);
+            List<CommonVocab> batch = new ArrayList<>(arr.size());
             for (JsonNode n : arr) {
                 CommonVocab cv = new CommonVocab();
                 cv.setRankOrder(n.path("rank").asInt());
@@ -121,7 +144,7 @@ public class DataInitializer implements CommandLineRunner {
                 batch.add(cv);
             }
             commonVocabRepository.saveAll(batch);
-            log.info("Seeded {} common TOEIC vocabulary words into PostgreSQL.", batch.size());
+            log.info("Synced {} common TOEIC vocabulary words into PostgreSQL.", batch.size());
         } catch (Exception e) {
             log.error("Failed to seed 1000 common TOEIC vocabulary words", e);
         }
@@ -264,7 +287,7 @@ public class DataInitializer implements CommandLineRunner {
             }
 
             JsonNode cpArr = root.path("checkpoints");
-            if (cpArr.isArray() && !cpArr.isEmpty() && toeicGrammarCheckpointRepository.count() < cpArr.size()) {
+            if (cpArr.isArray() && !cpArr.isEmpty()) {
                 List<ToeicGrammarCheckpoint> cpBatch = new ArrayList<>(cpArr.size());
                 for (JsonNode n : cpArr) {
                     String stageKey = n.path("stageKey").asText();
@@ -280,7 +303,7 @@ public class DataInitializer implements CommandLineRunner {
                     cpBatch.add(cp);
                 }
                 toeicGrammarCheckpointRepository.saveAll(cpBatch);
-                log.info("Seeded {} TOEIC grammar checkpoints into PostgreSQL.", cpBatch.size());
+                log.info("Synced {} TOEIC grammar checkpoints into PostgreSQL.", cpBatch.size());
             }
         } catch (Exception e) {
             log.error("Failed to seed TOEIC grammar roadmap", e);

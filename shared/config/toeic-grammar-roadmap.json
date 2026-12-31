@@ -7273,64 +7273,58 @@
       "totalQuestions": 10,
       "questions": [
         {
-          "id": "trap_p5_017",
-          "number": 117,
-          "text": "All confidential financial documents must ____ in the fireproof safe at the end of each working day.",
+          "id": "curated_s1_q1",
+          "number": 101,
+          "text": "____ is necessary for all employees to wear an identification badge inside the building.",
           "options": {
-            "A": "store",
-            "B": "be stored",
-            "C": "storing",
-            "D": "have stored"
+            "A": "There",
+            "B": "It",
+            "C": "They",
+            "D": "This"
           },
           "correctAnswer": "B",
-          "subCategory": "Verb Tense",
-          "grammarTag": "Modal Verb Passive Voice",
-          "clueHint": "Chủ ngữ là 'All confidential financial documents' (vật). Hành động cất giữ (store) cần ở dạng chủ động hay bị động?",
-          "explanation": "<p><b>Dịch nghĩa:</b> Tất cả các tài liệu tài chính bảo mật phải được cất giữ trong két sắt chống cháy vào cuối mỗi ngày làm việc.</p><p><b>Phân tích ngữ pháp:</b> Chủ ngữ <i>'documents'</i> (tài liệu) là danh từ chỉ vật, không thể tự thực hiện hành động cất giữ mà phải được con người cất giữ. Sau động từ khuyết thiếu <i>must</i>, cấu trúc bị động là <b>must + be + V3/ed</b> -> Chọn <b>(B) be stored</b>.</p><p><b>Mẹo giải nhanh:</b> Chủ ngữ chỉ vật + Modal verb -> 90% chọn thể bị động <b>modal + be + V3/ed</b>.</p>",
-          "syntaxBreakdown": {
-            "subject": "All confidential financial documents",
-            "verb": "must [be stored]",
-            "objectOrComplement": "in the fireproof safe at the end of each working day",
-            "blankRole": "Bị động sau động từ khuyết thiếu must"
-          },
-          "testId": "curated_p5",
-          "band": 550
+          "subCategory": "Sentence Structure",
+          "grammarTag": "Dummy Subject It (It is + adj + to V)",
+          "clueHint": "Câu tiếng Anh bắt buộc có chủ ngữ đứng trước \"is necessary ... to wear\". Mẫu câu 'Cần thiết để làm gì' dùng chủ ngữ giả nào?",
+          "explanation": "<p><b>Dịch nghĩa:</b> Tất cả nhân viên cần phải đeo thẻ nhận diện bên trong tòa nhà.</p><p><b>Phân tích ngữ pháp:</b> Cấu trúc chủ ngữ giả chuẩn tiếng Anh là <b>It + is + tính từ + (for sb) + to V</b> → chọn <b>(B) It</b>. Không dùng <i>There</i> (đi với danh từ) hay <i>They</i> (đi với động từ số nhiều <i>are</i>).</p><p><b>Mẹo giải nhanh:</b> Thấy <i>___ is + adj + (for O) + to V</i> → chọn ngay <b>It</b>.</p>",
+          "testId": "curated_s1",
+          "band": 450
         },
         {
-          "id": "orig_p5_108",
-          "number": 108,
-          "text": "The field technicians who ____ the telecommunications network perform scheduled maintenance every weekend.",
+          "id": "curated_s1_q2",
+          "number": 102,
+          "text": "Our warehouse technicians ____ the delivery trucks every Friday afternoon.",
           "options": {
-            "A": "service",
-            "B": "services",
-            "C": "servicing",
-            "D": "to service"
+            "A": "inspect",
+            "B": "inspects",
+            "C": "inspecting",
+            "D": "to inspect"
           },
           "correctAnswer": "A",
-          "explanation": "<p><b>Dịch nghĩa:</b> Các kỹ thuật viên hiện trường, những người bảo dưỡng mạng lưới viễn thông, thực hiện bảo trì định kỳ vào mỗi cuối tuần.</p><p><b>Phân tích ngữ pháp:</b> Đại từ quan hệ 'who' thay cho danh từ số nhiều 'The field technicians' → động từ trong mệnh đề quan hệ phải chia số nhiều (nguyên mẫu không -s): <b>(A) service</b>. (B) 'services' là số ít. (C) 'servicing' và (D) 'to service' không phải động từ chia thì.</p><p><b>Mẹo giải nhanh:</b> Danh từ số nhiều (technicians) + who + ____ → chọn động từ số nhiều (nguyên mẫu).</p>",
-          "subCategory": "Relative Clause",
-          "grammarTag": "Subject-Verb Agreement with Plural Antecedent",
-          "clueHint": "Chỗ trống đứng sau \"who\", mà \"who\" thay cho \"The field technicians\" số nhiều. Động từ trong mệnh đề quan hệ phải chia thế nào?",
-          "testId": "original_p5",
-          "band": 550
+          "subCategory": "Verb Agreement & Basic Tenses",
+          "grammarTag": "Present Simple with Plural Subject",
+          "clueHint": "Chủ ngữ \"Our warehouse technicians\" là số nhiều và có dấu hiệu lặp lại \"every Friday afternoon\". Động từ chính chia thế nào?",
+          "explanation": "<p><b>Dịch nghĩa:</b> Các kỹ thuật viên kho của chúng tôi kiểm tra xe tải giao hàng vào mỗi chiều thứ Sáu.</p><p><b>Phân tích ngữ pháp:</b> Câu có dấu hiệu hiện tại đơn <i>every Friday</i> và chủ ngữ số nhiều <i>technicians</i> nên dùng động từ nguyên mẫu <b>(A) inspect</b>. (B) <i>inspects</i> dùng cho chủ ngữ số ít; (C) và (D) không làm động từ chính đứng một mình.</p><p><b>Mẹo giải nhanh:</b> Chủ ngữ số nhiều + <i>every...</i> → động từ nguyên mẫu (V0).</p>",
+          "testId": "curated_s1",
+          "band": 450
         },
         {
-          "id": "orig_p5_009",
-          "number": 9,
-          "text": "The list of qualified applicants ____ posted outside the personnel office.",
+          "id": "curated_s1_q3",
+          "number": 103,
+          "text": "The new training manual ____ available at the reception desk for all staff members.",
           "options": {
-            "A": "have been",
-            "B": "has been",
-            "C": "are",
-            "D": "being"
+            "A": "are",
+            "B": "is",
+            "C": "were",
+            "D": "be"
           },
           "correctAnswer": "B",
-          "explanation": "<p><b>Dịch nghĩa:</b> Danh sách các ứng viên đủ điều kiện đã được dán bên ngoài phòng nhân sự.</p><p><b>Phân tích ngữ pháp:</b> Chủ ngữ thật là danh từ số ít <i>The list</i>; cụm <i>of qualified applicants</i> chỉ bổ nghĩa nên động từ chia số ít: <b>(B) has been</b> (bị động <i>has been posted</i>). (A) <i>have been</i> và (C) <i>are</i> chia số nhiều theo <i>applicants</i>; (D) <i>being</i> không phải động từ chia thì nên câu thiếu động từ chính.</p><p><b>Mẹo giải nhanh:</b> The N1 of + N2 (số nhiều) → chia động từ theo N1, bỏ qua cụm of + N2.</p><p><b>Từ vựng ăn điểm:</b> qualified (adj): đủ điều kiện; applicant (n): ứng viên; post (v): dán, đăng thông báo.</p>",
-          "subCategory": "Sentence Structure",
-          "grammarTag": "Subject-Verb Agreement: Head Noun before 'of' Phrase",
-          "clueHint": "Chủ ngữ gồm \"The list\" và cụm \"of qualified applicants\". Động từ chia theo danh từ nào trong hai danh từ này, số ít hay số nhiều?",
-          "testId": "original_p5",
-          "band": 550
+          "subCategory": "Verb Agreement & Basic Tenses",
+          "grammarTag": "Verb 'be' with Singular Subject",
+          "clueHint": "Chủ ngữ \"The new training manual\" (cuốn sổ tay hướng dẫn) là danh từ số ít, đứng trước tính từ \"available\". Chọn động từ be nào?",
+          "explanation": "<p><b>Dịch nghĩa:</b> Cuốn sổ tay đào tạo mới hiện có sẵn tại quầy lễ tân cho tất cả nhân viên.</p><p><b>Phân tích ngữ pháp:</b> Chủ ngữ <i>The new training manual</i> là danh từ số ít nên động từ <i>be</i> ở hiện tại phải là <b>(B) is</b>. (A) <i>are</i> và (C) <i>were</i> dùng cho chủ ngữ số nhiều; (D) <i>be</i> nguyên mẫu không chia trực tiếp sau chủ ngữ.</p><p><b>Mẹo giải nhanh:</b> Chủ ngữ số ít + tính từ → dùng <b>is</b>.</p>",
+          "testId": "curated_s1",
+          "band": 450
         },
         {
           "id": "trap_p5_007",
@@ -7393,75 +7387,75 @@
           "band": 550
         },
         {
-          "id": "orig_p5_200",
-          "number": 200,
-          "text": "Having ____ the final audit reports, the board of trustees authorized the allocation of research endowment funds.",
+          "id": "curated_s1_q7",
+          "number": 107,
+          "text": "The customer support team answered every inquiry ____ and politely.",
           "options": {
-            "A": "review",
-            "B": "reviews",
-            "C": "reviewed",
-            "D": "reviewing"
+            "A": "quick",
+            "B": "quickness",
+            "C": "quickly",
+            "D": "quicken"
           },
           "correctAnswer": "C",
-          "explanation": "<p><b>Dịch nghĩa:</b> Sau khi đã xem xét kỹ lưỡng các báo cáo kiểm toán cuối cùng, hội đồng quản trị đã phê duyệt việc phân bổ ngân quỹ nghiên cứu.</p><p><b>Phân tích ngữ pháp:</b> Cấu trúc phân từ hoàn thành 'Having + V3/ed' dùng để nhấn mạnh hành động xem xét báo cáo đã hoàn thành trọn vẹn trước khi hành động phê duyệt 'authorized' diễn ra → chọn <b>(C) reviewed</b>. (A), (B), (D) sai cấu trúc sau 'Having'.</p><p><b>Mẹo giải nhanh:</b> Đứng đầu câu có 'Having' + chỗ trống → 100% điền V3/ed (Having + V3). Nếu là bị động thì là 'Having been + V3'.</p>",
-          "subCategory": "Verb Tense",
-          "grammarTag": "Perfect Participle with Having V3",
-          "clueHint": "Sau \"Having\" là cấu trúc phân từ hoàn thành, tân ngữ \"the final audit reports\" đứng ngay sau chỗ trống. Dạng nào của động từ đứng sau \"Having\"?",
-          "testId": "original_p5",
-          "band": 550
-        },
-        {
-          "id": "orig_p5_033",
-          "number": 33,
-          "text": "Clients ____ accounts have been inactive for more than twelve months must verify their identity before making a transaction.",
-          "options": {
-            "A": "who",
-            "B": "whose",
-            "C": "which",
-            "D": "whom"
-          },
-          "correctAnswer": "B",
-          "explanation": "<p><b>Dịch nghĩa:</b> Những khách hàng có tài khoản không hoạt động hơn mười hai tháng phải xác minh danh tính trước khi thực hiện giao dịch.</p><p><b>Phân tích ngữ pháp:</b> Phía trước là danh từ chỉ người 'Clients' và ngay phía sau là danh từ 'accounts' (tài khoản của khách hàng) → cần đại từ quan hệ sở hữu: <b>(B) whose</b> (= their accounts). (A) 'who' và (D) 'whom' không bổ nghĩa sở hữu cho danh từ 'accounts'. (C) 'which' không dùng cho người.</p><p><b>Mẹo giải nhanh:</b> Danh từ 1 + ____ + Danh từ 2 (không có mạo từ a/an/the) → chọn 'whose' (mang nghĩa: Danh từ 2 là của Danh từ 1).</p>",
-          "subCategory": "Relative Clause",
-          "grammarTag": "Relative Pronoun: Possessive Whose + Noun",
-          "clueHint": "Chỗ trống đứng giữa \"Clients\" và danh từ \"accounts\"; các tài khoản đó thuộc về khách hàng. Từ quan hệ nào nối hai danh từ có quan hệ này?",
-          "testId": "original_p5",
-          "band": 550
-        },
-        {
-          "id": "orig_p5_085",
-          "number": 85,
-          "text": "The revised floor plans arrived from the architect this morning, so please review ____ carefully before Thursday's meeting.",
-          "options": {
-            "A": "they",
-            "B": "their",
-            "C": "them",
-            "D": "themselves"
-          },
-          "correctAnswer": "C",
-          "explanation": "<p><b>Dịch nghĩa:</b> Bản vẽ mặt bằng đã chỉnh sửa được kiến trúc sư gửi đến sáng nay, vì vậy vui lòng xem xét kỹ chúng trước cuộc họp vào thứ Năm.</p><p><b>Phân tích ngữ pháp:</b> Chỗ trống đứng sau động từ 'review' và thay cho danh từ số nhiều 'the revised floor plans' → cần đại từ tân ngữ số nhiều: <b>(C) them</b>. (A) 'they' là đại từ chủ ngữ. (B) 'their' là tính từ sở hữu, cần danh từ đi sau. (D) 'themselves' là phản thân; chủ ngữ ngầm của câu mệnh lệnh là 'you', không trùng với 'floor plans'.</p><p><b>Mẹo giải nhanh:</b> Sau động từ, thay cho vật số nhiều đã nhắc trước đó → 'them'. Câu mệnh lệnh (please + V) có chủ ngữ ngầm là 'you', nên phản thân (nếu có) chỉ có thể là yourself/yourselves.</p>",
-          "subCategory": "Pronoun",
-          "grammarTag": "Pronoun: object case (plural them)",
-          "clueHint": "Chỗ trống đứng sau động từ \"review\" và thay cho \"The revised floor plans\". Vị trí này là chủ ngữ, tân ngữ hay sở hữu?",
-          "testId": "original_p5",
+          "subCategory": "Word Form",
+          "grammarTag": "Adverb Modifying Verb",
+          "clueHint": "Chỗ trống bổ nghĩa cho động từ \"answered\" và nối song song với trạng từ \"politely\". Cần từ loại nào?",
+          "explanation": "<p><b>Dịch nghĩa:</b> Đội hỗ trợ khách hàng đã trả lời mọi yêu cầu một cách nhanh chóng và lịch sự.</p><p><b>Phân tích ngữ pháp:</b> Bổ nghĩa cho động từ thường <i>answered</i> và song song với trạng từ <i>politely</i> nên cần trạng từ <b>(C) quickly</b>. (A) tính từ, (B) danh từ, (D) động từ.</p><p><b>Mẹo giải nhanh:</b> Bổ nghĩa động từ thường + thấy <i>___ and + trạng từ (-ly)</i> → chọn trạng từ <b>-ly</b>.</p>",
+          "testId": "curated_s1",
           "band": 450
         },
         {
-          "id": "orig_p5_050",
-          "number": 50,
-          "text": "After two weeks of negotiations, the supplier finally agreed ____ the price of its raw materials by eight percent.",
+          "id": "curated_s1_q8",
+          "number": 108,
+          "text": "Greenfield Motors ____ two new electric models at the trade show last month.",
           "options": {
-            "A": "lower",
-            "B": "lowering",
-            "C": "lowered",
-            "D": "to lower"
+            "A": "launched",
+            "B": "launches",
+            "C": "launch",
+            "D": "will launch"
+          },
+          "correctAnswer": "A",
+          "subCategory": "Basic Tenses",
+          "grammarTag": "Past Simple with 'last month'",
+          "clueHint": "Cuối câu có cụm thời gian \"last month\" (tháng trước). Dấu hiệu này yêu cầu chia động từ ở thì nào?",
+          "explanation": "<p><b>Dịch nghĩa:</b> Greenfield Motors đã ra mắt hai mẫu xe điện mới tại hội chợ thương mại tháng trước.</p><p><b>Phân tích ngữ pháp:</b> Dấu hiệu thời gian quá khứ rõ ràng <i>last month</i> → bắt buộc chia thì Quá khứ đơn (V-ed): chọn <b>(A) launched</b>. (B)/(C) là hiện tại đơn; (D) là tương lai đơn.</p><p><b>Mẹo giải nhanh:</b> Thấy <i>yesterday / last... / ...ago</i> → chọn Quá khứ đơn (V2/V-ed).</p>",
+          "testId": "curated_s1",
+          "band": 450
+        },
+        {
+          "id": "curated_s1_q9",
+          "number": 109,
+          "text": "Ms. Tanaka ____ the revised marketing budget with the sales directors next Monday.",
+          "options": {
+            "A": "reviewed",
+            "B": "reviews",
+            "C": "reviewing",
+            "D": "will review"
           },
           "correctAnswer": "D",
-          "explanation": "<p><b>Dịch nghĩa:</b> Sau hai tuần đàm phán, nhà cung cấp cuối cùng đã đồng ý giảm giá nguyên liệu thô của họ tám phần trăm.</p><p><b>Phân tích ngữ pháp:</b> 'agree' đi với To V khi mang nghĩa 'đồng ý làm gì': <b>(D) to lower</b>. (B) 'lowering' sai vì không nói 'agree lowering'. (A) 'lower' là nguyên mẫu không 'to'. (C) 'lowered' là dạng quá khứ, không thể đứng ngay sau 'agreed'.</p><p><b>Mẹo giải nhanh:</b> agree to do something (đồng ý làm gì); agree with someone (đồng ý với ai); agree on something (thống nhất về việc gì).</p>",
-          "subCategory": "Sentence Structure",
-          "grammarTag": "Sentence Structure: Agree + To-Infinitive",
-          "clueHint": "Động từ \"agreed\" đòi hỏi động từ theo sau ở một dạng cố định. Dạng nào đứng ngay sau \"agreed\", và dạng quá khứ có đứng ngay sau được không?",
-          "testId": "original_p5",
+          "subCategory": "Basic Tenses",
+          "grammarTag": "Future Simple with 'next Monday'",
+          "clueHint": "Cuối câu có cụm thời gian \"next Monday\" (thứ Hai tới). Dấu hiệu này dùng với thì nào?",
+          "explanation": "<p><b>Dịch nghĩa:</b> Cô Tanaka sẽ xem xét lại ngân sách tiếp thị đã chỉnh sửa cùng các giám đốc kinh doanh vào thứ Hai tới.</p><p><b>Phân tích ngữ pháp:</b> Dấu hiệu thời gian tương lai <i>next Monday</i> → chia thì Tương lai đơn (will + V0): chọn <b>(D) will review</b>. (A) quá khứ đơn; (B) hiện tại đơn; (C) V-ing không làm động từ chính.</p><p><b>Mẹo giải nhanh:</b> Thấy <i>tomorrow / next... / upcoming</i> → chọn Tương lai đơn (<b>will + V0</b>).</p>",
+          "testId": "curated_s1",
+          "band": 450
+        },
+        {
+          "id": "curated_s1_q10",
+          "number": 110,
+          "text": "The accounting department usually ____ monthly expense reports before the fifth of each month.",
+          "options": {
+            "A": "submit",
+            "B": "submitting",
+            "C": "submission",
+            "D": "submits"
+          },
+          "correctAnswer": "D",
+          "subCategory": "Verb Agreement & Basic Tenses",
+          "grammarTag": "Present Simple with Singular Subject",
+          "clueHint": "Chủ ngữ \"The accounting department\" (phòng kế toán) là số ít, đi cùng trạng từ tần suất \"usually\". Động từ chia thế nào?",
+          "explanation": "<p><b>Dịch nghĩa:</b> Phòng kế toán thường nộp báo cáo chi phí hằng tháng trước ngày mùng 5 mỗi tháng.</p><p><b>Phân tích ngữ pháp:</b> Trạng từ tần suất <i>usually</i> báo hiệu thì Hiện tại đơn; chủ ngữ <i>The accounting department</i> là danh từ số ít nên động từ phải thêm <i>-s</i> → chọn <b>(D) submits</b>. (A) dùng cho số nhiều; (B) V-ing; (C) danh từ.</p><p><b>Mẹo giải nhanh:</b> Chủ ngữ số ít + <i>usually / always / every month</i> → chia động từ thêm <b>-s/-es</b>.</p>",
+          "testId": "curated_s1",
           "band": 450
         }
       ]
@@ -7475,40 +7469,40 @@
       "totalQuestions": 10,
       "questions": [
         {
-          "id": "orig_p5_220",
-          "number": 220,
-          "text": "If the shipment ____ by Friday, we will have to cancel the booth reservation at the trade fair.",
+          "id": "curated_s2_q1",
+          "number": 201,
+          "text": "To avoid ____ delays in production, the factory ordered extra raw materials last week.",
           "options": {
-            "A": "won't arrive",
-            "B": "wouldn't arrive",
-            "C": "doesn't arrive",
-            "D": "hadn't arrived"
+            "A": "cause",
+            "B": "to cause",
+            "C": "causing",
+            "D": "caused"
           },
           "correctAnswer": "C",
-          "explanation": "<p><b>Dịch nghĩa:</b> Nếu lô hàng không đến chậm nhất vào thứ Sáu, chúng tôi sẽ phải hủy đặt gian hàng tại hội chợ thương mại.</p><p><b>Phân tích ngữ pháp:</b> Vế chính dùng <i>will have to cancel</i> → điều kiện loại 1: If + hiện tại đơn, will + V. Chọn <b>(C) doesn't arrive</b>.</p><p><b>Bẫy:</b> (A) won't arrive: mệnh đề If chỉ điều kiện dùng hiện tại đơn, không dùng will; (B) wouldn't arrive: là loại 2, không khớp will ở vế chính; (D) hadn't arrived: là loại 3, không khớp.</p><p><b>Mẹo giải nhanh:</b> Vế chính có will + V → mệnh đề If chỉ điều kiện dùng hiện tại đơn (will trong If chỉ xuất hiện khi mang nghĩa sẵn lòng/từ chối).</p><p><b>Từ vựng ăn điểm:</b> shipment (n): lô hàng; cancel (v): hủy; booth (n): gian hàng; trade fair (n): hội chợ thương mại.</p>",
-          "subCategory": "Verb Tense",
-          "grammarTag": "Conditional Type 1 (If + Present Simple) (Verb Tense)",
-          "clueHint": "Vế sau của câu là \"we will have to cancel\". Mệnh đề If phía trước thường chia ở thì nào để khớp?",
-          "testId": "original_p5",
-          "band": 550
+          "subCategory": "Gerunds & Infinitives",
+          "grammarTag": "Verb + V-ing (avoid + V-ing)",
+          "clueHint": "Đứng ngay sau động từ \"avoid\" (tránh). Nhóm động từ avoid / consider / recommend / postpone theo sau bởi dạng động từ nào?",
+          "explanation": "<p><b>Dịch nghĩa:</b> Để tránh gây ra sự chậm trễ trong sản xuất, nhà máy đã đặt thêm nguyên liệu thô vào tuần trước.</p><p><b>Phân tích ngữ pháp:</b> Động từ <i>avoid</i> luôn đi với danh động từ <b>V-ing</b> (<i>avoid + V-ing</i>) → chọn <b>(C) causing</b>. Không dùng <i>to V</i> (B) hay nguyên mẫu (A) sau <i>avoid</i>.</p><p><b>Mẹo giải nhanh:</b> Nhớ nhóm bắt buộc + V-ing hay thi TOEIC: <i>avoid, consider, finish, postpone, recommend, suggest</i>.</p>",
+          "testId": "curated_s2",
+          "band": 650
         },
         {
-          "id": "orig_p5_109",
-          "number": 109,
-          "text": "The lead investigator presented the comprehensive findings ____ the market research team had gathered over the past six months.",
+          "id": "curated_s2_q2",
+          "number": 202,
+          "text": "All job applicants are required to ____ a resume and two letters of reference by Friday.",
           "options": {
-            "A": "what",
-            "B": "that",
-            "C": "who",
-            "D": "where"
+            "A": "say",
+            "B": "submit",
+            "C": "make",
+            "D": "speak"
           },
           "correctAnswer": "B",
-          "explanation": "<p><b>Dịch nghĩa:</b> Điều tra viên trưởng đã trình bày những phát hiện toàn diện mà nhóm nghiên cứu thị trường đã thu thập trong sáu tháng qua.</p><p><b>Phân tích ngữ pháp:</b> Phía trước có danh từ xác định 'the comprehensive findings' (những kết quả phát hiện - vật) → cần đại từ quan hệ làm tân ngữ: <b>(B) that</b> (hoặc 'which'). (A) 'what' là đại từ nghi vấn/mệnh đề danh từ mang nghĩa 'cái mà', chỉ đứng ở vị trí không có danh từ đi trước (không bao giờ đứng sau danh từ). (C) 'who' chỉ người. (D) 'where' chỉ nơi chốn.</p><p><b>Mẹo giải nhanh:</b> Có danh từ đứng trước → KHÔNG BAO GIỜ chọn 'what'. Chọn 'that' hoặc 'which'.</p>",
-          "subCategory": "Relative Clause",
-          "grammarTag": "Relative Pronoun: That vs What",
-          "clueHint": "Danh từ chỉ vật \"the comprehensive findings\" đứng trước, còn sau chỗ trống là \"the market research team had gathered\" thiếu tân ngữ. Cần đại từ quan hệ nào?",
-          "testId": "original_p5",
-          "band": 750
+          "subCategory": "Collocations",
+          "grammarTag": "Business Collocation: submit a resume / application",
+          "clueHint": "Động từ nào kết hợp tự nhiên thành cụm từ công sở chuẩn với \"a resume and two letters of reference\"?",
+          "explanation": "<p><b>Dịch nghĩa:</b> Tất cả ứng viên được yêu cầu nộp sơ yếu lý lịch và hai thư giới thiệu trước thứ Sáu.</p><p><b>Phân tích ngữ pháp:</b> Cụm từ công sở chuẩn trong TOEIC là <b>submit a resume / an application / a report</b> (nộp hồ sơ/báo cáo) → chọn <b>(B) submit</b>. Các động từ <i>say, make, speak</i> không ghép với <i>resume</i>.</p><p><b>Mẹo giải nhanh:</b> Gặp <i>application / proposal / report / resume</i> → nghĩ ngay cụm <b>submit + N</b>.</p>",
+          "testId": "curated_s2",
+          "band": 650
         },
         {
           "id": "orig_p5_168",
@@ -7529,22 +7523,28 @@
           "band": 650
         },
         {
-          "id": "orig_p5_170",
-          "number": 170,
-          "text": "A significant increase in demand ____ after the company launched its mobile ordering app.",
+          "id": "trap_p5_017",
+          "number": 117,
+          "text": "All confidential financial documents must ____ in the fireproof safe at the end of each working day.",
           "options": {
-            "A": "occurring",
-            "B": "was occurred",
-            "C": "has been occurred",
-            "D": "occurred"
+            "A": "store",
+            "B": "storing",
+            "C": "have stored",
+            "D": "be stored"
           },
           "correctAnswer": "D",
-          "explanation": "<p><b>Dịch nghĩa:</b> Một sự gia tăng nhu cầu đáng kể đã xảy ra sau khi công ty ra mắt ứng dụng đặt hàng trên điện thoại.</p><p><b>Phân tích ngữ pháp:</b> 'Occur' (xảy ra) là nội động từ, không có tân ngữ nên không bao giờ ở thể bị động → loại (B) và (C). Sự việc xảy ra sau một hành động quá khứ ('launched') → quá khứ đơn: <b>(D) occurred</b>. (A) V-ing không làm động từ chính được.</p><p><b>Mẹo giải nhanh:</b> Các nội động từ không có bị động: occur, happen, arise, emerge, rise, fall, remain, appear, exist, arrive. Thấy 'was occurred', 'is happened' → loại ngay.</p>",
           "subCategory": "Verb Tense",
-          "grammarTag": "Intransitive Verb (no Passive)",
-          "clueHint": "Sau chỗ trống không có tân ngữ, và \"launched\" nằm trong mệnh đề mốc thời gian. Động từ chính của \"A significant increase in demand\" có dùng được bị động không?",
-          "testId": "original_p5",
-          "band": 750
+          "grammarTag": "Modal Verb Passive Voice",
+          "clueHint": "Chủ ngữ là 'All confidential financial documents' (vật). Hành động cất giữ (store) cần ở dạng chủ động hay bị động?",
+          "explanation": "<p><b>Dịch nghĩa:</b> Toàn bộ tài liệu tài chính mật phải được cất giữ trong két chống cháy vào cuối mỗi ngày làm việc.</p><p><b>Phân tích ngữ pháp:</b> Chủ ngữ <i>All confidential financial documents</i> (tài liệu) là vật bị tác động nên dùng thể bị động sau động từ khuyết thiếu <i>must</i>: <b>must + be + V3</b> → chọn <b>(D) be stored</b>.</p><p><b>Mẹo giải nhanh:</b> Chủ ngữ chỉ vật + modal verb (must/should/can/will) → ưu tiên bị động <i>be + V3</i>.</p>",
+          "syntaxBreakdown": {
+            "subject": "All confidential financial documents",
+            "verb": "must [be stored]",
+            "objectOrComplement": "in the fireproof safe at the end of each working day",
+            "blankRole": "Bị động sau động từ khuyết thiếu must"
+          },
+          "testId": "curated_p5",
+          "band": 650
         },
         {
           "id": "orig_p5_152",
@@ -7565,22 +7565,22 @@
           "band": 550
         },
         {
-          "id": "orig_p5_001",
-          "number": 1,
-          "text": "The new scheduling tool has made it ____ simpler for managers to approve leave requests.",
+          "id": "curated_s2_q6",
+          "number": 206,
+          "text": "The ____ instructions helped new technicians assemble the printer in less than ten minutes.",
           "options": {
-            "A": "noticeable",
-            "B": "noticeably",
-            "C": "notice",
-            "D": "noticing"
+            "A": "detail",
+            "B": "detailed",
+            "C": "detailing",
+            "D": "details"
           },
           "correctAnswer": "B",
-          "explanation": "<p><b>Dịch nghĩa:</b> Công cụ lên lịch mới đã giúp các quản lý duyệt đơn xin nghỉ phép đơn giản hơn một cách rõ rệt.</p><p><b>Phân tích ngữ pháp:</b> Chỗ trống đứng ngay trước tính từ so sánh <i>simpler</i> nên cần một trạng từ bổ nghĩa cho tính từ: <b>(B) noticeably</b> (một cách rõ rệt). (A) <i>noticeable</i> là tính từ, không bổ nghĩa được cho một tính từ khác; (C) <i>notice</i> là danh từ/động từ; (D) <i>noticing</i> là V-ing, không hợp vị trí này.</p><p><b>Mẹo giải nhanh:</b> Ngay trước một tính từ (kể cả dạng so sánh) mà không có danh từ nào ở giữa → chọn trạng từ đuôi -ly.</p><p><b>Từ vựng ăn điểm:</b> scheduling tool (n): công cụ lên lịch; approve (v): phê duyệt; leave request (n): đơn xin nghỉ phép.</p>",
-          "subCategory": "Word Form",
-          "grammarTag": "Adverb modifying Comparative Adjective",
-          "clueHint": "Chỗ trống đứng ngay trước tính từ so sánh \"simpler\". Loại từ nào được dùng để bổ nghĩa cho một tính từ?",
-          "testId": "original_p5",
-          "band": 550
+          "subCategory": "Participles",
+          "grammarTag": "Past Participle as Adjective (detailed)",
+          "clueHint": "Chỗ trống đứng giữa \"The\" và danh từ \"instructions\". Cần phân từ làm tính từ mang nghĩa 'chi tiết, được trình bày kỹ lưỡng'.",
+          "explanation": "<p><b>Dịch nghĩa:</b> Bản hướng dẫn chi tiết đã giúp các kỹ thuật viên mới lắp ráp máy in trong chưa đầy mười phút.</p><p><b>Phân tích ngữ pháp:</b> Trước danh từ <i>instructions</i> cần tính từ/phân từ bổ nghĩa. <b>(B) detailed</b> (chi tiết, đã được viết cụ thể) là phân từ quá khứ dùng như tính từ rất hay ra trong TOEIC (<i>detailed report / detailed instructions</i>).</p><p><b>Mẹo giải nhanh:</b> Các phân từ V-ed làm tính từ quen thuộc: <i>detailed, updated, revised, experienced, qualified</i>.</p>",
+          "testId": "curated_s2",
+          "band": 650
         },
         {
           "id": "trap_p5_025",

@@ -54,6 +54,8 @@ export const MOTION = {
   staggerGroupMs: d.staggerGroup ?? 110,
   maxStaggerMs: d.maxStagger ?? 400,
   digitStaggerMs: 50,
+  cardSwipeExitMs: 220,
+  cardSwipeEnterMs: 280,
 } as const;
 
 export type MotionOverrides = Partial<typeof MOTION>;

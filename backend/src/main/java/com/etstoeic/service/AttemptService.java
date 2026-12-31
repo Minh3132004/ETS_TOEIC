@@ -220,10 +220,16 @@ public class AttemptService {
             answerRepository.saveAll(toUpdate);
         }
 
-        boolean hasListening = attempt.getSelectedParts().stream().anyMatch(p -> p <= 4);
-        boolean hasReading = attempt.getSelectedParts().stream().anyMatch(p -> p >= 5);
-        int listeningScore = hasListening ? sharedConfig.convertListeningScore(listeningCorrect) : 0;
-        int readingScore = hasReading ? sharedConfig.convertReadingScore(readingCorrect) : 0;
+        Set<Integer> selectedPartSet = attempt.getSelectedParts() != null
+                ? new HashSet<>(attempt.getSelectedParts())
+                : Set.of();
+        boolean hasFullListening = selectedPartSet.containsAll(List.of(1, 2, 3, 4));
+        boolean hasFullReading = selectedPartSet.containsAll(List.of(5, 6, 7));
+        boolean isFullTestScored = "FULL_TEST".equals(attempt.getMode()) && hasFullListening && hasFullReading;
+
+        int listeningScore = hasFullListening ? sharedConfig.convertListeningScore(listeningCorrect) : 0;
+        int readingScore = hasFullReading ? sharedConfig.convertReadingScore(readingCorrect) : 0;
+        int totalScore = isFullTestScored ? (listeningScore + readingScore) : 0;
 
         attempt.setStatus("SUBMITTED");
         attempt.setSubmittedAt(Instant.now());
@@ -234,7 +240,7 @@ public class AttemptService {
         attempt.setTotalQuestions(questions.size());
         attempt.setListeningScore(listeningScore);
         attempt.setReadingScore(readingScore);
-        attempt.setTotalScore(listeningScore + readingScore);
+        attempt.setTotalScore(totalScore);
         attempt.setPartBreakdown(breakdown);
         attempt = attemptRepository.save(attempt);
         if (attempt.getUserId() != null) {

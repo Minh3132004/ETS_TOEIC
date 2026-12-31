@@ -167,7 +167,7 @@ function GrammarCatalogView() {
           onChange={handleViewChange}
           options={[
             { value: 'roadmap', label: 'Lộ trình TOEIC' },
-            { value: 'all', label: 'Chuyên đề chi tiết' },
+            { value: 'all', label: 'Tra cứu ngữ pháp' },
           ]}
         />
       </div>

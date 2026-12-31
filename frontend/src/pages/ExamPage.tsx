@@ -23,6 +23,7 @@ import { InlineAudioPlayer } from '@/components/InlineAudioPlayer';
 import { MOTION } from '@/motion/tokens';
 import { DigitRoll, PhationButton, SegmentedPill, SheetModal } from '@/motion/PhationPrimitives';
 import { useToastStore } from '@/store/useToastStore';
+import { extractClosestMeaningTerms, renderPassageText } from '@/utils/passageHighlight';
 
 function formatClock(sec: number): string {
   const s = Math.max(0, sec);
@@ -31,49 +32,6 @@ function formatClock(sec: number): string {
   const r = s % 60;
   if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-}
-
-function renderHighlightedPassage(text: string, highlights: HighlightRange[]) {
-  if (!text) return null;
-  if (!highlights || highlights.length === 0) {
-    return <span className="whitespace-pre-line">{text}</span>;
-  }
-  // Highlight matched substrings cleanly
-  let segments: { text: string; color?: string }[] = [{ text }];
-  for (const hl of highlights) {
-    if (!hl.text || hl.text.length < 2) continue;
-    const next: { text: string; color?: string }[] = [];
-    for (const seg of segments) {
-      if (seg.color) {
-        next.push(seg);
-        continue;
-      }
-      const idx = seg.text.indexOf(hl.text);
-      if (idx === -1) {
-        next.push(seg);
-      } else {
-        if (idx > 0) next.push({ text: seg.text.slice(0, idx) });
-        next.push({ text: seg.text.slice(idx, idx + hl.text.length), color: hl.color });
-        if (idx + hl.text.length < seg.text.length) {
-          next.push({ text: seg.text.slice(idx + hl.text.length) });
-        }
-      }
-    }
-    segments = next;
-  }
-  return (
-    <span className="whitespace-pre-line">
-      {segments.map((s, i) =>
-        s.color ? (
-          <mark key={i} style={{ backgroundColor: s.color }} className="rounded px-0.5 text-slate-900">
-            {s.text}
-          </mark>
-        ) : (
-          <span key={i}>{s.text}</span>
-        )
-      )}
-    </span>
-  );
 }
 
 export function ExamPage() {
@@ -173,13 +131,18 @@ export function ExamPage() {
     setSubmitting(true);
     try {
       await api.submitAttempt(id, buildPayload());
-      pushToast('Đã nộp bài & chấm điểm thang 990!', 'success');
+      pushToast(
+        session?.mode === 'FULL_TEST'
+          ? 'Đã nộp bài & chấm điểm thang 990!'
+          : 'Đã nộp bài luyện tập & chấm độ chính xác!',
+        'success'
+      );
       navigate(`/review/${id}`, { replace: true });
     } catch (e: any) {
       pushToast(e.message || 'Nộp bài thất bại', 'error');
       setSubmitting(false);
     }
-  }, [submitting, id, buildPayload, pushToast, navigate]);
+  }, [submitting, id, buildPayload, session?.mode, pushToast, navigate]);
 
   // Live timer (1s tick) + auto-submit when countdown hits 0
   useEffect(() => {
@@ -585,6 +548,7 @@ export function ExamPage() {
                     (q) => q.groupId === g.id || (q.questionNumber >= g.questionStart && q.questionNumber <= g.questionEnd)
                   );
                   const gHighlights = highlights[String(g.id)] || [];
+                  const focusTerms = activePart === 7 ? extractClosestMeaningTerms(gQs) : [];
                   const passages = (g.passageEn || '').split('\n---\n').filter((p) => p.trim());
                   const isPassageCollapsed = collapsedPassages.has(g.id);
 
@@ -650,7 +614,7 @@ export function ExamPage() {
                                     Đoạn văn {idx + 1}
                                   </div>
                                 )}
-                                {renderHighlightedPassage(pText, gHighlights)}
+                                {renderPassageText(pText, gHighlights, focusTerms)}
                               </div>
                             ))}
                           </div>
@@ -838,7 +802,11 @@ export function ExamPage() {
         open={submitModalOpen}
         onClose={() => setSubmitModalOpen(false)}
         title="Xác nhận nộp bài"
-        subtitle="Hệ thống sẽ chấm điểm thang 990 và mở khóa lời giải chi tiết song ngữ"
+        subtitle={
+          session.mode === 'FULL_TEST'
+            ? 'Hệ thống sẽ chấm điểm thang 990 và mở khóa lời giải chi tiết song ngữ'
+            : 'Hệ thống sẽ chấm độ chính xác và mở khóa lời giải chi tiết song ngữ'
+        }
       >
         <div className="space-y-5">
           <div className="grid grid-cols-3 gap-3 text-center">

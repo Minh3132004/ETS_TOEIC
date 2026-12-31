@@ -106,7 +106,7 @@ public class AnalyticsService {
                 .map(PartStatDto::partNumber)
                 .toList();
 
-        List<ScoreTrendPointDto> trend = submitted.stream().map(a -> {
+        List<ScoreTrendPointDto> trend = fullTests.stream().map(a -> {
             ExamTest t = testMap.get(a.getTestId());
             double acc = a.getTotalQuestions() > 0
                     ? Math.round((a.getTotalCorrect() * 1000.0) / a.getTotalQuestions()) / 10.0
