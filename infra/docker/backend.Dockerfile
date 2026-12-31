@@ -1,5 +1,5 @@
 # Stage 1: Build Spring Boot fat JAR using Maven + Java 21
-FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
+FROM maven:3.10.2-eclipse-temurin-27-alpine AS builder
 WORKDIR /workspace/backend
 
 COPY backend/pom.xml ./pom.xml
