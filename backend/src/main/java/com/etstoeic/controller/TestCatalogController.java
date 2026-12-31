@@ -2,7 +2,7 @@ package com.etstoeic.controller;
 
 import com.etstoeic.common.ApiResponse;
 import com.etstoeic.dto.ExamDtos.*;
-import com.etstoeic.security.UserPrincipal;
+import com.etstoeic.infrastructure.security.UserPrincipal;
 import com.etstoeic.service.TestCatalogService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;

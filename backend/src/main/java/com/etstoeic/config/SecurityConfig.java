@@ -1,7 +1,7 @@
 package com.etstoeic.config;
 
-import com.etstoeic.security.AuthRateLimitFilter;
-import com.etstoeic.security.JwtAuthFilter;
+import com.etstoeic.infrastructure.security.AuthRateLimitFilter;
+import com.etstoeic.infrastructure.security.JwtAuthFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -171,7 +171,7 @@ function AppShell() {
   // so returning logged-in users automatically light up today's square on the heatmap.
   useEffect(() => {
     if (!userId || isAdminUser) return;
-    let todayKey = '';
+    let todayKey: string;
     try {
       todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
     } catch {

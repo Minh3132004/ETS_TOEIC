@@ -1,0 +1,20 @@
+# Local development overlay: builds images locally from source & enables Swagger/Tomcat gzip
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+      SWAGGER_ENABLED: "true"
+      SERVER_COMPRESSION_ENABLED: "true"
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+  caddy:
+    build:
+      context: .
+      dockerfile: infra/docker/frontend.Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+        VITE_MEDIA_BASE_URL: ${VITE_MEDIA_BASE_URL:-/media}

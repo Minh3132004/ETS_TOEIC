@@ -4,8 +4,7 @@ import com.etstoeic.common.ApiResponse;
 import com.etstoeic.dto.AdminDtos.*;
 import com.etstoeic.dto.AuthDtos.UserDto;
 import com.etstoeic.dto.ExamDtos.TestSummaryDto;
-import com.etstoeic.entity.Question;
-import com.etstoeic.security.UserPrincipal;
+import com.etstoeic.infrastructure.security.UserPrincipal;
 import com.etstoeic.service.AdminService;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
@@ -54,7 +53,7 @@ public class AdminController {
     }
 
     @PutMapping("/questions/{questionId}")
-    public ApiResponse<Question> updateQuestion(
+    public ApiResponse<AdminQuestionDto> updateQuestion(
             @PathVariable Long questionId,
             @RequestBody UpdateQuestionRequest req
     ) {

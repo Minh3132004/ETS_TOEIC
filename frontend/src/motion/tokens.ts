@@ -15,7 +15,7 @@ function toSpring(s: { stiffness: number; damping: number; mass: number }): Spri
 const d = SHARED_TOKENS.motion.durationsMs as Record<string, number>;
 
 /**
- * Phation Standard v1.0 motion tokens derived directly from shared/config/design-tokens.json.
+ * Phation Standard v1.0 motion tokens derived directly from shared/contracts/design-tokens.json.
  * Durations are stored as millisecond numbers with `Ms` suffix (§7 Code conventions)
  * and converted to seconds at the call site (`/ 1000`).
  */

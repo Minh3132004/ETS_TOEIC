@@ -2,7 +2,7 @@ package com.etstoeic.controller;
 
 import com.etstoeic.common.ApiResponse;
 import com.etstoeic.dto.VocabDtos.*;
-import com.etstoeic.security.UserPrincipal;
+import com.etstoeic.infrastructure.security.UserPrincipal;
 import com.etstoeic.service.VocabService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;

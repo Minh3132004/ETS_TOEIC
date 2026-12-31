@@ -1,0 +1,22 @@
+# ==============================================================================
+# Example drop-in site config for a shared host edge Caddy proxy
+# Copy to your host proxy conf.d/ directory and replace <YOUR_DOMAIN> / <VPS_IP>.
+# Do NOT commit production server IPs or internal hostnames to Git.
+# ==============================================================================
+
+<YOUR_DOMAIN> {
+	header -Alt-Svc
+	reverse_proxy ets-toeic-caddy:80 {
+		flush_interval -1
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+http://<VPS_IP> {
+	reverse_proxy ets-toeic-caddy:80 {
+		flush_interval -1
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+	}
+}

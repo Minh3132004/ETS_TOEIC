@@ -41,6 +41,10 @@ management:
       exposure:
         include: health,info
 
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%X{requestId:-sys}] %-5level %logger{36} - %msg%n"
+
 springdoc:
   api-docs:
     path: /v3/api-docs
@@ -73,4 +77,5 @@ app:
     password: ${MAIL_PASSWORD:}
     from: ${MAIL_FROM:}
     from-name: ${MAIL_FROM_NAME:TOEIC}
-  shared-config-dir: ${APP_SHARED_CONFIG_DIR:../shared/config}
+  shared-contracts-dir: ${APP_SHARED_CONTRACTS_DIR:../shared/contracts}
+  seeds-dir: ${APP_SEEDS_DIR:seeds}

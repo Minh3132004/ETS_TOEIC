@@ -43,6 +43,19 @@ public final class AdminDtos {
             String explanationVi
     ) {}
 
+    public record AdminQuestionDto(
+            Long id,
+            Long testId,
+            Integer questionNumber,
+            Integer partNumber,
+            String questionText,
+            String questionTextVi,
+            Map<String, String> options,
+            Map<String, String> optionsVi,
+            String correctAnswer,
+            String explanationVi
+    ) {}
+
     public record UpdateUserRequest(
             @NotBlank String role,
             boolean enabled

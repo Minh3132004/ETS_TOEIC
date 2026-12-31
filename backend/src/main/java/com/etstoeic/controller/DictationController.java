@@ -2,7 +2,7 @@ package com.etstoeic.controller;
 
 import com.etstoeic.common.ApiResponse;
 import com.etstoeic.dto.DictationDtos.*;
-import com.etstoeic.security.UserPrincipal;
+import com.etstoeic.infrastructure.security.UserPrincipal;
 import com.etstoeic.service.DictationService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

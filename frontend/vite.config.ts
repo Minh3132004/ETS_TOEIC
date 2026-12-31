@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
-      '@shared': path.resolve(__dirname, '../shared/config'),
+      '@contracts': path.resolve(__dirname, '../shared/contracts'),
     },
   },
   build: {

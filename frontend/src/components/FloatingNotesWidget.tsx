@@ -235,7 +235,9 @@ export function FloatingNotesWidget() {
   // Flush pending edits if panel is closed externally (e.g. via mobile Navbar toggle or route switch)
   const prevOpenRef = useRef(open);
   const persistRef = useRef(persistEditor);
-  persistRef.current = persistEditor;
+  useEffect(() => {
+    persistRef.current = persistEditor;
+  }, [persistEditor]);
   useEffect(() => {
     if (prevOpenRef.current && !open && dirtyRef.current) {
       void persistRef.current();

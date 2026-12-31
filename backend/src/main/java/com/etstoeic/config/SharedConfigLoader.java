@@ -16,9 +16,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Single-source-of-truth loader for shared JSON definitions in /shared/config.
- * Both Backend (Spring Boot), Frontend (React TS), and Ingestion (Python) consume
- * the exact same TOEIC scoring tables, constants, and design tokens.
+ * Single-source-of-truth loader for lightweight shared JSON contracts in /shared/contracts.
+ * Both Backend (Spring Boot) and Frontend (React TS) consume the exact same
+ * TOEIC scoring tables, app constants, and Phation design tokens (~8.6 KB total).
  */
 @Component
 public class SharedConfigLoader {
@@ -35,10 +35,10 @@ public class SharedConfigLoader {
 
     public SharedConfigLoader(
             ObjectMapper objectMapper,
-            @Value("${app.shared-config-dir:../shared/config}") String sharedConfigDir
+            @Value("${app.shared-contracts-dir:../shared/contracts}") String sharedContractsDir
     ) {
         this.objectMapper = objectMapper;
-        this.sharedDir = Path.of(sharedConfigDir).toAbsolutePath().normalize();
+        this.sharedDir = Path.of(sharedContractsDir).toAbsolutePath().normalize();
     }
 
     @PostConstruct

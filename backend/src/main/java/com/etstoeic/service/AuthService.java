@@ -1,12 +1,15 @@
 package com.etstoeic.service;
 
+import com.etstoeic.infrastructure.storage.MediaStorageService;
+import com.etstoeic.infrastructure.mail.EmailService;
+
 import com.etstoeic.common.AppException;
 import com.etstoeic.dto.AuthDtos.*;
 import com.etstoeic.entity.PasswordResetToken;
 import com.etstoeic.entity.User;
 import com.etstoeic.repository.PasswordResetTokenRepository;
 import com.etstoeic.repository.UserRepository;
-import com.etstoeic.security.JwtService;
+import com.etstoeic.infrastructure.security.JwtService;
 import io.jsonwebtoken.Claims;
 import jakarta.persistence.EntityManager;
 import org.springframework.security.crypto.password.PasswordEncoder;

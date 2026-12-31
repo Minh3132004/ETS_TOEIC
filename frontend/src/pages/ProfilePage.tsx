@@ -19,7 +19,7 @@ import { api } from '@/api/client';
 import { resolveMediaUrl } from '@/config/shared';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
-import { AnalyticsContent } from '@/pages/AnalyticsPage';
+import { AnalyticsContent } from '@/features/profile/components/AnalyticsPanel';
 import { DigitRoll, PhationButton, SegmentedPill } from '@/motion/PhationPrimitives';
 
 type ProfileTab = 'stats' | 'info';

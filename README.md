@@ -8,17 +8,20 @@ Hệ thống luyện thi ETS TOEIC toàn diện (85 đề ETS 2019–2027 · 17,
 
 ```text
 ETS_TOEIC/
-├── shared/config/               # Single Source of Truth (dùng chung cho BE & FE)
+├── shared/contracts/            # Single Source of Truth nhẹ (~8.6 KB, dùng chung cho BE & FE)
 │   ├── toeic-scoring.json       # Bảng quy đổi điểm chuẩn ETS 990 + cấu trúc Part 1–7
 │   ├── app-constants.json       # Roles, Exam modes, highlight colors, years
 │   └── design-tokens.json       # Brand palette & Phation Standard v1.0 motion tokens
 ├── backend/                     # Java 21 + Spring Boot 3.4 + Spring Security JWT + JPA + Flyway
+│   └── seeds/                   # Dataset tĩnh ~4.5 MB (chỉ dùng cho Backend, tách khỏi Frontend build)
 ├── frontend/                    # React 19 + TypeScript + Vite + Tailwind CSS v4 + Motion (Phation)
-├── deploy/                      # Cấu hình Caddy host & script backup PostgreSQL lên R2
-├── Caddyfile                    # Caddy reverse proxy (/api/* -> Spring Boot, /media/* -> MP3/WebP, /* -> SPA)
-├── docker-compose.yml           # Triển khai độc lập (PostgreSQL 16 + Backend + Caddy/Frontend)
-├── docker-compose.prod.yml      # Override gắn mạng Caddy dùng chung trên VPS
-└── .env.example                 # Mẫu cấu hình môi trường (không set cứng DB hardware)
+├── infra/                       # Toàn bộ hạ tầng Production
+│   ├── docker/                  # Hardened non-root Dockerfiles & compose.base / dev / prod
+│   ├── caddy/                   # Caddyfile (trusted_proxies, zstd, @spa no-cache) & edge proxy mẫu
+│   └── scripts/                 # Backup Private R2, Restore drill & Health watchdog
+├── docs/                        # Kiến trúc hệ thống, ADR (ADR-001..005) & Runbooks vận hành
+├── Makefile                     # Lệnh thống nhất (make dev, test, lint, build, prod-rollback)
+└── .env.example                 # Mẫu cấu hình môi trường (không set cứng DB hay IP VPS)
 ```
 
 ---
@@ -51,7 +54,8 @@ ETS_TOEIC/
    ```
 2. Khởi chạy toàn bộ stack (`postgres`, `backend`, `caddy`):
    ```bash
-   docker compose up -d --build
+   make dev
+   # hoặc: docker compose --project-directory . -f infra/docker/compose.base.yml -f infra/docker/compose.dev.yml up -d --build
    ```
 3. Mở trình duyệt tại `http://localhost:8088` (hoặc domain cấu hình trong `APP_DOMAIN`).
 
@@ -59,8 +63,8 @@ ETS_TOEIC/
 
 ## Gắn tên miền riêng (HTTPS tự động với Caddy)
 
-Khi đã trỏ bản ghi DNS `A` của tên miền về IP VPS `180.93.113.222`:
-- Trên VPS, sửa file `/opt/alumnect/conf.d/ets-toeic.caddy` (từ mẫu `deploy/ets-toeic.caddy`) rồi reload Caddy:
+Khi đã trỏ bản ghi DNS `A` của tên miền về VPS:
+- Sao chép mẫu `infra/caddy/edge-host.caddy.example` sang thư mục `conf.d/` của host Caddy, điền tên miền thật rồi reload Caddy:
   ```bash
   docker exec alumnect-caddy caddy validate --config /etc/caddy/Caddyfile
   docker exec alumnect-caddy caddy reload --config /etc/caddy/Caddyfile
@@ -69,11 +73,7 @@ Khi đã trỏ bản ghi DNS `A` của tên miền về IP VPS `180.93.113.222`:
 
 ---
 
-## Tự động Deploy qua GitHub Actions (CI/CD)
+## Tự động CI/CD qua GitHub Actions
 
-Workflow `.github/workflows/deploy.yml` tự động chạy mỗi khi `push` lên nhánh `main` (hoặc chạy tay qua **Actions → Run workflow**):
-1. Build & chạy unit test Spring Boot (`mvn clean package`) + build Frontend (`tsc -b && vite build`) trên runner GitHub (không tốn CPU/RAM của VPS).
-2. Upload file build sẵn (`app.jar`, `frontend_dist.tar.gz`) sang `/opt/ets-toeic/prebuilt/` trên VPS, khởi động lại stack bằng `docker-compose.prebuilt.yml`, tự đồng bộ `deploy/ets-toeic.caddy` nếu thay đổi, dọn dangling Docker layers và chạy smoke test `https://toeic.adora.io.vn/api/v1/health`.
-
-Cấu hình **duy nhất 1 Repository Secret** tại **GitHub → Settings → Secrets and variables → Actions** (giống dự án `badminton-game`):
-- `VPS_SSH_KEY`: nội dung private SSH key đã được cấp quyền trong `/root/.ssh/authorized_keys` trên VPS `180.93.113.222` *(không cần thêm IP, user hay mật khẩu root)*.
+- **`.github/workflows/ci.yml`** (chạy trên mọi Pull Request): chạy Maven unit tests, ESLint, Vitest, `tsc -b && vite build` và quét lỗ hổng Trivy.
+- **`.github/workflows/cd.yml`** (chạy khi push `main` hoặc `workflow_dispatch`): build & push Docker image gắn tag `sha-<short>` lên GHCR, deploy sang VPS, kiểm chứng `/api/v1/health` và tự động rollback về tag trước nếu lỗi. Xem chi tiết tại `docs/runbooks/deploy-and-rollback.md`.

@@ -2,7 +2,7 @@ package com.etstoeic.controller;
 
 import com.etstoeic.common.ApiResponse;
 import com.etstoeic.dto.TopicVocabDtos.*;
-import com.etstoeic.security.UserPrincipal;
+import com.etstoeic.infrastructure.security.UserPrincipal;
 import com.etstoeic.service.TopicVocabService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;

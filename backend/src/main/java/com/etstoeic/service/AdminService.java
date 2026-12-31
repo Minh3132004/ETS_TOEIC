@@ -1,5 +1,9 @@
 package com.etstoeic.service;
 
+import com.etstoeic.infrastructure.cache.StaticContentCacheService;
+import com.etstoeic.infrastructure.storage.MediaStorageService;
+import com.etstoeic.infrastructure.persistence.BulkPersistenceService;
+
 import com.etstoeic.common.AppException;
 import com.etstoeic.dto.AdminDtos.*;
 import com.etstoeic.dto.AuthDtos.UserDto;
@@ -131,7 +135,7 @@ public class AdminService {
     }
 
     @Transactional
-    public Question updateQuestion(Long questionId, UpdateQuestionRequest req) {
+    public AdminQuestionDto updateQuestion(Long questionId, UpdateQuestionRequest req) {
         Question q = questionRepository.findById(questionId)
                 .orElseThrow(() -> AppException.notFound("Không tìm thấy câu hỏi"));
         if (req.questionText() != null) q.setQuestionText(req.questionText());
@@ -144,7 +148,18 @@ public class AdminService {
         if (req.explanationVi() != null) q.setExplanationVi(req.explanationVi());
         Question saved = questionRepository.save(q);
         cacheService.evictTestCatalogCaches();
-        return saved;
+        return new AdminQuestionDto(
+                saved.getId(),
+                saved.getTestId(),
+                saved.getQuestionNumber(),
+                saved.getPartNumber(),
+                saved.getQuestionText(),
+                saved.getQuestionTextVi(),
+                saved.getOptions(),
+                saved.getOptionsVi(),
+                saved.getCorrectAnswer(),
+                saved.getExplanationVi()
+        );
     }
 
     @Transactional(readOnly = true)

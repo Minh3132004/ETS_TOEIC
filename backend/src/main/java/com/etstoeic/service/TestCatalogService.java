@@ -1,5 +1,8 @@
 package com.etstoeic.service;
 
+import com.etstoeic.infrastructure.cache.StaticContentCacheService;
+import com.etstoeic.infrastructure.storage.MediaStorageService;
+
 import com.etstoeic.common.AppException;
 import com.etstoeic.dto.ExamDtos.*;
 import com.etstoeic.entity.ExamAttempt;

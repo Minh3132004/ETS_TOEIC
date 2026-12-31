@@ -2,7 +2,7 @@ package com.etstoeic.controller;
 
 import com.etstoeic.common.ApiResponse;
 import com.etstoeic.config.SharedConfigLoader;
-import com.etstoeic.service.MediaStorageService;
+import com.etstoeic.infrastructure.storage.MediaStorageService;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

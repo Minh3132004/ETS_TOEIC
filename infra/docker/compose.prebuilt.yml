@@ -1,0 +1,19 @@
+# Fallback production overlay for VPS builds using CI prebuilt artifacts (prebuilt/app.jar & prebuilt/dist)
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.prebuilt.Dockerfile
+
+  caddy:
+    build:
+      context: .
+      dockerfile: infra/docker/frontend.prebuilt.Dockerfile
+    networks:
+      - ets_toeic_net
+      - edge_proxy_net
+
+networks:
+  edge_proxy_net:
+    external: true
+    name: ${EDGE_PROXY_NETWORK:-alumnect_default}

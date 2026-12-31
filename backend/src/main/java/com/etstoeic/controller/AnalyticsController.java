@@ -3,7 +3,7 @@ package com.etstoeic.controller;
 import com.etstoeic.common.ApiResponse;
 import com.etstoeic.dto.AnalyticsDtos.ActivityHeatmapDto;
 import com.etstoeic.dto.AnalyticsDtos.AnalyticsOverviewDto;
-import com.etstoeic.security.UserPrincipal;
+import com.etstoeic.infrastructure.security.UserPrincipal;
 import com.etstoeic.service.ActivityService;
 import com.etstoeic.service.AnalyticsService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

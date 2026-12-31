@@ -45,7 +45,7 @@ public class DataInitializer implements CommandLineRunner {
     private final String adminEmail;
     private final String adminPassword;
     private final String adminFullName;
-    private final Path sharedConfigDir;
+    private final Path seedsDir;
 
     public DataInitializer(
             UserRepository userRepository,
@@ -59,7 +59,7 @@ public class DataInitializer implements CommandLineRunner {
             @Value("${app.admin.email:admin@etstoeic.local}") String adminEmail,
             @Value("${app.admin.password:ChangeMeAdmin@2026!}") String adminPassword,
             @Value("${app.admin.full-name:ETS TOEIC Administrator}") String adminFullName,
-            @Value("${app.shared-config-dir:../shared/config}") String sharedConfigDir
+            @Value("${app.seeds-dir:seeds}") String seedsDir
     ) {
         this.userRepository = userRepository;
         this.commonVocabRepository = commonVocabRepository;
@@ -72,7 +72,11 @@ public class DataInitializer implements CommandLineRunner {
         this.adminEmail = adminEmail;
         this.adminPassword = adminPassword;
         this.adminFullName = adminFullName;
-        this.sharedConfigDir = Path.of(sharedConfigDir).toAbsolutePath().normalize();
+        Path resolved = Path.of(seedsDir).toAbsolutePath().normalize();
+        if (!Files.exists(resolved) && Files.exists(Path.of("backend/seeds"))) {
+            resolved = Path.of("backend/seeds").toAbsolutePath().normalize();
+        }
+        this.seedsDir = resolved;
     }
 
     @Override
@@ -99,7 +103,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedCommon1000() {
-        Path jsonFile = sharedConfigDir.resolve("toeic-1000-common.json");
+        Path jsonFile = seedsDir.resolve("toeic-1000-common.json");
         if (!Files.exists(jsonFile)) {
             log.warn("Common 1000 vocab file not found at {}", jsonFile);
             return;
@@ -166,7 +170,7 @@ public class DataInitializer implements CommandLineRunner {
         if (grammarLessonRepository.count() > 0) {
             return;
         }
-        Path jsonFile = sharedConfigDir.resolve("toeic-grammar-lessons.json");
+        Path jsonFile = seedsDir.resolve("toeic-grammar-lessons.json");
         if (!Files.exists(jsonFile)) {
             log.warn("Grammar lessons file not found at {}", jsonFile);
             return;
@@ -215,7 +219,7 @@ public class DataInitializer implements CommandLineRunner {
         if (existingCount > 0 && !topicVocabRepository.existsByCefrLevelIsNullOrCefrLevel("")) {
             return;
         }
-        Path jsonFile = sharedConfigDir.resolve("toeic-topic-vocab.json");
+        Path jsonFile = seedsDir.resolve("toeic-topic-vocab.json");
         if (!Files.exists(jsonFile)) {
             log.warn("Topic vocab file not found at {}", jsonFile);
             return;
@@ -256,7 +260,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedToeicGrammarRoadmap() {
-        Path jsonFile = sharedConfigDir.resolve("toeic-grammar-roadmap.json");
+        Path jsonFile = seedsDir.resolve("toeic-grammar-roadmap.json");
         if (!Files.exists(jsonFile)) {
             log.warn("TOEIC grammar roadmap file not found at {}", jsonFile);
             return;

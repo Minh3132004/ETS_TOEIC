@@ -18,8 +18,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@shared/*": ["../shared/config/*"]
+      "@contracts/*": ["../shared/contracts/*"]
     }
   },
-  "include": ["src", "../shared/config"]
+  "include": ["src", "../shared/contracts"]
 }

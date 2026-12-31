@@ -1,5 +1,8 @@
 package com.etstoeic.service;
 
+import com.etstoeic.infrastructure.cache.StaticContentCacheService;
+import com.etstoeic.infrastructure.persistence.BulkPersistenceService;
+
 import com.etstoeic.common.AppException;
 import com.etstoeic.dto.VocabDtos.*;
 import com.etstoeic.entity.CommonVocab;

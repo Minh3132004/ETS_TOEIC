@@ -1,0 +1,15 @@
+# Production overlay: pulls immutable GHCR images by Git SHA tag & attaches to shared edge proxy network
+services:
+  backend:
+    image: ${GHCR_BACKEND_IMAGE:-ghcr.io/minh3132004/ets-toeic-backend}:${IMAGE_TAG:-latest}
+
+  caddy:
+    image: ${GHCR_FRONTEND_IMAGE:-ghcr.io/minh3132004/ets-toeic-frontend}:${IMAGE_TAG:-latest}
+    networks:
+      - ets_toeic_net
+      - edge_proxy_net
+
+networks:
+  edge_proxy_net:
+    external: true
+    name: ${EDGE_PROXY_NETWORK:-alumnect_default}

@@ -2,10 +2,23 @@
 # Production profile overrides (SPRING_PROFILES_ACTIVE=prod)
 # - Disables Tomcat gzip so Caddy encodes directly with zstd (saves JVM CPU/RAM)
 # - Disables public Swagger/OpenAPI endpoints on production
+# - Emits Spring Boot 3.4 native structured JSON logs (with MDC requestId)
+# - Restricts Actuator exposure to health only
 # ==============================================================================
 server:
   compression:
     enabled: ${SERVER_COMPRESSION_ENABLED:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  structured:
+    format:
+      console: logstash
 
 springdoc:
   api-docs:

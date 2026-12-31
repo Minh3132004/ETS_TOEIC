@@ -1,6 +1,6 @@
-import toeicScoring from '@shared/toeic-scoring.json';
-import appConstants from '@shared/app-constants.json';
-import designTokens from '@shared/design-tokens.json';
+import toeicScoring from '@contracts/toeic-scoring.json';
+import appConstants from '@contracts/app-constants.json';
+import designTokens from '@contracts/design-tokens.json';
 
 export const SHARED_SCORING = toeicScoring;
 export const SHARED_CONSTANTS = appConstants;
