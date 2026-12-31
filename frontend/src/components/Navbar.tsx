@@ -41,8 +41,8 @@ export function Navbar() {
   const { data: userNotes = [] } = useQuery({
     queryKey: ['user-notes', user?.id || 'guest'],
     queryFn: () => api.getNotes(),
-    enabled: !isAuthPage,
-    staleTime: 20_000,
+    enabled: !isAuthPage && notesOpen,
+    staleTime: 5 * 60_000,
   });
 
   const items = NAV_ITEMS;

@@ -27,6 +27,8 @@ public class AttemptService {
     private final SharedConfigLoader sharedConfig;
     private final MediaStorageService mediaStorageService;
     private final ActivityService activityService;
+    private final StaticContentCacheService cacheService;
+    private final BulkPersistenceService bulkPersistenceService;
 
     public AttemptService(
             ExamAttemptRepository attemptRepository,
@@ -39,7 +41,9 @@ public class AttemptService {
             TestCatalogService catalogService,
             SharedConfigLoader sharedConfig,
             MediaStorageService mediaStorageService,
-            ActivityService activityService
+            ActivityService activityService,
+            StaticContentCacheService cacheService,
+            BulkPersistenceService bulkPersistenceService
     ) {
         this.attemptRepository = attemptRepository;
         this.answerRepository = answerRepository;
@@ -52,6 +56,8 @@ public class AttemptService {
         this.sharedConfig = sharedConfig;
         this.mediaStorageService = mediaStorageService;
         this.activityService = activityService;
+        this.cacheService = cacheService;
+        this.bulkPersistenceService = bulkPersistenceService;
     }
 
     @Transactional
@@ -268,12 +274,16 @@ public class AttemptService {
         Map<Integer, AttemptAnswer> answerMap = answerRepository.findByAttemptIdOrderByQuestionNumberAsc(attempt.getId())
                 .stream().collect(Collectors.toMap(AttemptAnswer::getQuestionNumber, Function.identity(), (a, b) -> b));
 
-        // Load vocab linked to this test and group by questionNumber (or group questionStart)
+        // Load vocab linked to this test and group by questionNumber (query saved status only for words in this test)
         List<VocabEntry> allVocab = vocabRepository.findByTestIdOrderByQuestionNumberAscIdAsc(test.getId());
-        Set<String> savedWords = userId != null
-                ? userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                        .map(uv -> uv.getWord().toLowerCase()).collect(Collectors.toSet())
-                : Set.of();
+        Set<String> savedWords = Set.of();
+        if (userId != null && !allVocab.isEmpty()) {
+            List<String> testWords = allVocab.stream()
+                    .map(v -> v.getWord().toLowerCase())
+                    .distinct()
+                    .toList();
+            savedWords = userVocabRepository.findLowerWordsByUserIdAndWordIn(userId, testWords);
+        }
 
         Map<Integer, List<VocabEntryDto>> vocabByQ = new HashMap<>();
         for (VocabEntry v : allVocab) {
@@ -321,7 +331,7 @@ public class AttemptService {
         if (userId != null) {
             attempts = attemptRepository.findByUserIdOrderByStartedAtDesc(userId);
         } else if (guestToken != null && !guestToken.isBlank()) {
-            attempts = attemptRepository.findByGuestTokenOrderByStartedAtDesc(guestToken);
+            attempts = attemptRepository.findByGuestTokenAndUserIdIsNullOrderByStartedAtDesc(guestToken.trim());
         } else {
             return List.of();
         }
@@ -337,36 +347,39 @@ public class AttemptService {
 
     private void upsertAnswers(ExamAttempt attempt, List<AnswerDraftItem> items) {
         if (items == null || items.isEmpty()) return;
-        Map<Integer, Question> qByNum = questionRepository.findByTestIdOrderByQuestionNumberAsc(attempt.getTestId())
-                .stream().collect(Collectors.toMap(Question::getQuestionNumber, Function.identity()));
-        Map<Integer, AttemptAnswer> existing = answerRepository.findByAttemptIdOrderByQuestionNumberAsc(attempt.getId())
-                .stream().collect(Collectors.toMap(AttemptAnswer::getQuestionNumber, Function.identity(), (a, b) -> b));
+        Map<Integer, Long> qIdByNum = cacheService.getQuestionNumberToIdMap(attempt.getTestId());
+        List<BulkPersistenceService.AnswerUpsertRow> rows = new ArrayList<>(items.size());
 
-        List<AttemptAnswer> batch = new ArrayList<>();
         for (AnswerDraftItem item : items) {
-            Question q = qByNum.get(item.questionNumber());
-            if (q == null) continue;
-            AttemptAnswer entity = existing.computeIfAbsent(item.questionNumber(), k -> {
-                AttemptAnswer n = new AttemptAnswer();
-                n.setAttemptId(attempt.getId());
-                n.setQuestionId(q.getId());
-                n.setQuestionNumber(k);
-                return n;
-            });
-            if (item.selectedAnswer() != null) {
+            if (item.questionNumber() == null) continue;
+            Long questionId = qIdByNum.get(item.questionNumber());
+            if (questionId == null) continue;
+
+            boolean updateSelected = item.selectedAnswer() != null;
+            String normalizedSelected = null;
+            if (updateSelected) {
                 String clean = item.selectedAnswer().trim().toUpperCase();
-                entity.setSelectedAnswer(clean.isEmpty() ? null : clean.substring(0, 1));
+                normalizedSelected = clean.isEmpty() ? null : clean.substring(0, 1);
             }
-            if (item.flagged() != null) {
-                entity.setFlagged(item.flagged());
+            boolean updateFlagged = item.flagged() != null;
+            boolean updateNote = item.note() != null;
+            if (!updateSelected && !updateFlagged && !updateNote) {
+                continue;
             }
-            if (item.note() != null) {
-                entity.setNote(item.note());
-            }
-            batch.add(entity);
+            rows.add(new BulkPersistenceService.AnswerUpsertRow(
+                    questionId,
+                    item.questionNumber(),
+                    updateSelected,
+                    normalizedSelected,
+                    updateFlagged,
+                    item.flagged(),
+                    updateNote,
+                    item.note()
+            ));
         }
-        if (!batch.isEmpty()) {
-            answerRepository.saveAll(batch);
+
+        if (!rows.isEmpty()) {
+            bulkPersistenceService.batchUpsertAttemptAnswers(attempt.getId(), rows);
         }
     }
 
@@ -377,8 +390,9 @@ public class AttemptService {
             if (!Objects.equals(attempt.getUserId(), userId)) {
                 throw AppException.forbidden("Bạn không có quyền truy cập bài làm này");
             }
-        } else if (attempt.getGuestToken() != null) {
-            if (userId == null && !Objects.equals(attempt.getGuestToken(), guestToken)) {
+        } else {
+            String normalizedGuest = guestToken != null ? guestToken.trim() : null;
+            if (attempt.getGuestToken() == null || !Objects.equals(attempt.getGuestToken(), normalizedGuest)) {
                 throw AppException.forbidden("Phiên làm bài khách không khớp");
             }
         }

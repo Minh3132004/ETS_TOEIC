@@ -895,6 +895,7 @@ export function Flashcard3D({
   const rightBadgeScale = useTransform(x, [24, 105], [0.9, 1]);
 
   const didDragRef = useRef(false);
+  const draggingRef = useRef(false);
   const exitingRef = useRef(false);
   const firstMountRef = useRef(true);
 
@@ -952,7 +953,7 @@ export function Flashcard3D({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduce || e.pointerType !== 'mouse') return;
+    if (reduce || e.pointerType !== 'mouse' || draggingRef.current || exitingRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
@@ -965,6 +966,12 @@ export function Flashcard3D({
     tiltYRaw.set(0);
   };
 
+  const handleDragStart = () => {
+    draggingRef.current = true;
+    tiltXRaw.set(0);
+    tiltYRaw.set(0);
+  };
+
   const handleDrag = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (Math.abs(info.offset.x) > 8) {
       didDragRef.current = true;
@@ -972,6 +979,7 @@ export function Flashcard3D({
   };
 
   const handleDragEnd = async (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    draggingRef.current = false;
     if (exitingRef.current) return;
     const offsetX = info.offset.x;
     const velocityX = info.velocity.x;
@@ -1104,6 +1112,7 @@ export function Flashcard3D({
         dragDirectionLock
         dragElastic={0.88}
         dragMomentum={false}
+        onDragStart={handleDragStart}
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
         style={{
@@ -1113,6 +1122,7 @@ export function Flashcard3D({
           scale: enterScale,
           y: enterY,
           touchAction: 'pan-y',
+          willChange: 'transform, opacity',
         }}
         className="perspective-1000 relative w-full min-h-[300px] sm:min-h-[340px] cursor-pointer select-none active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] rounded-2xl"
       >
@@ -1122,14 +1132,23 @@ export function Flashcard3D({
           className="w-full min-h-[300px] sm:min-h-[340px] preserve-3d"
         >
           <motion.div
+            key={cardKey ?? 'single-card'}
+            initial={{ rotateY: 0 }}
             animate={{ rotateY: flipped ? 180 : 0 }}
             transition={m.soft}
+            style={{ willChange: 'transform' }}
             className="relative w-full min-h-[300px] sm:min-h-[340px] preserve-3d"
           >
-            <div className="absolute inset-0 backface-hidden bg-white border border-[#e6e7eb] rounded-2xl shadow-[0_14px_34px_-22px_rgba(16,24,40,0.2)] p-5 sm:p-8 flex flex-col justify-between">
+            <div
+              style={{ transform: 'translateZ(0)' }}
+              className="absolute inset-0 backface-hidden bg-white border border-[#e6e7eb] rounded-2xl shadow-[0_14px_34px_-22px_rgba(16,24,40,0.2)] p-5 sm:p-8 flex flex-col justify-between"
+            >
               {front}
             </div>
-            <div className="absolute inset-0 backface-hidden rotate-y-180 bg-[#f8faff] border border-[#c7d7fe] rounded-2xl shadow-[0_14px_34px_-22px_rgba(24,73,169,0.22)] p-5 sm:p-8 flex flex-col justify-between overflow-y-auto overscroll-contain">
+            <div
+              style={{ transform: 'rotateY(180deg) translateZ(0)' }}
+              className="absolute inset-0 backface-hidden bg-[#f8faff] border border-[#c7d7fe] rounded-2xl shadow-[0_14px_34px_-22px_rgba(24,73,169,0.22)] p-5 sm:p-8 flex flex-col justify-between overflow-y-auto overscroll-contain"
+            >
               {back}
             </div>
           </motion.div>

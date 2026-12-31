@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { BookmarkCheck, BookmarkPlus, Lightbulb, Volume2 } from 'lucide-react';
 import { VocabEntryDto } from '@/types';
 import { api } from '@/api/client';
@@ -25,6 +26,7 @@ const CEFR_BADGE: Record<string, string> = {
 
 export function VocabCardTable({ items }: { items: VocabEntryDto[] }) {
   const { user } = useAuthStore();
+  const queryClient = useQueryClient();
   const pushToast = useToastStore((s) => s.push);
   const [savedSet, setSavedSet] = useState<Set<string>>(
     () => new Set(items.filter((i) => i.savedByUser).map((i) => i.word.toLowerCase()))
@@ -57,6 +59,10 @@ export function VocabCardTable({ items }: { items: VocabEntryDto[] }) {
         toeicTip: v.toeicTip,
       });
       setSavedSet((prev) => new Set(prev).add(v.word.toLowerCase()));
+      queryClient.invalidateQueries({ queryKey: ['vocab-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-notebook-page'] });
+      queryClient.invalidateQueries({ queryKey: ['vocab-due'] });
       pushToast(`Đã lưu "${v.word}" vào Sổ từ vựng`, 'success');
     } catch (e: any) {
       pushToast(e.message || 'Không thể lưu từ vựng', 'error');

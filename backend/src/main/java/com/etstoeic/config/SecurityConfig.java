@@ -1,5 +1,6 @@
 package com.etstoeic.config;
 
+import com.etstoeic.security.AuthRateLimitFilter;
 import com.etstoeic.security.JwtAuthFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -23,13 +24,16 @@ import java.util.List;
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
+    private final AuthRateLimitFilter authRateLimitFilter;
     private final JwtAuthFilter jwtAuthFilter;
     private final String allowedOrigins;
 
     public SecurityConfig(
+            AuthRateLimitFilter authRateLimitFilter,
             JwtAuthFilter jwtAuthFilter,
             @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:8088}") String allowedOrigins
     ) {
+        this.authRateLimitFilter = authRateLimitFilter;
         this.jwtAuthFilter = jwtAuthFilter;
         this.allowedOrigins = allowedOrigins;
     }
@@ -53,7 +57,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(authRateLimitFilter, JwtAuthFilter.class);
         return http.build();
     }
 

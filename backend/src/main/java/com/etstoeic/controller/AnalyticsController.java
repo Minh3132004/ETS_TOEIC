@@ -26,9 +26,6 @@ public class AnalyticsController {
             @AuthenticationPrincipal UserPrincipal user
     ) {
         Long userId = user != null ? user.id() : null;
-        if (userId != null) {
-            activityService.recordDailyCheckIn(userId);
-        }
         return ApiResponse.ok(analyticsService.getOverview(userId, guestToken));
     }
 
@@ -38,9 +35,6 @@ public class AnalyticsController {
             @AuthenticationPrincipal UserPrincipal user
     ) {
         Long userId = user != null ? user.id() : null;
-        if (userId != null) {
-            activityService.recordDailyCheckIn(userId);
-        }
         return ApiResponse.ok(activityService.getHeatmap(userId, year));
     }
 

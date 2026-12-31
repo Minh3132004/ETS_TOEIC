@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/api/client';
 import { GrammarLessonSummaryDto, GrammarQuizItem } from '@/types';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { MOTION } from '@/motion/tokens';
 import { PaginationBar } from '@/components/PaginationBar';
 import { PhationSelect } from '@/components/PhationSelect';
@@ -99,20 +100,27 @@ function GrammarCatalogView() {
     setSearchParams(sp, { replace: true });
   };
 
+  const debouncedQuery = useDebouncedValue(query, 300);
+
   const { data, isLoading } = useQuery({
-    queryKey: ['grammar-overview', category, cefr, query, uncompletedOnly],
-    queryFn: () =>
-      api.getGrammarLessons({
-        category: category || undefined,
-        cefr: cefr || undefined,
-        q: query.trim() || undefined,
-        uncompletedOnly: uncompletedOnly || undefined,
-      }),
+    queryKey: ['grammar-overview', category, cefr, debouncedQuery, uncompletedOnly],
+    queryFn: ({ signal }) =>
+      api.getGrammarLessons(
+        {
+          category: category || undefined,
+          cefr: cefr || undefined,
+          q: debouncedQuery.trim() || undefined,
+          uncompletedOnly: uncompletedOnly || undefined,
+        },
+        signal
+      ),
+    enabled: viewMode === 'all',
+    staleTime: 5 * 60_000,
   });
 
   useEffect(() => {
     setPage(1);
-  }, [category, cefr, query, uncompletedOnly, pageSize]);
+  }, [category, cefr, debouncedQuery, uncompletedOnly, pageSize]);
 
   const lessons = data?.lessons || [];
   const totalPages = Math.max(1, Math.ceil(lessons.length / pageSize));
@@ -540,6 +548,7 @@ function GrammarLessonDetailView({ slug }: { slug: string }) {
   const { data: lesson, isLoading, error } = useQuery({
     queryKey: ['grammar-lesson', slug],
     queryFn: () => api.getGrammarLesson(slug),
+    staleTime: 15 * 60_000,
   });
 
   useEffect(() => {

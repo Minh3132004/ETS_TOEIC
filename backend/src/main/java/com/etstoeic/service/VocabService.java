@@ -27,19 +27,25 @@ public class VocabService {
     private final CommonVocabRepository commonVocabRepository;
     private final UserCommonVocabProgressRepository commonProgressRepository;
     private final ActivityService activityService;
+    private final StaticContentCacheService cacheService;
+    private final BulkPersistenceService bulkPersistenceService;
 
     public VocabService(
             VocabEntryRepository vocabEntryRepository,
             UserVocabRepository userVocabRepository,
             CommonVocabRepository commonVocabRepository,
             UserCommonVocabProgressRepository commonProgressRepository,
-            ActivityService activityService
+            ActivityService activityService,
+            StaticContentCacheService cacheService,
+            BulkPersistenceService bulkPersistenceService
     ) {
         this.vocabEntryRepository = vocabEntryRepository;
         this.userVocabRepository = userVocabRepository;
         this.commonVocabRepository = commonVocabRepository;
         this.commonProgressRepository = commonProgressRepository;
         this.activityService = activityService;
+        this.cacheService = cacheService;
+        this.bulkPersistenceService = bulkPersistenceService;
     }
 
     @Transactional(readOnly = true)
@@ -58,14 +64,27 @@ public class VocabService {
         int safePart = part != null && part > 0 ? part : 0;
         int safeYear = year != null && year > 0 ? year : 0;
         long safeTestId = testId != null && testId > 0 ? testId : 0L;
-        Page<VocabEntry> res = vocabEntryRepository.searchDictionary(
-                safeQ, safeCefr, safePart, safeYear, safeTestId,
-                PageRequest.of(Math.max(0, page), Math.min(100, Math.max(1, size)))
-        );
-        Set<String> saved = userId != null
-                ? userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                        .map(uv -> uv.getWord().toLowerCase()).collect(Collectors.toSet())
-                : Set.of();
+        PageRequest pageable = PageRequest.of(Math.max(0, page), Math.min(100, Math.max(1, size)));
+
+        Page<VocabEntry> res;
+        if (safeTestId == 0 && safePart == 0 && safeYear > 0) {
+            res = vocabEntryRepository.searchDictionaryByYear(safeYear, safeQ, safeCefr, pageable);
+        } else if (safeTestId == 0 && safePart == 0) {
+            res = vocabEntryRepository.searchDictionaryCanonical(safeQ, safeCefr, pageable);
+        } else {
+            res = vocabEntryRepository.searchDictionary(safeQ, safeCefr, safePart, safeYear, safeTestId, pageable);
+        }
+
+        Set<String> saved;
+        if (userId != null && !res.isEmpty()) {
+            List<String> pageWords = res.getContent().stream()
+                    .map(v -> v.getWord().toLowerCase())
+                    .distinct()
+                    .toList();
+            saved = userVocabRepository.findLowerWordsByUserIdAndWordIn(userId, pageWords);
+        } else {
+            saved = Set.of();
+        }
         return res.map(v -> toEntryDto(v, saved.contains(v.getWord().toLowerCase())));
     }
 
@@ -75,9 +94,7 @@ public class VocabService {
         if (words.isEmpty()) {
             throw AppException.notFound("Không tìm thấy từ vựng cho bộ đề năm " + year);
         }
-        Set<String> existing = userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(uv -> uv.getWord().trim().toLowerCase())
-                .collect(Collectors.toSet());
+        Set<String> existing = new HashSet<>(userVocabRepository.findLowerWordsByUserId(userId));
 
         List<UserVocab> toSave = new ArrayList<>();
         for (VocabEntry v : words) {
@@ -102,24 +119,16 @@ public class VocabService {
             toSave.add(uv);
             existing.add(key);
         }
-        if (!toSave.isEmpty()) {
-            userVocabRepository.saveAll(toSave);
-        }
-        return toSave.size();
+        return bulkPersistenceService.batchInsertUserVocab(toSave);
     }
 
     @Transactional(readOnly = true)
     public CommonVocabOverviewDto getCommon1000(Integer unit, String q, String pos, String letter, Boolean unlearnedOnly, Long userId) {
-        List<CommonVocab> all = commonVocabRepository.findAllByOrderByRankOrderAsc();
+        List<CommonVocab> all = cacheService.getCommonVocab1000();
 
         Set<Long> masteredIds = userId != null
                 ? commonProgressRepository.findByUserIdAndMasteredTrue(userId).stream()
                         .map(UserCommonVocabProgress::getCommonVocabId).collect(Collectors.toSet())
-                : Set.of();
-
-        Set<String> savedWords = userId != null
-                ? userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                        .map(uv -> uv.getWord().toLowerCase()).collect(Collectors.toSet())
                 : Set.of();
 
         // Build 20 unit summaries
@@ -142,7 +151,7 @@ public class VocabService {
         String posLow = pos != null ? pos.trim().toLowerCase() : "";
         String letterUp = letter != null ? letter.trim().toUpperCase() : "";
 
-        List<CommonVocabItemDto> items = all.stream()
+        List<CommonVocab> filtered = all.stream()
                 .filter(c -> unit == null || unit <= 0 || c.getUnitNumber().equals(unit))
                 .filter(c -> qLow.isEmpty()
                         || c.getWord().toLowerCase().contains(qLow)
@@ -152,6 +161,16 @@ public class VocabService {
                 .filter(c -> letterUp.isEmpty()
                         || c.getWord().toUpperCase().startsWith(letterUp))
                 .filter(c -> unlearnedOnly == null || !unlearnedOnly || !masteredIds.contains(c.getId()))
+                .toList();
+
+        Set<String> savedWords = Set.of();
+        if (userId != null && !filtered.isEmpty()) {
+            List<String> lookup = filtered.stream().map(c -> c.getWord().toLowerCase()).distinct().toList();
+            savedWords = userVocabRepository.findLowerWordsByUserIdAndWordIn(userId, lookup);
+        }
+        final Set<String> savedSet = savedWords;
+
+        List<CommonVocabItemDto> items = filtered.stream()
                 .map(c -> new CommonVocabItemDto(
                         c.getId(),
                         c.getRankOrder(),
@@ -161,7 +180,7 @@ public class VocabService {
                         c.getIpa(),
                         c.getMeaningVi(),
                         masteredIds.contains(c.getId()),
-                        savedWords.contains(c.getWord().toLowerCase())
+                        savedSet.contains(c.getWord().toLowerCase())
                 ))
                 .toList();
 
@@ -196,8 +215,7 @@ public class VocabService {
         if (words.isEmpty()) {
             throw AppException.notFound("Không tìm thấy Bài " + unit);
         }
-        Set<String> existing = userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(uv -> uv.getWord().toLowerCase()).collect(Collectors.toSet());
+        Set<String> existing = new HashSet<>(userVocabRepository.findLowerWordsByUserId(userId));
 
         List<UserVocab> toSave = new ArrayList<>();
         for (CommonVocab cw : words) {
@@ -213,10 +231,7 @@ public class VocabService {
             toSave.add(uv);
             existing.add(cw.getWord().toLowerCase());
         }
-        if (!toSave.isEmpty()) {
-            userVocabRepository.saveAll(toSave);
-        }
-        return toSave.size();
+        return bulkPersistenceService.batchInsertUserVocab(toSave);
     }
 
     @Transactional(readOnly = true)
@@ -226,18 +241,34 @@ public class VocabService {
     }
 
     @Transactional(readOnly = true)
+    public Page<UserVocabDto> listNotebookPage(Long userId, int page, int size) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.max(1, Math.min(size, 100));
+        return userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId, PageRequest.of(safePage, safeSize))
+                .map(VocabService::toUserVocabDto);
+    }
+
+    @Transactional(readOnly = true)
     public List<UserVocabDto> listDueFlashcards(Long userId) {
-        return userVocabRepository.findByUserIdAndNextReviewAtLessThanEqualOrderByNextReviewAtAsc(userId, Instant.now())
+        return listDueFlashcards(userId, 80);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserVocabDto> listDueFlashcards(Long userId, int limit) {
+        int safeLimit = Math.max(1, Math.min(limit, 500));
+        return userVocabRepository.findByUserIdAndNextReviewAtLessThanEqualOrderByNextReviewAtAsc(
+                        userId, Instant.now(), PageRequest.of(0, safeLimit)
+                )
                 .stream().map(VocabService::toUserVocabDto).toList();
     }
 
     @Transactional(readOnly = true)
     public VocabStatsDto getStats(Long userId) {
-        List<UserVocab> all = userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId);
         Instant now = Instant.now();
-        long due = all.stream().filter(u -> !u.getNextReviewAt().isAfter(now)).count();
-        long mastered = all.stream().filter(u -> u.getRepetitions() >= 3 && u.getIntervalDays() >= 14).count();
-        return new VocabStatsDto(all.size(), due, mastered, vocabEntryRepository.count());
+        long total = userVocabRepository.countByUserId(userId);
+        long due = userVocabRepository.countByUserIdAndNextReviewAtLessThanEqual(userId, now);
+        long mastered = userVocabRepository.countByUserIdAndRepetitionsGreaterThanEqualAndIntervalDaysGreaterThanEqual(userId, 3, 14);
+        return new VocabStatsDto(total, due, mastered, cacheService.getVocabEntryTotalCount());
     }
 
     @Transactional

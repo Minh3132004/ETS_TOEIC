@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/api/client';
 import { CommonVocabItemDto } from '@/types';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { speakWord } from '@/components/VocabCardTable';
@@ -89,15 +90,21 @@ export function CommonVocab1000Panel() {
   const [quizScore, setQuizScore] = useState(0);
   const [quizWrong, setQuizWrong] = useState<CommonVocabItemDto[]>([]);
 
+  const debouncedSearch = useDebouncedValue(search, 300);
+
   const { data, isLoading } = useQuery({
-    queryKey: ['common-1000', selectedUnit, search, posFilter, unlearnedOnly],
-    queryFn: () =>
-      api.getCommon1000({
-        unit: selectedUnit > 0 ? selectedUnit : undefined,
-        q: search || undefined,
-        pos: posFilter || undefined,
-        unlearnedOnly: user && unlearnedOnly ? true : undefined,
-      }),
+    queryKey: ['common-1000', selectedUnit, debouncedSearch, posFilter, unlearnedOnly],
+    queryFn: ({ signal }) =>
+      api.getCommon1000(
+        {
+          unit: selectedUnit > 0 ? selectedUnit : undefined,
+          q: debouncedSearch || undefined,
+          pos: posFilter || undefined,
+          unlearnedOnly: user && unlearnedOnly ? true : undefined,
+        },
+        signal
+      ),
+    staleTime: 5 * 60_000,
   });
 
   const items = useMemo(() => {
@@ -136,12 +143,20 @@ export function CommonVocab1000Panel() {
       });
       return;
     }
-    try {
-      await api.toggleCommonMastered(item.id);
-      queryClient.invalidateQueries({ queryKey: ['common-1000'] });
-    } catch (e: any) {
-      pushToast(e.message || 'Không thể cập nhật tiến độ', 'error');
+    const qKey = ['common-1000', selectedUnit, debouncedSearch, posFilter, unlearnedOnly] as const;
+    const prev = queryClient.getQueryData<typeof data>(qKey);
+    const nextMastered = !item.mastered;
+    if (prev) {
+      queryClient.setQueryData(qKey, {
+        ...prev,
+        masteredCount: Math.max(0, prev.masteredCount + (nextMastered ? 1 : -1)),
+        items: prev.items.map((it) => (it.id === item.id ? { ...it, mastered: nextMastered } : it)),
+      });
     }
+    api.toggleCommonMastered(item.id).catch((e: any) => {
+      if (prev) queryClient.setQueryData(qKey, prev);
+      pushToast(e?.message || 'Không thể cập nhật tiến độ', 'error');
+    });
   };
 
   const handleSaveSingleToSm2 = async (item: CommonVocabItemDto) => {
@@ -193,7 +208,7 @@ export function CommonVocab1000Panel() {
 
   useEffect(() => {
     setListPage(1);
-  }, [selectedUnit, search, posFilter, unlearnedOnly, listPageSize]);
+  }, [selectedUnit, debouncedSearch, posFilter, unlearnedOnly, listPageSize]);
 
   const startQuiz = (sourcePool?: CommonVocabItemDto[]) => {
     const pool = sourcePool && sourcePool.length >= 4 ? sourcePool : items;

@@ -22,6 +22,7 @@ public class EmailService {
     private final String password;
     private final String fromAddress;
     private final String fromName;
+    private final JavaMailSenderImpl mailSender;
 
     public EmailService(
             @Value("${app.mail.host:}") String host,
@@ -37,6 +38,32 @@ public class EmailService {
         this.password = password != null ? password.trim() : "";
         this.fromAddress = (fromAddress != null && !fromAddress.isBlank()) ? fromAddress.trim() : this.username;
         this.fromName = (fromName != null && !fromName.isBlank()) ? fromName.trim() : "TOEIC";
+        this.mailSender = buildMailSender();
+    }
+
+    private JavaMailSenderImpl buildMailSender() {
+        if (!isConfigured()) {
+            return null;
+        }
+        JavaMailSenderImpl sender = new JavaMailSenderImpl();
+        sender.setHost(host);
+        sender.setPort(port);
+        sender.setUsername(username);
+        sender.setPassword(password);
+        sender.setDefaultEncoding("UTF-8");
+
+        Properties props = sender.getJavaMailProperties();
+        props.put("mail.transport.protocol", "smtp");
+        props.put("mail.smtp.auth", "true");
+        if (port == 465) {
+            props.put("mail.smtp.ssl.enable", "true");
+        } else {
+            props.put("mail.smtp.starttls.enable", "true");
+        }
+        props.put("mail.smtp.connectiontimeout", "10000");
+        props.put("mail.smtp.timeout", "10000");
+        props.put("mail.smtp.writetimeout", "10000");
+        return sender;
     }
 
     public boolean isConfigured() {
@@ -44,7 +71,7 @@ public class EmailService {
     }
 
     public void sendPasswordResetOtp(String toEmail, String fullName, String otpCode) {
-        if (!isConfigured()) {
+        if (mailSender == null) {
             log.warn("Password reset requested for {} but SMTP is not configured (MAIL_HOST / MAIL_USERNAME / MAIL_PASSWORD).", toEmail);
             throw AppException.serviceUnavailable(
                     "Hệ thống chưa cấu hình máy chủ gửi email (SMTP). Vui lòng cấu hình MAIL_HOST, MAIL_USERNAME và MAIL_PASSWORD trong tệp .env của máy chủ."
@@ -52,26 +79,7 @@ public class EmailService {
         }
 
         try {
-            JavaMailSenderImpl sender = new JavaMailSenderImpl();
-            sender.setHost(host);
-            sender.setPort(port);
-            sender.setUsername(username);
-            sender.setPassword(password);
-            sender.setDefaultEncoding("UTF-8");
-
-            Properties props = sender.getJavaMailProperties();
-            props.put("mail.transport.protocol", "smtp");
-            props.put("mail.smtp.auth", "true");
-            if (port == 465) {
-                props.put("mail.smtp.ssl.enable", "true");
-            } else {
-                props.put("mail.smtp.starttls.enable", "true");
-            }
-            props.put("mail.smtp.connectiontimeout", "10000");
-            props.put("mail.smtp.timeout", "10000");
-            props.put("mail.smtp.writetimeout", "10000");
-
-            MimeMessage message = sender.createMimeMessage();
+            MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
             helper.setFrom(fromAddress, fromName);
             helper.setTo(toEmail);
@@ -95,7 +103,7 @@ public class EmailService {
                 """.formatted(safeName, otpCode);
 
             helper.setText(html, true);
-            sender.send(message);
+            mailSender.send(message);
             log.info("Sent password reset OTP email to {}", toEmail);
         } catch (AppException ex) {
             throw ex;

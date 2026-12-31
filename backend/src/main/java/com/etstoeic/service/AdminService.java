@@ -10,6 +10,8 @@ import com.etstoeic.entity.User;
 import com.etstoeic.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
@@ -24,6 +26,8 @@ public class AdminService {
     private final ExamAttemptRepository attemptRepository;
     private final DictationSegmentRepository dictationSegmentRepository;
     private final MediaStorageService mediaStorageService;
+    private final StaticContentCacheService cacheService;
+    private final BulkPersistenceService bulkPersistenceService;
 
     public AdminService(
             UserRepository userRepository,
@@ -32,7 +36,9 @@ public class AdminService {
             VocabEntryRepository vocabRepository,
             ExamAttemptRepository attemptRepository,
             DictationSegmentRepository dictationSegmentRepository,
-            MediaStorageService mediaStorageService
+            MediaStorageService mediaStorageService,
+            StaticContentCacheService cacheService,
+            BulkPersistenceService bulkPersistenceService
     ) {
         this.userRepository = userRepository;
         this.testRepository = testRepository;
@@ -41,6 +47,8 @@ public class AdminService {
         this.attemptRepository = attemptRepository;
         this.dictationSegmentRepository = dictationSegmentRepository;
         this.mediaStorageService = mediaStorageService;
+        this.cacheService = cacheService;
+        this.bulkPersistenceService = bulkPersistenceService;
     }
 
     @Transactional(readOnly = true)
@@ -87,10 +95,21 @@ public class AdminService {
     public TestSummaryDto updateTest(Long testId, UpdateTestRequest req) {
         ExamTest test = testRepository.findById(testId)
                 .orElseThrow(() -> AppException.notFound("Không tìm thấy bộ đề"));
+        boolean publishedChanged = req.published() != null && req.published() != test.isPublished();
         if (req.title() != null && !req.title().isBlank()) test.setTitle(req.title().trim());
         if (req.durationMinutes() != null && req.durationMinutes() > 0) test.setDurationMinutes(req.durationMinutes());
         if (req.published() != null) test.setPublished(req.published());
-        return TestCatalogService.toSummary(testRepository.save(test), List.of(), mediaStorageService);
+        ExamTest saved = testRepository.save(test);
+        cacheService.evictTestCatalogCaches();
+        if (publishedChanged && TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    bulkPersistenceService.refreshVocabMaterializedViews();
+                }
+            });
+        }
+        return TestCatalogService.toSummary(saved, List.of(), mediaStorageService);
     }
 
     @Transactional
@@ -106,7 +125,9 @@ public class AdminService {
             test.setAudioFullUrl(publicUrl);
         }
         test.setHasAudio(true);
-        return TestCatalogService.toSummary(testRepository.save(test), List.of(), mediaStorageService);
+        ExamTest saved = testRepository.save(test);
+        cacheService.evictTestCatalogCaches();
+        return TestCatalogService.toSummary(saved, List.of(), mediaStorageService);
     }
 
     @Transactional
@@ -121,7 +142,9 @@ public class AdminService {
             q.setCorrectAnswer(req.correctAnswer().toUpperCase());
         }
         if (req.explanationVi() != null) q.setExplanationVi(req.explanationVi());
-        return questionRepository.save(q);
+        Question saved = questionRepository.save(q);
+        cacheService.evictTestCatalogCaches();
+        return saved;
     }
 
     @Transactional(readOnly = true)

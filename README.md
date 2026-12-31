@@ -8,17 +8,13 @@ Hệ thống luyện thi ETS TOEIC toàn diện (85 đề ETS 2019–2027 · 17,
 
 ```text
 ETS_TOEIC/
-├── shared/config/               # Single Source of Truth (dùng chung cho BE, FE, Ingestion)
+├── shared/config/               # Single Source of Truth (dùng chung cho BE & FE)
 │   ├── toeic-scoring.json       # Bảng quy đổi điểm chuẩn ETS 990 + cấu trúc Part 1–7
-│   ├── app-constants.json       # Roles, Exam modes, SM-2 ratings, highlight colors, years
+│   ├── app-constants.json       # Roles, Exam modes, highlight colors, years
 │   └── design-tokens.json       # Brand palette & Phation Standard v1.0 motion tokens
 ├── backend/                     # Java 21 + Spring Boot 3.4 + Spring Security JWT + JPA + Flyway
 ├── frontend/                    # React 19 + TypeScript + Vite + Tailwind CSS v4 + Motion (Phation)
-├── ingestion/                   # Pipeline bóc tách PDF/WebP/Audio & nạp PostgreSQL tự động
-│   ├── download_drive.py        # Tải đề từ Google Drive
-│   ├── parse_toeic_pdfs.py      # Bóc tách 200 câu, ảnh WebP, dịch song ngữ, giải thích & từ vựng
-│   └── seed_postgres.py         # Nạp idempotent vào PostgreSQL qua biến môi trường
-├── deploy/ets-toeic.caddy       # File cấu hình Caddy gắn vào VPS (dễ đổi sang domain riêng)
+├── deploy/                      # Cấu hình Caddy host & script backup PostgreSQL lên R2
 ├── Caddyfile                    # Caddy reverse proxy (/api/* -> Spring Boot, /media/* -> MP3/WebP, /* -> SPA)
 ├── docker-compose.yml           # Triển khai độc lập (PostgreSQL 16 + Backend + Caddy/Frontend)
 ├── docker-compose.prod.yml      # Override gắn mạng Caddy dùng chung trên VPS
@@ -57,12 +53,7 @@ ETS_TOEIC/
    ```bash
    docker compose up -d --build
    ```
-3. Nạp dữ liệu đề thi đã parse vào PostgreSQL (đọc cấu hình từ `.env`):
-   ```bash
-   python ingestion/parse_toeic_pdfs.py
-   python ingestion/seed_postgres.py
-   ```
-4. Mở trình duyệt tại `http://localhost:8088` (hoặc domain cấu hình trong `APP_DOMAIN`).
+3. Mở trình duyệt tại `http://localhost:8088` (hoặc domain cấu hình trong `APP_DOMAIN`).
 
 ---
 

@@ -6,6 +6,7 @@ import com.etstoeic.entity.TopicVocab;
 import com.etstoeic.entity.UserTopicVocabProgress;
 import com.etstoeic.entity.UserVocab;
 import com.etstoeic.repository.TopicVocabRepository;
+import com.etstoeic.repository.TopicVocabRepository.TopicVocabMetaRow;
 import com.etstoeic.repository.UserTopicVocabProgressRepository;
 import com.etstoeic.repository.UserVocabRepository;
 import org.springframework.stereotype.Service;
@@ -21,17 +22,23 @@ public class TopicVocabService {
     private final UserTopicVocabProgressRepository progressRepository;
     private final UserVocabRepository userVocabRepository;
     private final ActivityService activityService;
+    private final StaticContentCacheService cacheService;
+    private final BulkPersistenceService bulkPersistenceService;
 
     public TopicVocabService(
             TopicVocabRepository topicVocabRepository,
             UserTopicVocabProgressRepository progressRepository,
             UserVocabRepository userVocabRepository,
-            ActivityService activityService
+            ActivityService activityService,
+            StaticContentCacheService cacheService,
+            BulkPersistenceService bulkPersistenceService
     ) {
         this.topicVocabRepository = topicVocabRepository;
         this.progressRepository = progressRepository;
         this.userVocabRepository = userVocabRepository;
         this.activityService = activityService;
+        this.cacheService = cacheService;
+        this.bulkPersistenceService = bulkPersistenceService;
     }
 
     @Transactional(readOnly = true)
@@ -41,10 +48,11 @@ public class TopicVocabService {
             String cefr,
             String q,
             Boolean unlearnedOnly,
+            boolean includeItems,
             Long userId,
             String guestToken
     ) {
-        List<TopicVocab> all = topicVocabRepository.findAllByOrderByTopicOrderAscSortOrderAsc();
+        List<TopicVocabMetaRow> metaRows = cacheService.getTopicVocabMeta();
 
         Set<Long> masteredIds = Set.of();
         if (userId != null) {
@@ -58,30 +66,28 @@ public class TopicVocabService {
         }
         final Set<Long> masteredSet = masteredIds;
 
-        Set<String> savedWords = userId != null
-                ? userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                        .map(uv -> uv.getWord().toLowerCase())
-                        .collect(Collectors.toSet())
-                : Set.of();
-
-        // Build 25 topic summaries in canonical order
-        Map<String, List<TopicVocab>> byTopic = new LinkedHashMap<>();
-        for (TopicVocab tv : all) {
-            byTopic.computeIfAbsent(tv.getTopicId(), k -> new ArrayList<>()).add(tv);
+        // Build 25 topic summaries in canonical order from lightweight cached projection (zero examples_json load)
+        Map<String, List<TopicVocabMetaRow>> byTopic = new LinkedHashMap<>();
+        for (TopicVocabMetaRow tv : metaRows) {
+            byTopic.computeIfAbsent(tv.topicId(), k -> new ArrayList<>()).add(tv);
         }
 
         List<TopicSummaryDto> topics = new ArrayList<>(byTopic.size());
-        for (List<TopicVocab> group : byTopic.values()) {
-            TopicVocab first = group.get(0);
-            long mCount = group.stream().filter(c -> masteredSet.contains(c.getId())).count();
+        for (List<TopicVocabMetaRow> group : byTopic.values()) {
+            TopicVocabMetaRow first = group.get(0);
+            long mCount = group.stream().filter(c -> masteredSet.contains(c.id())).count();
             topics.add(new TopicSummaryDto(
-                    first.getTopicId(),
-                    first.getTopicOrder(),
-                    first.getTopicTitleVi(),
-                    first.getTopicTitleEn(),
+                    first.topicId(),
+                    first.topicOrder(),
+                    first.topicTitleVi(),
+                    first.topicTitleEn(),
                     group.size(),
                     mCount
             ));
+        }
+
+        if (!includeItems) {
+            return new TopicVocabOverviewDto(metaRows.size(), masteredSet.size(), topics, List.of());
         }
 
         String topicNorm = topicId != null ? topicId.trim().toLowerCase() : "";
@@ -89,8 +95,11 @@ public class TopicVocabService {
         String cefrNorm = cefr != null ? cefr.trim().toUpperCase() : "";
         String qNorm = q != null ? q.trim().toLowerCase() : "";
 
-        List<TopicVocabItemDto> items = all.stream()
-                .filter(c -> topicNorm.isEmpty() || c.getTopicId().equalsIgnoreCase(topicNorm))
+        List<TopicVocab> source = topicNorm.isEmpty()
+                ? cacheService.getAllTopicVocab()
+                : cacheService.getTopicVocabByTopic(topicNorm);
+
+        List<TopicVocab> filteredEntities = source.stream()
                 .filter(c -> bandNorm.isEmpty() || c.getTargetBand().equalsIgnoreCase(bandNorm))
                 .filter(c -> cefrNorm.isEmpty() || (c.getCefrLevel() != null && c.getCefrLevel().equalsIgnoreCase(cefrNorm)))
                 .filter(c -> {
@@ -100,6 +109,19 @@ public class TopicVocabService {
                             || (c.getMnemonicTip() != null && c.getMnemonicTip().toLowerCase().contains(qNorm));
                 })
                 .filter(c -> unlearnedOnly == null || !unlearnedOnly || !masteredSet.contains(c.getId()))
+                .toList();
+
+        Set<String> savedWords = Set.of();
+        if (userId != null && !filteredEntities.isEmpty()) {
+            List<String> lookupWords = filteredEntities.stream()
+                    .map(c -> c.getWord().toLowerCase())
+                    .distinct()
+                    .toList();
+            savedWords = userVocabRepository.findLowerWordsByUserIdAndWordIn(userId, lookupWords);
+        }
+        final Set<String> savedSet = savedWords;
+
+        List<TopicVocabItemDto> items = filteredEntities.stream()
                 .map(c -> new TopicVocabItemDto(
                         c.getId(),
                         c.getSourceId(),
@@ -117,11 +139,11 @@ public class TopicVocabService {
                         c.getMnemonicTip(),
                         c.getParaphrasePair(),
                         masteredSet.contains(c.getId()),
-                        savedWords.contains(c.getWord().toLowerCase())
+                        savedSet.contains(c.getWord().toLowerCase())
                 ))
                 .toList();
 
-        return new TopicVocabOverviewDto(all.size(), masteredSet.size(), topics, items);
+        return new TopicVocabOverviewDto(metaRows.size(), masteredSet.size(), topics, items);
     }
 
     @Transactional
@@ -158,15 +180,12 @@ public class TopicVocabService {
         if (userId == null) {
             throw AppException.unauthorized("Vui lòng đăng nhập để lưu bộ từ vào Sổ từ vựng");
         }
-        List<TopicVocab> words = topicVocabRepository.findAllByOrderByTopicOrderAscSortOrderAsc().stream()
-                .filter(tv -> tv.getTopicId().equalsIgnoreCase(topicId))
-                .toList();
+        String norm = topicId != null ? topicId.trim().toLowerCase() : "";
+        List<TopicVocab> words = cacheService.getTopicVocabByTopic(norm);
         if (words.isEmpty()) {
             throw AppException.notFound("Không tìm thấy chủ đề từ vựng");
         }
-        Set<String> existing = userVocabRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(uv -> uv.getWord().toLowerCase())
-                .collect(Collectors.toSet());
+        Set<String> existing = new HashSet<>(userVocabRepository.findLowerWordsByUserId(userId));
 
         List<UserVocab> toSave = new ArrayList<>();
         for (TopicVocab tv : words) {
@@ -191,9 +210,6 @@ public class TopicVocabService {
             toSave.add(uv);
             existing.add(key);
         }
-        if (!toSave.isEmpty()) {
-            userVocabRepository.saveAll(toSave);
-        }
-        return toSave.size();
+        return bulkPersistenceService.batchInsertUserVocab(toSave);
     }
 }

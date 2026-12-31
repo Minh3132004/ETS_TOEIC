@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   Clock,
@@ -28,6 +28,7 @@ import { useToastStore } from '@/store/useToastStore';
 export function TestsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const reduce = useReducedMotion();
   const pushToast = useToastStore((s) => s.push);
 
@@ -120,6 +121,8 @@ export function TestsPage() {
         selectedParts: mode === 'FULL_TEST' ? [1, 2, 3, 4, 5, 6, 7] : selectedParts,
         timeLimitSeconds: unlimited ? 0 : parsedMinutes * 60,
       });
+      // Seed React Query cache so ExamPage renders 200 questions immediately (0ms, zero duplicate fetch)
+      queryClient.setQueryData(['attempt-session', session.attemptId], session);
       setSelectedTest(null);
       navigate(`/exam/${session.attemptId}`);
     } catch (e: any) {

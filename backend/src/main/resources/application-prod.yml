@@ -1,0 +1,14 @@
+# ==============================================================================
+# Production profile overrides (SPRING_PROFILES_ACTIVE=prod)
+# - Disables Tomcat gzip so Caddy encodes directly with zstd (saves JVM CPU/RAM)
+# - Disables public Swagger/OpenAPI endpoints on production
+# ==============================================================================
+server:
+  compression:
+    enabled: ${SERVER_COMPRESSION_ENABLED:false}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}

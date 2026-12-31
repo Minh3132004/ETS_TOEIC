@@ -57,7 +57,7 @@ public class AnalyticsService {
             savedVocab = userVocabRepository.countByUserId(userId);
             dueVocab = userVocabRepository.countByUserIdAndNextReviewAtLessThanEqual(userId, Instant.now());
         } else if (guestToken != null && !guestToken.isBlank()) {
-            submitted = attemptRepository.findByGuestTokenAndStatusOrderBySubmittedAtAsc(guestToken, "SUBMITTED");
+            submitted = attemptRepository.findByGuestTokenAndUserIdIsNullAndStatusOrderBySubmittedAtAsc(guestToken.trim(), "SUBMITTED");
         } else {
             submitted = List.of();
         }

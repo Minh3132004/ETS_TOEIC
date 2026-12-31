@@ -98,62 +98,51 @@ public class DictationService {
     private final ExamTestRepository testRepository;
     private final DictationSegmentRepository segmentRepository;
     private final UserDictationProgressRepository progressRepository;
-    private final QuestionRepository questionRepository;
-    private final QuestionGroupRepository groupRepository;
-    private final MediaStorageService mediaStorageService;
     private final ActivityService activityService;
+    private final StaticContentCacheService cacheService;
 
     public DictationService(
             ExamTestRepository testRepository,
             DictationSegmentRepository segmentRepository,
             UserDictationProgressRepository progressRepository,
-            QuestionRepository questionRepository,
-            QuestionGroupRepository groupRepository,
-            MediaStorageService mediaStorageService,
-            ActivityService activityService
+            ActivityService activityService,
+            StaticContentCacheService cacheService
     ) {
         this.testRepository = testRepository;
         this.segmentRepository = segmentRepository;
         this.progressRepository = progressRepository;
-        this.questionRepository = questionRepository;
-        this.groupRepository = groupRepository;
-        this.mediaStorageService = mediaStorageService;
         this.activityService = activityService;
+        this.cacheService = cacheService;
     }
 
     @Transactional(readOnly = true)
     public List<DictationTestSummaryDto> listDictationTests(Integer year, Long userId, String guestToken) {
-        List<ExamTest> tests = (year != null)
-                ? testRepository.findAllByYearAndPublishedTrueOrderByTestNumberAsc(year)
-                : testRepository.findAllByPublishedTrueOrderByYearDescTestNumberAsc();
+        List<ExamTest> tests = cacheService.getPublishedTests(year);
 
         List<ExamTest> dictationTests = tests.stream()
                 .filter(t -> t.isHasDictation() && t.getDictationSegmentCount() != null && t.getDictationSegmentCount() > 0)
                 .toList();
 
-        // Build per-test completion counts efficiently if user/guest has completed segments
+        // Build per-test completion counts via single SQL GROUP BY (zero entity hydration)
         Map<Long, Integer> fillDoneByTest = new HashMap<>();
         Map<Long, Integer> fullDoneByTest = new HashMap<>();
 
-        List<UserDictationProgress> completedList = List.of();
+        List<Object[]> groupedCounts = List.of();
         if (userId != null) {
-            completedList = progressRepository.findByUserIdAndCompletedTrue(userId);
+            groupedCounts = progressRepository.countCompletedByUserGrouped(userId);
         } else if (guestToken != null && !guestToken.isBlank()) {
-            completedList = progressRepository.findByGuestTokenAndUserIdIsNullAndCompletedTrue(guestToken.trim());
+            groupedCounts = progressRepository.countCompletedByGuestGrouped(guestToken.trim());
         }
 
-        if (!completedList.isEmpty()) {
-            Set<Long> segIds = completedList.stream().map(UserDictationProgress::getSegmentId).collect(Collectors.toSet());
-            Map<Long, Long> segToTest = segmentRepository.findAllById(segIds).stream()
-                    .collect(Collectors.toMap(DictationSegment::getId, DictationSegment::getTestId));
-            for (UserDictationProgress p : completedList) {
-                Long tid = segToTest.get(p.getSegmentId());
-                if (tid == null) continue;
-                if ("FULL_TYPING".equalsIgnoreCase(p.getMode())) {
-                    fullDoneByTest.merge(tid, 1, Integer::sum);
-                } else {
-                    fillDoneByTest.merge(tid, 1, Integer::sum);
-                }
+        for (Object[] row : groupedCounts) {
+            Long tid = (Long) row[0];
+            String mode = (String) row[1];
+            int cnt = ((Number) row[2]).intValue();
+            if (tid == null) continue;
+            if ("FULL_TYPING".equalsIgnoreCase(mode)) {
+                fullDoneByTest.merge(tid, cnt, Integer::sum);
+            } else {
+                fillDoneByTest.merge(tid, cnt, Integer::sum);
             }
         }
 
@@ -172,37 +161,18 @@ public class DictationService {
     @Transactional(readOnly = true)
     public DictationTestDetailDto getTestDictation(String slugOrId, Integer partNumber, Long userId, String guestToken) {
         ExamTest test = resolveTest(slugOrId);
+        Integer safePart = (partNumber != null && partNumber >= 1 && partNumber <= 4) ? partNumber : null;
 
-        List<DictationSegment> allSegments = segmentRepository
-                .findByTestIdOrderByPartNumberAscQuestionStartAscSegmentIndexAsc(test.getId());
+        Map<Integer, Integer> partCounts = cacheService.getDictationPartCounts(test.getId());
+        List<StaticContentCacheService.CachedDictationSegment> cachedSegments =
+                cacheService.getDictationSegments(test.getId(), safePart);
 
-        Map<Integer, Integer> partCounts = new LinkedHashMap<>();
-        for (int p = 1; p <= 4; p++) partCounts.put(p, 0);
-        for (DictationSegment s : allSegments) {
-            partCounts.merge(s.getPartNumber(), 1, Integer::sum);
-        }
-
-        List<DictationSegment> filtered = (partNumber != null && partNumber >= 1 && partNumber <= 4)
-                ? allSegments.stream().filter(s -> s.getPartNumber().equals(partNumber)).toList()
-                : allSegments;
-
-        // Attach Part 1 photos and Part 3/4 graphics for visual context during dictation!
-        Map<Integer, String> qImageMap = questionRepository
-                .findByTestIdAndPartNumberInOrderByQuestionNumberAsc(test.getId(), List.of(1))
-                .stream()
-                .filter(q -> q.getImageUrl() != null && !q.getImageUrl().isBlank())
-                .collect(Collectors.toMap(Question::getQuestionNumber, Question::getImageUrl, (a, b) -> a));
-
-        Map<Integer, String> gImageMap = groupRepository
-                .findByTestIdAndPartNumberInOrderByQuestionStartAsc(test.getId(), List.of(3, 4))
-                .stream()
-                .filter(g -> g.getImageUrl() != null && !g.getImageUrl().isBlank())
-                .collect(Collectors.toMap(QuestionGroup::getQuestionStart, QuestionGroup::getImageUrl, (a, b) -> a));
-
-        // Load user progress for filtered segments
+        // Load user progress for the requested part segments only
         Map<String, UserDictationProgress> progMap = new HashMap<>();
-        if (!filtered.isEmpty()) {
-            List<Long> segIds = filtered.stream().map(DictationSegment::getId).toList();
+        if (!cachedSegments.isEmpty()) {
+            List<Long> segIds = cachedSegments.stream()
+                    .map(StaticContentCacheService.CachedDictationSegment::id)
+                    .toList();
             List<UserDictationProgress> progs = List.of();
             if (userId != null) {
                 progs = progressRepository.findByUserIdAndSegmentIdIn(userId, segIds);
@@ -214,25 +184,22 @@ public class DictationService {
             }
         }
 
-        List<DictationSegmentDto> dtos = filtered.stream().map(s -> {
-            UserDictationProgress fill = progMap.get(s.getId() + ":FILL_BLANK");
-            UserDictationProgress full = progMap.get(s.getId() + ":FULL_TYPING");
-            String img = s.getPartNumber() == 1
-                    ? qImageMap.get(s.getQuestionStart())
-                    : (s.getPartNumber() >= 3 ? gImageMap.get(s.getQuestionStart()) : null);
+        List<DictationSegmentDto> dtos = cachedSegments.stream().map(s -> {
+            UserDictationProgress fill = progMap.get(s.id() + ":FILL_BLANK");
+            UserDictationProgress full = progMap.get(s.id() + ":FULL_TYPING");
             return new DictationSegmentDto(
-                    s.getId(),
-                    s.getPartNumber(),
-                    s.getQuestionStart(),
-                    s.getQuestionEnd(),
-                    s.getSegmentIndex(),
-                    s.getLabel(),
-                    s.getTextEn(),
-                    s.getTextVi(),
-                    s.getBlanks(),
-                    filterVocabForSegment(s.getTextEn(), s.getVocab()),
-                    mediaStorageService.resolveAudioUrl(s.getAudioUrl()),
-                    img,
+                    s.id(),
+                    s.partNumber(),
+                    s.questionStart(),
+                    s.questionEnd(),
+                    s.segmentIndex(),
+                    s.label(),
+                    s.textEn(),
+                    s.textVi(),
+                    s.blanks(),
+                    s.filteredVocab(),
+                    s.resolvedAudioUrl(),
+                    s.imageUrl(),
                     fill != null && fill.isCompleted(),
                     fill != null ? fill.getAccuracyPercent() : 0,
                     full != null && full.isCompleted(),
@@ -298,6 +265,10 @@ public class DictationService {
     }
 
     private List<Map<String, String>> filterVocabForSegment(String textEn, List<Map<String, String>> rawVocab) {
+        return filterVocab(textEn, rawVocab);
+    }
+
+    public static List<Map<String, String>> filterVocab(String textEn, List<Map<String, String>> rawVocab) {
         if (rawVocab == null || rawVocab.isEmpty() || textEn == null || textEn.isBlank()) {
             return List.of();
         }
@@ -328,7 +299,7 @@ public class DictationService {
         return kept;
     }
 
-    private String cleanDanglingMeaning(String meaning) {
+    private static String cleanDanglingMeaning(String meaning) {
         String s = meaning.trim();
         int open = s.lastIndexOf('(');
         int close = s.lastIndexOf(')');
@@ -341,7 +312,7 @@ public class DictationService {
         return s;
     }
 
-    private List<String> tokenizeEnglish(String text) {
+    private static List<String> tokenizeEnglish(String text) {
         String normalized = text.toLowerCase(Locale.ROOT)
                 .replace('’', '\'')
                 .replace('‘', '\'')
@@ -362,7 +333,7 @@ public class DictationService {
         return out;
     }
 
-    private boolean matchesPhrase(List<String> sentenceTokens, List<String> phraseTokens) {
+    private static boolean matchesPhrase(List<String> sentenceTokens, List<String> phraseTokens) {
         if (phraseTokens.size() == 1) {
             String target = phraseTokens.get(0);
             for (String tok : sentenceTokens) {
@@ -395,7 +366,7 @@ public class DictationService {
         return false;
     }
 
-    private boolean matchesSingleWord(String vocabWord, String sentenceToken) {
+    private static boolean matchesSingleWord(String vocabWord, String sentenceToken) {
         if (vocabWord.equals(sentenceToken)) return true;
         Set<String> irregular = IRREGULAR_FORMS.get(vocabWord);
         if (irregular != null && irregular.contains(sentenceToken)) return true;

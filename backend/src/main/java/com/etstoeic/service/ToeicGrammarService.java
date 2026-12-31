@@ -5,8 +5,8 @@ import com.etstoeic.dto.ToeicGrammarDtos.*;
 import com.etstoeic.entity.ToeicGrammarCheckpoint;
 import com.etstoeic.entity.ToeicGrammarLesson;
 import com.etstoeic.entity.UserToeicGrammarProgress;
-import com.etstoeic.repository.ToeicGrammarCheckpointRepository;
-import com.etstoeic.repository.ToeicGrammarLessonRepository;
+import com.etstoeic.repository.ToeicGrammarCheckpointRepository.RoadmapCheckpointSummaryRow;
+import com.etstoeic.repository.ToeicGrammarLessonRepository.RoadmapLessonSummaryRow;
 import com.etstoeic.repository.UserToeicGrammarProgressRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,90 +17,87 @@ import java.util.stream.Collectors;
 
 @Service
 public class ToeicGrammarService {
-    private final ToeicGrammarLessonRepository lessonRepository;
-    private final ToeicGrammarCheckpointRepository checkpointRepository;
     private final UserToeicGrammarProgressRepository progressRepository;
     private final ActivityService activityService;
+    private final StaticContentCacheService cacheService;
 
     public ToeicGrammarService(
-            ToeicGrammarLessonRepository lessonRepository,
-            ToeicGrammarCheckpointRepository checkpointRepository,
             UserToeicGrammarProgressRepository progressRepository,
-            ActivityService activityService
+            ActivityService activityService,
+            StaticContentCacheService cacheService
     ) {
-        this.lessonRepository = lessonRepository;
-        this.checkpointRepository = checkpointRepository;
         this.progressRepository = progressRepository;
         this.activityService = activityService;
+        this.cacheService = cacheService;
     }
 
     @Transactional(readOnly = true)
     public RoadmapOverviewDto getOverview(Long userId, String guestToken) {
-        List<ToeicGrammarLesson> lessons = lessonRepository.findAllByOrderByGlobalOrderAsc();
-        List<ToeicGrammarCheckpoint> checkpoints = checkpointRepository.findAllByOrderByStageOrderAsc();
+        List<RoadmapLessonSummaryRow> lessons = cacheService.getRoadmapLessonSummaries();
+        List<RoadmapCheckpointSummaryRow> checkpoints = cacheService.getRoadmapCheckpointSummaries();
         Map<String, UserToeicGrammarProgress> progMap = loadProgressMap(userId, guestToken);
 
-        Map<String, ToeicGrammarCheckpoint> cpByStage = checkpoints.stream()
-                .collect(Collectors.toMap(ToeicGrammarCheckpoint::getStageKey, c -> c, (a, b) -> a));
+        Map<String, RoadmapCheckpointSummaryRow> cpByStage = checkpoints.stream()
+                .collect(Collectors.toMap(RoadmapCheckpointSummaryRow::stageKey, c -> c, (a, b) -> a));
 
-        Map<String, List<ToeicGrammarLesson>> byStage = new LinkedHashMap<>();
-        for (ToeicGrammarLesson l : lessons) {
-            byStage.computeIfAbsent(l.getStageKey(), k -> new ArrayList<>()).add(l);
+        Map<String, List<RoadmapLessonSummaryRow>> byStage = new LinkedHashMap<>();
+        for (RoadmapLessonSummaryRow l : lessons) {
+            byStage.computeIfAbsent(l.stageKey(), k -> new ArrayList<>()).add(l);
         }
 
         int totalDone = 0;
         int passedCps = 0;
         List<RoadmapStageDto> stages = new ArrayList<>();
 
-        for (Map.Entry<String, List<ToeicGrammarLesson>> e : byStage.entrySet()) {
+        for (Map.Entry<String, List<RoadmapLessonSummaryRow>> e : byStage.entrySet()) {
             String stageKey = e.getKey();
-            List<ToeicGrammarLesson> list = e.getValue();
-            ToeicGrammarLesson first = list.get(0);
+            List<RoadmapLessonSummaryRow> list = e.getValue();
+            RoadmapLessonSummaryRow first = list.get(0);
 
             int stageDone = 0;
             List<RoadmapLessonSummaryDto> lDtos = new ArrayList<>();
-            for (ToeicGrammarLesson l : list) {
-                UserToeicGrammarProgress p = progMap.get("LESSON:" + l.getSlug());
+            for (RoadmapLessonSummaryRow l : list) {
+                UserToeicGrammarProgress p = progMap.get("LESSON:" + l.slug());
                 boolean done = p != null && p.isCompleted();
                 if (done) {
                     stageDone++;
                     totalDone++;
                 }
                 lDtos.add(new RoadmapLessonSummaryDto(
-                        l.getId(),
-                        l.getSlug(),
-                        l.getStageKey(),
-                        l.getStageOrder(),
-                        l.getStageTitle(),
-                        l.getTargetBand(),
-                        l.getLessonOrder(),
-                        l.getGlobalOrder(),
-                        l.getTitle(),
-                        l.getTagline(),
-                        l.getMinutes(),
-                        l.getPerTestP5(),
-                        l.getPerTestP6(),
-                        l.getRulesCount(),
-                        l.getPracticeCount(),
+                        l.id(),
+                        l.slug(),
+                        l.stageKey(),
+                        l.stageOrder(),
+                        l.stageTitle(),
+                        l.targetBand(),
+                        l.lessonOrder(),
+                        l.globalOrder(),
+                        l.title(),
+                        l.tagline(),
+                        l.minutes(),
+                        l.perTestP5(),
+                        l.perTestP6(),
+                        l.rulesCount(),
+                        l.practiceCount(),
                         done,
                         p != null && p.getBestScore() != null ? p.getBestScore() : 0
                 ));
             }
 
             RoadmapCheckpointSummaryDto cpDto = null;
-            ToeicGrammarCheckpoint cp = cpByStage.get(stageKey);
+            RoadmapCheckpointSummaryRow cp = cpByStage.get(stageKey);
             if (cp != null) {
-                UserToeicGrammarProgress cpProg = progMap.get("CHECKPOINT:" + cp.getStageKey());
+                UserToeicGrammarProgress cpProg = progMap.get("CHECKPOINT:" + cp.stageKey());
                 boolean passed = cpProg != null && cpProg.isCompleted();
                 if (passed) passedCps++;
                 cpDto = new RoadmapCheckpointSummaryDto(
-                        cp.getId(),
-                        cp.getStageKey(),
-                        cp.getStageOrder(),
-                        cp.getTargetBand(),
-                        cp.getTitle(),
-                        cp.getPassScore(),
-                        cp.getTotalQuestions(),
+                        cp.id(),
+                        cp.stageKey(),
+                        cp.stageOrder(),
+                        cp.targetBand(),
+                        cp.title(),
+                        cp.passScore(),
+                        cp.totalQuestions(),
                         passed,
                         cpProg != null && cpProg.getBestScore() != null ? cpProg.getBestScore() : 0
                 );
@@ -108,9 +105,9 @@ public class ToeicGrammarService {
 
             stages.add(new RoadmapStageDto(
                     stageKey,
-                    first.getStageOrder(),
-                    first.getStageTitle(),
-                    first.getTargetBand(),
+                    first.stageOrder(),
+                    first.stageTitle(),
+                    first.targetBand(),
                     stageDone,
                     list.size(),
                     lDtos,
@@ -129,10 +126,10 @@ public class ToeicGrammarService {
 
     @Transactional(readOnly = true)
     public RoadmapLessonDetailDto getLesson(String slug, Long userId, String guestToken) {
-        List<ToeicGrammarLesson> all = lessonRepository.findAllByOrderByGlobalOrderAsc();
+        List<RoadmapLessonSummaryRow> all = cacheService.getRoadmapLessonSummaries();
         int idx = -1;
         for (int i = 0; i < all.size(); i++) {
-            if (all.get(i).getSlug().equals(slug)) {
+            if (all.get(i).slug().equals(slug)) {
                 idx = i;
                 break;
             }
@@ -140,12 +137,12 @@ public class ToeicGrammarService {
         if (idx < 0) {
             throw AppException.notFound("Không tìm thấy bài ngữ pháp TOEIC: " + slug);
         }
-        ToeicGrammarLesson cur = all.get(idx);
+        ToeicGrammarLesson cur = cacheService.getRoadmapLessonBySlug(slug);
         RoadmapNavLinkDto prev = idx > 0
-                ? new RoadmapNavLinkDto(all.get(idx - 1).getSlug(), all.get(idx - 1).getTitle(), all.get(idx - 1).getTargetBand())
+                ? new RoadmapNavLinkDto(all.get(idx - 1).slug(), all.get(idx - 1).title(), all.get(idx - 1).targetBand())
                 : null;
         RoadmapNavLinkDto next = idx + 1 < all.size()
-                ? new RoadmapNavLinkDto(all.get(idx + 1).getSlug(), all.get(idx + 1).getTitle(), all.get(idx + 1).getTargetBand())
+                ? new RoadmapNavLinkDto(all.get(idx + 1).slug(), all.get(idx + 1).title(), all.get(idx + 1).targetBand())
                 : null;
 
         UserToeicGrammarProgress prog = loadSingleProgress("LESSON", cur.getSlug(), userId, guestToken);
@@ -178,8 +175,7 @@ public class ToeicGrammarService {
 
     @Transactional(readOnly = true)
     public RoadmapCheckpointDetailDto getCheckpoint(String stageKey, Long userId, String guestToken) {
-        ToeicGrammarCheckpoint cp = checkpointRepository.findByStageKey(stageKey)
-                .orElseThrow(() -> AppException.notFound("Không tìm thấy bài checkpoint: " + stageKey));
+        ToeicGrammarCheckpoint cp = cacheService.getRoadmapCheckpointByStage(stageKey);
         UserToeicGrammarProgress prog = loadSingleProgress("CHECKPOINT", cp.getStageKey(), userId, guestToken);
         return new RoadmapCheckpointDetailDto(
                 cp.getId(),

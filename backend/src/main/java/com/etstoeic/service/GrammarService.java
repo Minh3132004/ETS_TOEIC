@@ -5,6 +5,7 @@ import com.etstoeic.dto.GrammarDtos.*;
 import com.etstoeic.entity.GrammarLesson;
 import com.etstoeic.entity.UserGrammarProgress;
 import com.etstoeic.repository.GrammarLessonRepository;
+import com.etstoeic.repository.GrammarLessonRepository.GrammarSummaryRow;
 import com.etstoeic.repository.UserGrammarProgressRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,15 +19,18 @@ public class GrammarService {
     private final GrammarLessonRepository lessonRepository;
     private final UserGrammarProgressRepository progressRepository;
     private final ActivityService activityService;
+    private final StaticContentCacheService cacheService;
 
     public GrammarService(
             GrammarLessonRepository lessonRepository,
             UserGrammarProgressRepository progressRepository,
-            ActivityService activityService
+            ActivityService activityService,
+            StaticContentCacheService cacheService
     ) {
         this.lessonRepository = lessonRepository;
         this.progressRepository = progressRepository;
         this.activityService = activityService;
+        this.cacheService = cacheService;
     }
 
     @Transactional(readOnly = true)
@@ -38,39 +42,39 @@ public class GrammarService {
             Long userId,
             String guestToken
     ) {
-        List<GrammarLesson> all = lessonRepository.findAllByOrderByGlobalOrderAsc();
+        List<GrammarSummaryRow> all = cacheService.getGrammarSummaries();
         Map<Long, UserGrammarProgress> progMap = loadProgressMap(userId, guestToken);
 
-        // Build category summaries & CEFR counts across full catalog
-        Map<String, List<GrammarLesson>> byCat = new LinkedHashMap<>();
+        // Build category summaries & CEFR counts across full catalog (without loading 2.26MB HTML/JSONB)
+        Map<String, List<GrammarSummaryRow>> byCat = new LinkedHashMap<>();
         Map<String, Integer> cefrCounts = new LinkedHashMap<>();
         for (String lvl : List.of("A1", "A2", "B1", "B2", "C1")) {
             cefrCounts.put(lvl, 0);
         }
         int totalCompleted = 0;
 
-        for (GrammarLesson l : all) {
-            byCat.computeIfAbsent(l.getCategorySlug(), k -> new ArrayList<>()).add(l);
-            cefrCounts.merge(l.getCefrLevel().toUpperCase(), 1, Integer::sum);
-            UserGrammarProgress p = progMap.get(l.getId());
+        for (GrammarSummaryRow l : all) {
+            byCat.computeIfAbsent(l.categorySlug(), k -> new ArrayList<>()).add(l);
+            cefrCounts.merge(l.cefrLevel().toUpperCase(), 1, Integer::sum);
+            UserGrammarProgress p = progMap.get(l.id());
             if (p != null && p.isCompleted()) {
                 totalCompleted++;
             }
         }
 
         List<GrammarCategoryDto> categories = new ArrayList<>();
-        for (List<GrammarLesson> list : byCat.values()) {
-            GrammarLesson first = list.get(0);
+        for (List<GrammarSummaryRow> list : byCat.values()) {
+            GrammarSummaryRow first = list.get(0);
             int catDone = (int) list.stream()
                     .filter(l -> {
-                        UserGrammarProgress p = progMap.get(l.getId());
+                        UserGrammarProgress p = progMap.get(l.id());
                         return p != null && p.isCompleted();
                     })
                     .count();
             categories.add(new GrammarCategoryDto(
-                    first.getCategorySlug(),
-                    first.getCategoryTitle(),
-                    first.getCategoryOrder(),
+                    first.categorySlug(),
+                    first.categoryTitle(),
+                    first.categoryOrder(),
                     list.size(),
                     catDone
             ));
@@ -81,34 +85,34 @@ public class GrammarService {
         String qNorm = q != null ? q.trim().toLowerCase() : "";
 
         List<GrammarLessonSummaryDto> filtered = all.stream()
-                .filter(l -> catNorm.isEmpty() || l.getCategorySlug().equalsIgnoreCase(catNorm))
-                .filter(l -> cefrNorm.isEmpty() || l.getCefrLevel().equalsIgnoreCase(cefrNorm))
+                .filter(l -> catNorm.isEmpty() || l.categorySlug().equalsIgnoreCase(catNorm))
+                .filter(l -> cefrNorm.isEmpty() || l.cefrLevel().equalsIgnoreCase(cefrNorm))
                 .filter(l -> {
                     if (qNorm.isEmpty()) return true;
-                    return (l.getTitleVi() != null && l.getTitleVi().toLowerCase().contains(qNorm))
-                            || (l.getTitleEn() != null && l.getTitleEn().toLowerCase().contains(qNorm))
-                            || (l.getSummary() != null && l.getSummary().toLowerCase().contains(qNorm));
+                    return (l.titleVi() != null && l.titleVi().toLowerCase().contains(qNorm))
+                            || (l.titleEn() != null && l.titleEn().toLowerCase().contains(qNorm))
+                            || (l.summary() != null && l.summary().toLowerCase().contains(qNorm));
                 })
                 .filter(l -> {
                     if (uncompletedOnly == null || !uncompletedOnly) return true;
-                    UserGrammarProgress p = progMap.get(l.getId());
+                    UserGrammarProgress p = progMap.get(l.id());
                     return p == null || !p.isCompleted();
                 })
                 .map(l -> {
-                    UserGrammarProgress p = progMap.get(l.getId());
+                    UserGrammarProgress p = progMap.get(l.id());
                     return new GrammarLessonSummaryDto(
-                            l.getId(),
-                            l.getSlug(),
-                            l.getCategorySlug(),
-                            l.getCategoryTitle(),
-                            l.getCategoryOrder(),
-                            l.getLessonOrder(),
-                            l.getGlobalOrder(),
-                            l.getTitleVi(),
-                            l.getTitleEn(),
-                            l.getCefrLevel(),
-                            l.getSummary(),
-                            l.getQuizCount(),
+                            l.id(),
+                            l.slug(),
+                            l.categorySlug(),
+                            l.categoryTitle(),
+                            l.categoryOrder(),
+                            l.lessonOrder(),
+                            l.globalOrder(),
+                            l.titleVi(),
+                            l.titleEn(),
+                            l.cefrLevel(),
+                            l.summary(),
+                            l.quizCount(),
                             p != null && p.isCompleted(),
                             p != null && p.getQuizScore() != null ? p.getQuizScore() : 0
                     );
@@ -120,10 +124,10 @@ public class GrammarService {
 
     @Transactional(readOnly = true)
     public GrammarLessonDetailDto getLesson(String slug, Long userId, String guestToken) {
-        List<GrammarLesson> all = lessonRepository.findAllByOrderByGlobalOrderAsc();
+        List<GrammarSummaryRow> all = cacheService.getGrammarSummaries();
         int idx = -1;
         for (int i = 0; i < all.size(); i++) {
-            if (all.get(i).getSlug().equals(slug)) {
+            if (all.get(i).slug().equals(slug)) {
                 idx = i;
                 break;
             }
@@ -132,9 +136,10 @@ public class GrammarService {
             throw AppException.notFound("Không tìm thấy bài ngữ pháp: " + slug);
         }
 
-        GrammarLesson cur = all.get(idx);
+        GrammarSummaryRow summary = all.get(idx);
+        GrammarLesson cur = cacheService.getGrammarLessonBySlug(slug);
         int catTotal = (int) all.stream()
-                .filter(l -> l.getCategorySlug().equals(cur.getCategorySlug()))
+                .filter(l -> l.categorySlug().equals(summary.categorySlug()))
                 .count();
 
         GrammarNavLinkDto prev = idx > 0 ? toNav(all.get(idx - 1)) : null;
@@ -214,8 +219,8 @@ public class GrammarService {
         );
     }
 
-    private GrammarNavLinkDto toNav(GrammarLesson l) {
-        return new GrammarNavLinkDto(l.getSlug(), l.getTitleVi(), l.getCefrLevel(), l.getLessonOrder());
+    private GrammarNavLinkDto toNav(GrammarSummaryRow l) {
+        return new GrammarNavLinkDto(l.slug(), l.titleVi(), l.cefrLevel(), l.lessonOrder());
     }
 
     private Map<Long, UserGrammarProgress> loadProgressMap(Long userId, String guestToken) {

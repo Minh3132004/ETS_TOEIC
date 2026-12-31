@@ -25,11 +25,12 @@ public class TopicVocabController {
             @RequestParam(required = false) String cefr,
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Boolean unlearnedOnly,
+            @RequestParam(defaultValue = "true") boolean includeItems,
             @RequestHeader(value = "X-Guest-Token", required = false) String guestToken,
             @AuthenticationPrincipal UserPrincipal user
     ) {
         Long userId = user != null ? user.id() : null;
-        return ApiResponse.ok(topicVocabService.getOverview(topic, band, cefr, q, unlearnedOnly, userId, guestToken));
+        return ApiResponse.ok(topicVocabService.getOverview(topic, band, cefr, q, unlearnedOnly, includeItems, userId, guestToken));
     }
 
     @PostMapping("/{id}/toggle-mastered")

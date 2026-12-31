@@ -27,8 +27,7 @@ npm-debug.log*
 yarn-error.log*
 
 # Python
-ingestion/__pycache__/
-ingestion/.venv/
+__pycache__/
 *.pyc
 
 # OS / IDE

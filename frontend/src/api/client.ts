@@ -81,7 +81,9 @@ async function tryRefreshToken(): Promise<string | null> {
   return refreshPromise;
 }
 
-export async function apiRequest<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
+type ApiRequestInit = RequestInit & { timeoutMs?: number };
+
+export async function apiRequest<T>(path: string, init: ApiRequestInit = {}, retry = true): Promise<T> {
   let { accessToken, refreshToken, guestToken } = useAuthStore.getState();
 
   // Proactively refresh expired/near-expiry access token BEFORE calling public/optional-auth endpoints
@@ -95,8 +97,11 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}, retry 
     }
   }
 
-  const headers = new Headers(init.headers);
-  if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
+  const { timeoutMs, signal: externalSignal, ...fetchInit } = init;
+  const effectiveTimeout = timeoutMs ?? (fetchInit.body instanceof FormData ? 120_000 : 20_000);
+
+  const headers = new Headers(fetchInit.headers);
+  if (!(fetchInit.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
   if (accessToken) {
@@ -106,12 +111,44 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}, retry 
     headers.set('X-Guest-Token', guestToken);
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  const controller = new AbortController();
+  let timedOut = false;
+  const onExternalAbort = () => controller.abort(externalSignal?.reason);
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+  const timer = effectiveTimeout > 0
+    ? window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, effectiveTimeout)
+    : undefined;
 
-  if (res.status === 401 && retry && useAuthStore.getState().refreshToken) {
-    const newAccess = await tryRefreshToken();
-    if (newAccess) {
-      return apiRequest<T>(path, init, false);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, { ...fetchInit, headers, signal: controller.signal });
+  } catch (err: any) {
+    if (timedOut) {
+      throw new Error('Kết nối máy chủ quá lâu. Vui lòng kiểm tra mạng và thử lại.');
+    }
+    throw err;
+  } finally {
+    if (timer !== undefined) window.clearTimeout(timer);
+    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+  }
+
+  if (res.status === 401 && retry) {
+    if (useAuthStore.getState().refreshToken) {
+      const newAccess = await tryRefreshToken();
+      if (newAccess) {
+        return apiRequest<T>(path, init, false);
+      }
+    } else if (accessToken) {
+      useAuthStore.getState().logout();
     }
   }
 
@@ -192,15 +229,18 @@ export const api = {
   getAttemptReview: (id: number) => apiRequest<AttemptReviewDto>(`/attempts/${id}/review`),
 
   // Vocabulary & Flashcards
-  searchDictionary: (params: {
-    q?: string;
-    cefr?: string;
-    part?: number;
-    year?: number;
-    testId?: number;
-    page?: number;
-    size?: number;
-  }) => {
+  searchDictionary: (
+    params: {
+      q?: string;
+      cefr?: string;
+      part?: number;
+      year?: number;
+      testId?: number;
+      page?: number;
+      size?: number;
+    },
+    signal?: AbortSignal
+  ) => {
     const sp = new URLSearchParams();
     if (params.q) sp.set('q', params.q);
     if (params.cefr) sp.set('cefr', params.cefr);
@@ -215,14 +255,22 @@ export const api = {
       size: number;
       totalElements: number;
       totalPages: number;
-    }>(`/vocab/dictionary?${sp.toString()}`);
+    }>(`/vocab/dictionary?${sp.toString()}`, { signal });
   },
   addDictionaryYearToFlashcards: (year: number) =>
     apiRequest<{ year: number; addedCount: number }>(`/vocab/dictionary/year/${year}/add-flashcards`, {
       method: 'POST',
     }),
   getNotebook: () => apiRequest<UserVocabDto[]>('/vocab/notebook'),
-  getDueFlashcards: () => apiRequest<UserVocabDto[]>('/vocab/due'),
+  getNotebookPage: (page = 0, size = 12) =>
+    apiRequest<{
+      items: UserVocabDto[];
+      page: number;
+      size: number;
+      totalElements: number;
+      totalPages: number;
+    }>(`/vocab/notebook/page?page=${page}&size=${size}`),
+  getDueFlashcards: (limit = 80) => apiRequest<UserVocabDto[]>(`/vocab/due?limit=${limit}`),
   getVocabStats: () => apiRequest<VocabStatsDto>('/vocab/stats'),
   saveVocab: (body: Partial<VocabEntryDto> & { vocabEntryId?: number; word: string; meaningVi: string; personalNote?: string }) =>
     apiRequest<UserVocabDto>('/vocab/notebook', { method: 'POST', body: JSON.stringify(body) }),
@@ -232,7 +280,10 @@ export const api = {
     apiRequest<UserVocabDto>(`/vocab/notebook/${id}/review`, { method: 'POST', body: JSON.stringify({ quality }) }),
 
   // 1000 Common TOEIC Words
-  getCommon1000: (params?: { unit?: number; q?: string; pos?: string; letter?: string; unlearnedOnly?: boolean }) => {
+  getCommon1000: (
+    params?: { unit?: number; q?: string; pos?: string; letter?: string; unlearnedOnly?: boolean },
+    signal?: AbortSignal
+  ) => {
     const sp = new URLSearchParams();
     if (params?.unit) sp.set('unit', String(params.unit));
     if (params?.q) sp.set('q', params.q);
@@ -240,7 +291,7 @@ export const api = {
     if (params?.letter) sp.set('letter', params.letter);
     if (params?.unlearnedOnly) sp.set('unlearnedOnly', 'true');
     const qs = sp.toString();
-    return apiRequest<CommonVocabOverviewDto>(`/vocab/common1000${qs ? `?${qs}` : ''}`);
+    return apiRequest<CommonVocabOverviewDto>(`/vocab/common1000${qs ? `?${qs}` : ''}`, { signal });
   },
   toggleCommonMastered: (id: number) =>
     apiRequest<{ id: number; mastered: boolean }>(`/vocab/common1000/${id}/toggle-mastered`, { method: 'POST' }),
@@ -248,13 +299,14 @@ export const api = {
     apiRequest<{ unit: number; addedCount: number }>(`/vocab/common1000/unit/${unit}/add-flashcards`, { method: 'POST' }),
 
   // 25-Topic TOEIC Vocabulary (2,245 entries)
-  getTopicVocab: (params?: { topic?: string; band?: string; cefr?: string; q?: string; unlearnedOnly?: boolean }) => {
+  getTopicVocab: (params?: { topic?: string; band?: string; cefr?: string; q?: string; unlearnedOnly?: boolean; includeItems?: boolean }) => {
     const sp = new URLSearchParams();
     if (params?.topic) sp.set('topic', params.topic);
     if (params?.band) sp.set('band', params.band);
     if (params?.cefr) sp.set('cefr', params.cefr);
     if (params?.q) sp.set('q', params.q);
     if (params?.unlearnedOnly) sp.set('unlearnedOnly', 'true');
+    if (params?.includeItems === false) sp.set('includeItems', 'false');
     const qs = sp.toString();
     return apiRequest<TopicVocabOverviewDto>(`/vocab/topics${qs ? `?${qs}` : ''}`);
   },
@@ -285,14 +337,17 @@ export const api = {
     }),
 
   // Grammar Hub (131 lessons + interactive quizzes)
-  getGrammarLessons: (params?: { category?: string; cefr?: string; q?: string; uncompletedOnly?: boolean }) => {
+  getGrammarLessons: (
+    params?: { category?: string; cefr?: string; q?: string; uncompletedOnly?: boolean },
+    signal?: AbortSignal
+  ) => {
     const sp = new URLSearchParams();
     if (params?.category) sp.set('category', params.category);
     if (params?.cefr) sp.set('cefr', params.cefr);
     if (params?.q) sp.set('q', params.q);
     if (params?.uncompletedOnly) sp.set('uncompletedOnly', 'true');
     const qs = sp.toString();
-    return apiRequest<GrammarOverviewDto>(`/grammar/lessons${qs ? `?${qs}` : ''}`);
+    return apiRequest<GrammarOverviewDto>(`/grammar/lessons${qs ? `?${qs}` : ''}`, { signal });
   },
   getGrammarLesson: (slug: string) => apiRequest<GrammarLessonDetailDto>(`/grammar/lessons/${slug}`),
   saveGrammarProgress: (body: {

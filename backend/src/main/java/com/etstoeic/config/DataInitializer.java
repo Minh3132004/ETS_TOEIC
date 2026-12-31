@@ -109,48 +109,63 @@ public class DataInitializer implements CommandLineRunner {
             if (!arr.isArray() || arr.isEmpty()) return;
 
             List<CommonVocab> existing = commonVocabRepository.findAll();
-            if (existing.size() == arr.size()) {
-                Map<Integer, CommonVocab> byRank = new HashMap<>(existing.size() * 2);
-                for (CommonVocab cv : existing) {
-                    byRank.put(cv.getRankOrder(), cv);
-                }
-                boolean upToDate = true;
-                for (JsonNode n : arr) {
-                    CommonVocab cv = byRank.get(n.path("rank").asInt());
-                    if (cv == null
-                            || !Objects.equals(cv.getWord(), n.path("word").asText())
-                            || !Objects.equals(cv.getPartOfSpeech(), n.path("partOfSpeech").asText(""))
-                            || !Objects.equals(cv.getIpa(), n.path("ipa").asText(""))
-                            || !Objects.equals(cv.getMeaningVi(), n.path("meaningVi").asText(""))) {
-                        upToDate = false;
-                        break;
-                    }
-                }
-                if (upToDate) {
-                    return;
+            Map<Integer, CommonVocab> byRank = new HashMap<>(Math.max(16, existing.size() * 2));
+            for (CommonVocab cv : existing) {
+                byRank.put(cv.getRankOrder(), cv);
+            }
+
+            List<CommonVocab> toSave = new ArrayList<>();
+            int inserted = 0;
+            int updated = 0;
+            for (JsonNode n : arr) {
+                int rank = n.path("rank").asInt();
+                int unit = n.path("unit").asInt();
+                String word = n.path("word").asText();
+                String pos = n.path("partOfSpeech").asText("");
+                String ipa = n.path("ipa").asText("");
+                String meaningVi = n.path("meaningVi").asText("");
+
+                CommonVocab cv = byRank.get(rank);
+                if (cv == null) {
+                    cv = new CommonVocab();
+                    cv.setRankOrder(rank);
+                    cv.setUnitNumber(unit);
+                    cv.setWord(word);
+                    cv.setPartOfSpeech(pos);
+                    cv.setIpa(ipa);
+                    cv.setMeaningVi(meaningVi);
+                    toSave.add(cv);
+                    inserted++;
+                } else if (!Objects.equals(cv.getUnitNumber(), unit)
+                        || !Objects.equals(cv.getWord(), word)
+                        || !Objects.equals(cv.getPartOfSpeech(), pos)
+                        || !Objects.equals(cv.getIpa(), ipa)
+                        || !Objects.equals(cv.getMeaningVi(), meaningVi)) {
+                    // In-place update preserves common_vocab.id so user_common_vocab_progress is never cascade-deleted
+                    cv.setUnitNumber(unit);
+                    cv.setWord(word);
+                    cv.setPartOfSpeech(pos);
+                    cv.setIpa(ipa);
+                    cv.setMeaningVi(meaningVi);
+                    toSave.add(cv);
+                    updated++;
                 }
             }
 
-            commonVocabRepository.deleteAllInBatch();
-            List<CommonVocab> batch = new ArrayList<>(arr.size());
-            for (JsonNode n : arr) {
-                CommonVocab cv = new CommonVocab();
-                cv.setRankOrder(n.path("rank").asInt());
-                cv.setUnitNumber(n.path("unit").asInt());
-                cv.setWord(n.path("word").asText());
-                cv.setPartOfSpeech(n.path("partOfSpeech").asText(""));
-                cv.setIpa(n.path("ipa").asText(""));
-                cv.setMeaningVi(n.path("meaningVi").asText(""));
-                batch.add(cv);
+            if (!toSave.isEmpty()) {
+                commonVocabRepository.saveAll(toSave);
+                log.info("Synced common TOEIC vocabulary in-place ({} inserted, {} updated).", inserted, updated);
             }
-            commonVocabRepository.saveAll(batch);
-            log.info("Synced {} common TOEIC vocabulary words into PostgreSQL.", batch.size());
         } catch (Exception e) {
             log.error("Failed to seed 1000 common TOEIC vocabulary words", e);
         }
     }
 
     private void seedGrammarLessons() {
+        // Skip parsing the 2.26MB JSON file on normal restarts once seeded
+        if (grammarLessonRepository.count() > 0) {
+            return;
+        }
         Path jsonFile = sharedConfigDir.resolve("toeic-grammar-lessons.json");
         if (!Files.exists(jsonFile)) {
             log.warn("Grammar lessons file not found at {}", jsonFile);
@@ -159,9 +174,6 @@ public class DataInitializer implements CommandLineRunner {
         try {
             JsonNode arr = objectMapper.readTree(Files.readString(jsonFile));
             if (!arr.isArray() || arr.isEmpty()) return;
-            if (grammarLessonRepository.count() >= arr.size()) {
-                return;
-            }
             List<GrammarLesson> batch = new ArrayList<>(arr.size());
             for (JsonNode n : arr) {
                 String slug = n.path("slug").asText();
@@ -198,6 +210,11 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedTopicVocab() {
+        // Skip parsing the 1.59MB JSON file on normal restarts when already seeded & CEFR-backfilled
+        long existingCount = topicVocabRepository.count();
+        if (existingCount > 0 && !topicVocabRepository.existsByCefrLevelIsNullOrCefrLevel("")) {
+            return;
+        }
         Path jsonFile = sharedConfigDir.resolve("toeic-topic-vocab.json");
         if (!Files.exists(jsonFile)) {
             log.warn("Topic vocab file not found at {}", jsonFile);
@@ -206,11 +223,6 @@ public class DataInitializer implements CommandLineRunner {
         try {
             JsonNode arr = objectMapper.readTree(Files.readString(jsonFile));
             if (!arr.isArray() || arr.isEmpty()) return;
-            long existingCount = topicVocabRepository.count();
-            boolean needsCefrBackfill = existingCount >= arr.size() && topicVocabRepository.existsByCefrLevelIsNullOrCefrLevel("");
-            if (existingCount >= arr.size() && !needsCefrBackfill) {
-                return;
-            }
             List<TopicVocab> batch = new ArrayList<>(arr.size());
             for (JsonNode n : arr) {
                 String sourceId = n.path("sourceId").asText();
@@ -288,22 +300,46 @@ public class DataInitializer implements CommandLineRunner {
 
             JsonNode cpArr = root.path("checkpoints");
             if (cpArr.isArray() && !cpArr.isEmpty()) {
-                List<ToeicGrammarCheckpoint> cpBatch = new ArrayList<>(cpArr.size());
+                List<ToeicGrammarCheckpoint> cpBatch = new ArrayList<>();
                 for (JsonNode n : cpArr) {
                     String stageKey = n.path("stageKey").asText();
-                    ToeicGrammarCheckpoint cp = toeicGrammarCheckpointRepository.findByStageKey(stageKey).orElseGet(ToeicGrammarCheckpoint::new);
-                    cp.setStageKey(stageKey);
-                    cp.setStageOrder(n.path("stageOrder").asInt(1));
-                    cp.setTargetBand(n.path("targetBand").asText("450+"));
-                    cp.setTitle(n.path("title").asText(stageKey));
-                    cp.setPassScore(n.path("passScore").asInt(7));
-                    cp.setTotalQuestions(n.path("totalQuestions").asInt(10));
-                    List<Map<String, Object>> qs = objectMapper.convertValue(n.path("questions"), new TypeReference<List<Map<String, Object>>>() {});
-                    cp.setQuestions(qs != null ? qs : List.of());
-                    cpBatch.add(cp);
+                    int stageOrder = n.path("stageOrder").asInt(1);
+                    String targetBand = n.path("targetBand").asText("450+");
+                    String title = n.path("title").asText(stageKey);
+                    int passScore = n.path("passScore").asInt(7);
+                    int totalQuestions = n.path("totalQuestions").asInt(10);
+                    List<Map<String, Object>> qs = objectMapper.convertValue(
+                            n.path("questions"),
+                            new TypeReference<List<Map<String, Object>>>() {}
+                    );
+                    List<Map<String, Object>> safeQs = qs != null ? qs : List.of();
+
+                    ToeicGrammarCheckpoint cp = toeicGrammarCheckpointRepository.findByStageKey(stageKey).orElse(null);
+                    boolean changed = cp == null
+                            || !Objects.equals(cp.getStageOrder(), stageOrder)
+                            || !Objects.equals(cp.getTargetBand(), targetBand)
+                            || !Objects.equals(cp.getTitle(), title)
+                            || !Objects.equals(cp.getPassScore(), passScore)
+                            || !Objects.equals(cp.getTotalQuestions(), totalQuestions)
+                            || !Objects.equals(cp.getQuestions(), safeQs);
+                    if (changed) {
+                        if (cp == null) {
+                            cp = new ToeicGrammarCheckpoint();
+                            cp.setStageKey(stageKey);
+                        }
+                        cp.setStageOrder(stageOrder);
+                        cp.setTargetBand(targetBand);
+                        cp.setTitle(title);
+                        cp.setPassScore(passScore);
+                        cp.setTotalQuestions(totalQuestions);
+                        cp.setQuestions(safeQs);
+                        cpBatch.add(cp);
+                    }
                 }
-                toeicGrammarCheckpointRepository.saveAll(cpBatch);
-                log.info("Synced {} TOEIC grammar checkpoints into PostgreSQL.", cpBatch.size());
+                if (!cpBatch.isEmpty()) {
+                    toeicGrammarCheckpointRepository.saveAll(cpBatch);
+                    log.info("Synced {} updated TOEIC grammar checkpoints into PostgreSQL.", cpBatch.size());
+                }
             }
         } catch (Exception e) {
             log.error("Failed to seed TOEIC grammar roadmap", e);

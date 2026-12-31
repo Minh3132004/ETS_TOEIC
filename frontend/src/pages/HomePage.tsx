@@ -20,6 +20,7 @@ export function HomePage() {
   const { data: collections = [], isLoading } = useQuery({
     queryKey: ['collections'],
     queryFn: api.getCollections,
+    staleTime: 30 * 60_000,
   });
 
   const { data: analytics } = useQuery({

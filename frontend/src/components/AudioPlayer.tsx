@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { AlertCircle, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
+import { AlertCircle, Loader2, Pause, Play, RefreshCw, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { resolveMediaUrl } from '@/config/shared';
 import { MOTION } from '@/motion/tokens';
 import { SegmentedPill } from '@/motion/PhationPrimitives';
@@ -35,6 +35,8 @@ export function AudioPlayer({
   const reduce = useReducedMotion();
   const [selectedSource, setSelectedSource] = useState<'full' | string>('full');
   const [playing, setPlaying] = useState(false);
+  const [buffering, setBuffering] = useState(false);
+  const [audioError, setAudioError] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [rate, setRate] = useState(1);
@@ -72,15 +74,37 @@ export function AudioPlayer({
     el.playbackRate = rate;
   }, [rate, srcUrl]);
 
+  useEffect(() => {
+    setBuffering(false);
+    setAudioError(false);
+  }, [srcUrl]);
+
   const togglePlay = () => {
     const el = audioRef.current;
     if (!el || !srcUrl) return;
     if (el.paused) {
+      setAudioError(false);
       broadcastAudioPlay(playerId);
-      el.play().catch(() => {});
+      el.play().catch(() => {
+        setBuffering(false);
+        setPlaying(false);
+      });
     } else {
       el.pause();
     }
+  };
+
+  const retryAudio = () => {
+    const el = audioRef.current;
+    if (!el || !srcUrl) return;
+    setAudioError(false);
+    setBuffering(true);
+    el.load();
+    broadcastAudioPlay(playerId);
+    el.play().catch(() => {
+      setBuffering(false);
+      setAudioError(true);
+    });
   };
 
   const skip = (delta: number) => {
@@ -117,9 +141,26 @@ export function AudioPlayer({
         src={srcUrl}
         preload="metadata"
         muted={muted}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
+        onPlay={() => {
+          setPlaying(true);
+          setAudioError(false);
+        }}
+        onPlaying={() => setBuffering(false)}
+        onWaiting={() => setBuffering(true)}
+        onCanPlay={() => setBuffering(false)}
+        onPause={() => {
+          setPlaying(false);
+          setBuffering(false);
+        }}
+        onEnded={() => {
+          setPlaying(false);
+          setBuffering(false);
+        }}
+        onError={() => {
+          setPlaying(false);
+          setBuffering(false);
+          setAudioError(true);
+        }}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
       />
@@ -133,7 +174,13 @@ export function AudioPlayer({
           aria-label={playing ? 'Tạm dừng' : 'Phát audio'}
           className="w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-[#14161a] hover:bg-[#272b33] text-white flex items-center justify-center shrink-0 cursor-pointer transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1849a9] focus-visible:ring-offset-2"
         >
-          {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+          {buffering ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : playing ? (
+            <Pause className="w-4 h-4" />
+          ) : (
+            <Play className="w-4 h-4 ml-0.5" />
+          )}
         </motion.button>
 
         {/* Live calm equalizer bars (Phation mini-player indicator, stops on reduced motion) */}
@@ -242,6 +289,23 @@ export function AudioPlayer({
           </div>
         </div>
       </div>
+
+      {audioError && (
+        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#fdecec] border border-[#f5b4b0] text-xs text-[#991b1b]">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+            Không thể tải âm thanh do mạng gián đoạn.
+          </span>
+          <button
+            type="button"
+            onClick={retryAudio}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#f5b4b0] text-[#991b1b] font-semibold hover:bg-[#fff5f5] cursor-pointer shrink-0"
+          >
+            <RefreshCw className="w-3 h-3" />
+            <span>Thử lại</span>
+          </button>
+        </div>
+      )}
 
       {/* Track selector with Phation SegmentedPill if per-part audio exists */}
       {(partKeys.length > 0 || hasQuestionAudio) && (

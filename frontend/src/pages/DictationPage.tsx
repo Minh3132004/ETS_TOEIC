@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
@@ -15,8 +16,10 @@ import {
   Languages,
   Lightbulb,
   ListChecks,
+  Loader2,
   Pause,
   Play,
+  RefreshCw,
   Repeat,
   RotateCcw,
   Search,
@@ -344,6 +347,8 @@ function DictationStudioView({ slug }: { slug: string }) {
   // Audio state
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [buffering, setBuffering] = useState(false);
+  const [audioError, setAudioError] = useState(false);
   const [loop, setLoop] = useState(false);
   const [autoPlay, setAutoPlay] = useState(true);
   const [rate, setRate] = useState(1);
@@ -440,6 +445,8 @@ function DictationStudioView({ slug }: { slug: string }) {
   useEffect(() => {
     const el = audioRef.current;
     setPlaying(false);
+    setBuffering(false);
+    setAudioError(false);
     setCurrentTime(0);
     setDuration(0);
     if (!el) return;
@@ -453,11 +460,42 @@ function DictationStudioView({ slug }: { slug: string }) {
     el.load();
     el.playbackRate = rateRef.current;
     if (autoPlayRef.current) {
+      setBuffering(true);
       const p = el.play();
       if (p && typeof p.catch === 'function') {
-        p.catch(() => setPlaying(false));
+        p.catch(() => {
+          setPlaying(false);
+          setBuffering(false);
+        });
       }
     }
+  }, [audioSrc]);
+
+  // Silently preload the next segment's audio while learner types current sentence (instant playback on Next)
+  const nextAudioSrc = resolveMediaUrl(segments[currentIdx + 1]?.audioUrl);
+  useEffect(() => {
+    if (!nextAudioSrc || typeof window === 'undefined') return;
+    const preloader = new Audio();
+    preloader.preload = 'auto';
+    preloader.src = nextAudioSrc;
+    return () => {
+      preloader.removeAttribute('src');
+      preloader.load();
+    };
+  }, [nextAudioSrc]);
+
+  const retryAudio = useCallback(() => {
+    const el = audioRef.current;
+    if (!el || !audioSrc) return;
+    setAudioError(false);
+    setBuffering(true);
+    el.src = audioSrc;
+    el.load();
+    el.playbackRate = rateRef.current;
+    el.play().catch(() => {
+      setBuffering(false);
+      setAudioError(true);
+    });
   }, [audioSrc]);
 
   const togglePlay = useCallback(() => {
@@ -680,13 +718,30 @@ function DictationStudioView({ slug }: { slug: string }) {
         ref={audioRef}
         loop={loop}
         preload="auto"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
+        onPlay={() => {
+          setPlaying(true);
+          setAudioError(false);
+        }}
+        onPlaying={() => setBuffering(false)}
+        onWaiting={() => setBuffering(true)}
+        onCanPlay={() => setBuffering(false)}
+        onPause={() => {
+          setPlaying(false);
+          setBuffering(false);
+        }}
         onEnded={() => {
+          setBuffering(false);
           if (!loop) setPlaying(false);
         }}
-        onError={() => setPlaying(false)}
-        onAbort={() => setPlaying(false)}
+        onError={() => {
+          setPlaying(false);
+          setBuffering(false);
+          if (audioSrc) setAudioError(true);
+        }}
+        onAbort={() => {
+          setPlaying(false);
+          setBuffering(false);
+        }}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
       />
@@ -750,16 +805,26 @@ function DictationStudioView({ slug }: { slug: string }) {
                     <div className="flex items-center gap-2.5 flex-1 min-w-0">
                       <motion.button
                         type="button"
-                        onClick={togglePlay}
+                        onClick={audioError ? retryAudio : togglePlay}
                         whileTap={
                           reduce
                             ? undefined
                             : { scale: 0.92, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
                         }
-                        className="w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-[#1849a9] hover:bg-[#143b8a] text-white flex items-center justify-center shrink-0 cursor-pointer shadow-xs"
-                        aria-label={playing ? 'Tạm dừng' : 'Phát câu này'}
+                        className={`w-11 h-11 sm:w-10 sm:h-10 rounded-full text-white flex items-center justify-center shrink-0 cursor-pointer shadow-xs ${
+                          audioError ? 'bg-[#c4332b] hover:bg-[#a62922]' : 'bg-[#1849a9] hover:bg-[#143b8a]'
+                        }`}
+                        aria-label={audioError ? 'Thử tải lại âm thanh' : playing ? 'Tạm dừng' : 'Phát câu này'}
                       >
-                        {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+                        {buffering ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : audioError ? (
+                          <RefreshCw className="w-4 h-4" />
+                        ) : playing ? (
+                          <Pause className="w-4 h-4" />
+                        ) : (
+                          <Play className="w-4 h-4 ml-0.5" />
+                        )}
                       </motion.button>
 
                       <button
@@ -816,6 +881,22 @@ function DictationStudioView({ slug }: { slug: string }) {
                       </button>
                     </div>
                   </div>
+                  {audioError && (
+                    <div className="mt-2 flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#fdecec] border border-[#f5b4b0] text-xs text-[#991b1b]">
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        Không tải được audio câu này do mạng gián đoạn.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={retryAudio}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#f5b4b0] font-semibold hover:bg-[#fff5f5] cursor-pointer shrink-0"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        <span>Thử lại</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Optional Part 1 Photo / Part 3-4 Graphic */}

@@ -94,21 +94,9 @@ export function FloatingNotesWidget() {
   const { data: notes = [], isLoading } = useQuery({
     queryKey: ['user-notes', user?.id || 'guest'],
     queryFn: () => api.getNotes(),
-    enabled: !isAuthPage,
-    staleTime: 20_000,
+    enabled: !isAuthPage && open,
+    staleTime: 5 * 60_000,
   });
-
-  // Escape key closes panel
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, setOpen]);
 
   // Lock background page scroll while mobile bottom-sheet is open
   useEffect(() => {
@@ -225,12 +213,35 @@ export function FloatingNotesWidget() {
     setSaveState('idle');
   };
 
-  const handleClosePanel = async () => {
+  const handleClosePanel = useCallback(async () => {
     if (dirtyRef.current) {
       await persistEditor();
     }
     setOpen(false);
-  };
+  }, [persistEditor, setOpen]);
+
+  // Escape key flushes pending edits before closing
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        void handleClosePanel();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, handleClosePanel]);
+
+  // Flush pending edits if panel is closed externally (e.g. via mobile Navbar toggle or route switch)
+  const prevOpenRef = useRef(open);
+  const persistRef = useRef(persistEditor);
+  persistRef.current = persistEditor;
+  useEffect(() => {
+    if (prevOpenRef.current && !open && dirtyRef.current) {
+      void persistRef.current();
+    }
+    prevOpenRef.current = open;
+  }, [open]);
 
   const handleDeleteNote = async (id: number, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -634,7 +645,10 @@ export function FloatingNotesWidget() {
       {/* Floating Chat-Style Bubble Trigger (Desktop / Tablet md+ only — mobile uses the top Navbar button) */}
       <motion.button
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (open) void handleClosePanel();
+          else setOpen(true);
+        }}
         whileHover={reduce ? undefined : { scale: 1.05, transition: { duration: MOTION.cardHoverMs / 1000, ease: MOTION.enter } }}
         whileTap={reduce ? undefined : { scale: 0.93, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }}
         aria-label={open ? 'Đóng sổ ghi chú' : 'Mở sổ ghi chú'}

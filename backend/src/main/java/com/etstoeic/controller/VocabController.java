@@ -91,9 +91,28 @@ public class VocabController {
         return ApiResponse.ok(vocabService.listNotebook(user.id()));
     }
 
+    @GetMapping("/notebook/page")
+    public ApiResponse<Map<String, Object>> notebookPage(
+            @AuthenticationPrincipal UserPrincipal user,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int size
+    ) {
+        Page<UserVocabDto> res = vocabService.listNotebookPage(user.id(), page, size);
+        return ApiResponse.ok(Map.of(
+                "items", res.getContent(),
+                "page", res.getNumber(),
+                "size", res.getSize(),
+                "totalElements", res.getTotalElements(),
+                "totalPages", res.getTotalPages()
+        ));
+    }
+
     @GetMapping("/due")
-    public ApiResponse<List<UserVocabDto>> due(@AuthenticationPrincipal UserPrincipal user) {
-        return ApiResponse.ok(vocabService.listDueFlashcards(user.id()));
+    public ApiResponse<List<UserVocabDto>> due(
+            @AuthenticationPrincipal UserPrincipal user,
+            @RequestParam(defaultValue = "80") int limit
+    ) {
+        return ApiResponse.ok(vocabService.listDueFlashcards(user.id(), limit));
     }
 
     @GetMapping("/stats")

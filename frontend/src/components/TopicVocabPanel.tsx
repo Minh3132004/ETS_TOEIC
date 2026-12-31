@@ -39,7 +39,9 @@ export function TopicVocabPanel() {
     queryFn: () =>
       api.getTopicVocab({
         topic: selectedTopicId || undefined,
+        includeItems: Boolean(selectedTopicId),
       }),
+    staleTime: 60_000,
   });
 
   const topics: TopicSummaryDto[] = data?.topics || [];
@@ -75,12 +77,36 @@ export function TopicVocabPanel() {
   };
 
   const handleToggleMastered = async (item: TopicVocabItemDto) => {
-    try {
-      await api.toggleTopicVocabMastered(item.id);
-      queryClient.invalidateQueries({ queryKey: ['vocab-topics'] });
-    } catch (e: any) {
-      pushToast(e.message || 'Không thể cập nhật tiến độ', 'error');
+    const qKey = ['vocab-topics', selectedTopicId || 'catalog'] as const;
+    const prev = queryClient.getQueryData<typeof data>(qKey);
+    const nextMastered = !item.mastered;
+    const delta = nextMastered ? 1 : -1;
+    if (prev) {
+      queryClient.setQueryData(qKey, {
+        ...prev,
+        masteredCount: Math.max(0, prev.masteredCount + delta),
+        topics: prev.topics.map((t) =>
+          t.topicId === item.topicId ? { ...t, mastered: Math.max(0, t.mastered + delta) } : t
+        ),
+        items: prev.items.map((it) => (it.id === item.id ? { ...it, mastered: nextMastered } : it)),
+      });
     }
+    queryClient.setQueryData<typeof data>(['vocab-topics', 'catalog'], (old) =>
+      old
+        ? {
+            ...old,
+            masteredCount: Math.max(0, old.masteredCount + delta),
+            topics: old.topics.map((t) =>
+              t.topicId === item.topicId ? { ...t, mastered: Math.max(0, t.mastered + delta) } : t
+            ),
+          }
+        : old
+    );
+    api.toggleTopicVocabMastered(item.id).catch((e: any) => {
+      if (prev) queryClient.setQueryData(qKey, prev);
+      queryClient.invalidateQueries({ queryKey: ['vocab-topics', 'catalog'] });
+      pushToast(e?.message || 'Không thể cập nhật tiến độ', 'error');
+    });
   };
 
   const handleSaveWord = async (item: TopicVocabItemDto) => {
@@ -88,6 +114,14 @@ export function TopicVocabPanel() {
       pushToast('Vui lòng đăng nhập để lưu từ vào Sổ từ của tôi', 'info');
       navigate('/auth');
       return;
+    }
+    const qKey = ['vocab-topics', selectedTopicId || 'catalog'] as const;
+    const prev = queryClient.getQueryData<typeof data>(qKey);
+    if (prev) {
+      queryClient.setQueryData(qKey, {
+        ...prev,
+        items: prev.items.map((it) => (it.id === item.id ? { ...it, savedToFlashcards: true } : it)),
+      });
     }
     try {
       await api.saveVocab({
@@ -101,11 +135,11 @@ export function TopicVocabPanel() {
         toeicTip: item.mnemonicTip || item.topicTitleVi,
       });
       pushToast(`Đã lưu "${item.word}" vào Sổ từ của tôi`, 'success');
-      queryClient.invalidateQueries({ queryKey: ['vocab-topics'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-due'] });
       queryClient.invalidateQueries({ queryKey: ['vocab-stats'] });
     } catch (e: any) {
+      if (prev) queryClient.setQueryData(qKey, prev);
       pushToast(e.message || 'Không thể lưu từ', 'error');
     }
   };

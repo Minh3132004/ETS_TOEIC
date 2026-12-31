@@ -12,6 +12,9 @@ import jakarta.persistence.EntityManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
@@ -38,6 +41,7 @@ public class AuthService {
     private final EmailService emailService;
     private final ActivityService activityService;
     private final EntityManager entityManager;
+    private final TransactionTemplate transactionTemplate;
 
     public AuthService(
             UserRepository userRepository,
@@ -47,7 +51,8 @@ public class AuthService {
             MediaStorageService mediaStorageService,
             EmailService emailService,
             ActivityService activityService,
-            EntityManager entityManager
+            EntityManager entityManager,
+            TransactionTemplate transactionTemplate
     ) {
         this.userRepository = userRepository;
         this.resetTokenRepository = resetTokenRepository;
@@ -57,6 +62,7 @@ public class AuthService {
         this.emailService = emailService;
         this.activityService = activityService;
         this.entityManager = entityManager;
+        this.transactionTemplate = transactionTemplate;
     }
 
     @Transactional
@@ -116,12 +122,10 @@ public class AuthService {
         }
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public UserDto getProfile(Long userId, String guestToken) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
-        claimGuestData(user.getId(), guestToken);
-        activityService.recordDailyCheckIn(user.getId());
         return toDto(user);
     }
 
@@ -134,7 +138,7 @@ public class AuthService {
 
         entityManager.createNativeQuery("""
                 UPDATE exam_attempts
-                   SET user_id = :uid
+                   SET user_id = :uid, guest_token = NULL
                  WHERE user_id IS NULL AND guest_token = :gt
                 """)
                 .setParameter("uid", userId)
@@ -216,17 +220,40 @@ public class AuthService {
     public UserDto updateAvatar(Long userId, MultipartFile file) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
+        String oldAvatarUrl = user.getAvatarUrl();
         String url = mediaStorageService.storeAvatar(userId, file);
         user.setAvatarUrl(url);
-        return toDto(userRepository.save(user));
+        User saved = userRepository.save(user);
+        if (oldAvatarUrl != null && !oldAvatarUrl.isBlank() && !oldAvatarUrl.equals(url)) {
+            scheduleMediaDeleteAfterCommit(oldAvatarUrl);
+        }
+        return toDto(saved);
     }
 
     @Transactional
     public UserDto removeAvatar(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
+        String oldAvatarUrl = user.getAvatarUrl();
         user.setAvatarUrl(null);
-        return toDto(userRepository.save(user));
+        User saved = userRepository.save(user);
+        if (oldAvatarUrl != null && !oldAvatarUrl.isBlank()) {
+            scheduleMediaDeleteAfterCommit(oldAvatarUrl);
+        }
+        return toDto(saved);
+    }
+
+    private void scheduleMediaDeleteAfterCommit(String mediaUrl) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    mediaStorageService.deleteMedia(mediaUrl);
+                }
+            });
+        } else {
+            mediaStorageService.deleteMedia(mediaUrl);
+        }
     }
 
     @Transactional
@@ -243,7 +270,12 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    @Transactional
+    private record PendingOtpEmail(String email, String fullName, String otp, Long tokenId) {}
+
+    /**
+     * Deliberately NOT @Transactional on the outer method so HikariCP DB connections
+     * are released immediately after persisting the OTP token, before blocking on SMTP I/O.
+     */
     public void requestPasswordReset(ForgotPasswordRequest req) {
         if (!emailService.isConfigured()) {
             throw AppException.serviceUnavailable(
@@ -252,41 +284,61 @@ public class AuthService {
         }
 
         String email = req.email().trim().toLowerCase();
-        Optional<User> optUser = userRepository.findByEmailIgnoreCase(email);
-        if (optUser.isEmpty() || !optUser.get().isEnabled()) {
-            // Silent return to prevent email enumeration
+        PendingOtpEmail pending = transactionTemplate.execute(status -> {
+            Optional<User> optUser = userRepository.findByEmailIgnoreCase(email);
+            if (optUser.isEmpty() || !optUser.get().isEnabled()) {
+                // Silent return to prevent email enumeration
+                return null;
+            }
+
+            User user = optUser.get();
+            Instant now = Instant.now();
+
+            Optional<PasswordResetToken> latest = resetTokenRepository.findTopByUserIdOrderByCreatedAtDesc(user.getId());
+            if (latest.isPresent() && latest.get().getCreatedAt().isAfter(now.minusSeconds(OTP_COOLDOWN_SECONDS))) {
+                throw AppException.badRequest("Vui lòng chờ 60 giây trước khi yêu cầu gửi lại mã mới");
+            }
+
+            // Invalidate previous unused tokens
+            List<PasswordResetToken> active = resetTokenRepository.findByUserIdAndUsedAtIsNull(user.getId());
+            for (PasswordResetToken old : active) {
+                old.setUsedAt(now);
+            }
+            if (!active.isEmpty()) {
+                resetTokenRepository.saveAll(active);
+            }
+
+            String otp = String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
+            PasswordResetToken token = new PasswordResetToken();
+            token.setUserId(user.getId());
+            token.setCodeHash(sha256Hex(otp));
+            token.setExpiresAt(now.plus(OTP_EXPIRY_MINUTES, ChronoUnit.MINUTES));
+            token.setAttempts(0);
+            PasswordResetToken saved = resetTokenRepository.save(token);
+            return new PendingOtpEmail(user.getEmail(), user.getFullName(), otp, saved.getId());
+        });
+
+        if (pending == null) {
             return;
         }
 
-        User user = optUser.get();
-        Instant now = Instant.now();
-
-        Optional<PasswordResetToken> latest = resetTokenRepository.findTopByUserIdOrderByCreatedAtDesc(user.getId());
-        if (latest.isPresent() && latest.get().getCreatedAt().isAfter(now.minusSeconds(OTP_COOLDOWN_SECONDS))) {
-            throw AppException.badRequest("Vui lòng chờ 60 giây trước khi yêu cầu gửi lại mã mới");
+        try {
+            emailService.sendPasswordResetOtp(pending.email(), pending.fullName(), pending.otp());
+        } catch (RuntimeException ex) {
+            // Mark undelivered token as used so a failed email cannot leave an active OTP behind
+            transactionTemplate.executeWithoutResult(status ->
+                    resetTokenRepository.findById(pending.tokenId()).ifPresent(t -> {
+                        if (t.getUsedAt() == null) {
+                            t.setUsedAt(Instant.now());
+                            resetTokenRepository.save(t);
+                        }
+                    })
+            );
+            throw ex;
         }
-
-        // Invalidate previous unused tokens
-        List<PasswordResetToken> active = resetTokenRepository.findByUserIdAndUsedAtIsNull(user.getId());
-        for (PasswordResetToken old : active) {
-            old.setUsedAt(now);
-        }
-        if (!active.isEmpty()) {
-            resetTokenRepository.saveAll(active);
-        }
-
-        String otp = String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
-        PasswordResetToken token = new PasswordResetToken();
-        token.setUserId(user.getId());
-        token.setCodeHash(sha256Hex(otp));
-        token.setExpiresAt(now.plus(OTP_EXPIRY_MINUTES, ChronoUnit.MINUTES));
-        token.setAttempts(0);
-        resetTokenRepository.save(token);
-
-        emailService.sendPasswordResetOtp(user.getEmail(), user.getFullName(), otp);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = AppException.class)
     public void resetPassword(ResetPasswordRequest req) {
         String email = req.email().trim().toLowerCase();
         User user = userRepository.findByEmailIgnoreCase(email)
@@ -310,10 +362,16 @@ public class AuthService {
         if (!MessageDigest.isEqual(
                 expectedHash.getBytes(StandardCharsets.UTF_8),
                 providedHash.getBytes(StandardCharsets.UTF_8))) {
-            token.setAttempts(token.getAttempts() + 1);
+            int nextAttempts = token.getAttempts() + 1;
+            token.setAttempts(nextAttempts);
+            if (nextAttempts >= OTP_MAX_ATTEMPTS) {
+                token.setUsedAt(now);
+            }
             resetTokenRepository.save(token);
-            int left = Math.max(0, OTP_MAX_ATTEMPTS - token.getAttempts());
-            throw AppException.badRequest("Mã xác nhận không đúng" + (left > 0 ? " (còn " + left + " lần thử)" : ""));
+            int left = Math.max(0, OTP_MAX_ATTEMPTS - nextAttempts);
+            throw AppException.badRequest(left > 0
+                    ? "Mã xác nhận không đúng (còn " + left + " lần thử)"
+                    : "Bạn đã nhập sai mã quá nhiều lần. Vui lòng yêu cầu mã mới.");
         }
 
         token.setUsedAt(now);

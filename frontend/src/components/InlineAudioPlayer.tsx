@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
+import { Loader2, Pause, Play, RefreshCw, RotateCcw, Volume2 } from 'lucide-react';
 import { resolveMediaUrl } from '@/config/shared';
 import { MOTION } from '@/motion/tokens';
 
@@ -31,6 +31,8 @@ export function InlineAudioPlayer({ audioUrl, label, compact = false, dark = fal
   const audioRef = useRef<HTMLAudioElement>(null);
   const reduce = useReducedMotion();
   const [playing, setPlaying] = useState(false);
+  const [buffering, setBuffering] = useState(false);
+  const [audioError, setAudioError] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [rate, setRate] = useState(1);
@@ -50,6 +52,8 @@ export function InlineAudioPlayer({ audioUrl, label, compact = false, dark = fal
 
   useEffect(() => {
     setPlaying(false);
+    setBuffering(false);
+    setAudioError(false);
     setCurrentTime(0);
     setDuration(0);
   }, [srcUrl]);
@@ -64,11 +68,28 @@ export function InlineAudioPlayer({ audioUrl, label, compact = false, dark = fal
     const el = audioRef.current;
     if (!el) return;
     if (el.paused) {
+      setAudioError(false);
       broadcastAudioPlay(playerId);
-      el.play().catch(() => {});
+      el.play().catch(() => {
+        setBuffering(false);
+        setPlaying(false);
+      });
     } else {
       el.pause();
     }
+  };
+
+  const retryAudio = () => {
+    const el = audioRef.current;
+    if (!el) return;
+    setAudioError(false);
+    setBuffering(true);
+    el.load();
+    broadcastAudioPlay(playerId);
+    el.play().catch(() => {
+      setBuffering(false);
+      setAudioError(true);
+    });
   };
 
   const replay = () => {
@@ -101,33 +122,71 @@ export function InlineAudioPlayer({ audioUrl, label, compact = false, dark = fal
         ref={audioRef}
         src={srcUrl}
         preload="none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-        onError={() => setPlaying(false)}
+        onPlay={() => {
+          setPlaying(true);
+          setAudioError(false);
+        }}
+        onPlaying={() => setBuffering(false)}
+        onWaiting={() => setBuffering(true)}
+        onCanPlay={() => setBuffering(false)}
+        onPause={() => {
+          setPlaying(false);
+          setBuffering(false);
+        }}
+        onEnded={() => {
+          setPlaying(false);
+          setBuffering(false);
+        }}
+        onError={() => {
+          setPlaying(false);
+          setBuffering(false);
+          setAudioError(true);
+        }}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
       />
 
       <motion.button
         type="button"
-        onClick={togglePlay}
+        onClick={audioError ? retryAudio : togglePlay}
         whileTap={
           reduce
             ? undefined
             : { scale: 0.92, transition: { duration: MOTION.microPressMs / 1000, ease: MOTION.fade } }
         }
-        aria-label={playing ? `Tạm dừng ${label || 'audio'}` : `Phát ${label || 'audio'}`}
+        aria-label={audioError ? 'Thử tải lại audio' : playing ? `Tạm dừng ${label || 'audio'}` : `Phát ${label || 'audio'}`}
         className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
-          dark
+          audioError
+            ? 'bg-[#c4332b] text-white'
+            : dark
             ? 'bg-sky-500 hover:bg-sky-400 text-slate-950'
             : playing
             ? 'bg-[#1849a9] text-white'
             : 'bg-[#14161a] hover:bg-[#272b33] text-white'
         }`}
       >
-        {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
+        {buffering ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : audioError ? (
+          <RefreshCw className="w-3.5 h-3.5" />
+        ) : playing ? (
+          <Pause className="w-3.5 h-3.5" />
+        ) : (
+          <Play className="w-3.5 h-3.5 ml-0.5" />
+        )}
       </motion.button>
+
+      {audioError && (
+        <button
+          type="button"
+          onClick={retryAudio}
+          className={`text-[11px] font-semibold cursor-pointer shrink-0 ${
+            dark ? 'text-rose-300 hover:text-rose-200' : 'text-[#c4332b] hover:underline'
+          }`}
+        >
+          Lỗi mạng · Thử lại
+        </button>
+      )}
 
       {label && (
         <span

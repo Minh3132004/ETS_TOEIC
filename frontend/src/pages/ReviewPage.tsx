@@ -45,6 +45,7 @@ export function ReviewPage() {
     queryKey: ['attempt-review', id],
     queryFn: () => api.getAttemptReview(id),
     enabled: Number.isFinite(id),
+    staleTime: Infinity,
   });
 
   const groupMap = useMemo(() => {

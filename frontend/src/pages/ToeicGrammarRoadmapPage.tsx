@@ -169,6 +169,7 @@ export function ToeicGrammarRoadmapCatalog() {
   const { data, isLoading } = useQuery({
     queryKey: ['grammar-roadmap'],
     queryFn: api.getGrammarRoadmap,
+    staleTime: 10 * 60_000,
   });
 
   if (isLoading) {
@@ -502,6 +503,7 @@ export function ToeicGrammarLessonPage() {
     queryKey: ['grammar-roadmap-lesson', slug],
     queryFn: () => api.getGrammarRoadmapLesson(slug),
     enabled: Boolean(slug),
+    staleTime: 15 * 60_000,
   });
 
   useEffect(() => {
@@ -1145,6 +1147,7 @@ export function ToeicGrammarCheckpointPage() {
     queryKey: ['grammar-checkpoint', stage],
     queryFn: () => api.getGrammarRoadmapCheckpoint(stage),
     enabled: Boolean(stage),
+    staleTime: 15 * 60_000,
   });
 
   useEffect(() => {

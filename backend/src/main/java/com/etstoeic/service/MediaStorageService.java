@@ -10,6 +10,8 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -19,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.ZoneOffset;
@@ -141,8 +144,8 @@ public class MediaStorageService {
 
         if (isR2UploadEnabled()) {
             try {
-                uploadToR2(objectKey, file.getBytes(), contentType);
-                log.info("Uploaded audio directly to Cloudflare R2: {}", objectKey);
+                uploadMultipartToR2(objectKey, file, contentType);
+                log.info("Uploaded audio directly to Cloudflare R2 (streamed): {}", objectKey);
                 return "/media/" + objectKey;
             } catch (Exception e) {
                 throw new RuntimeException("Không thể tải tệp âm thanh lên Cloudflare R2: " + e.getMessage(), e);
@@ -196,8 +199,8 @@ public class MediaStorageService {
 
         if (isR2UploadEnabled() && isR2PublicEnabled()) {
             try {
-                uploadToR2(objectKey, file.getBytes(), contentType);
-                log.info("Uploaded user avatar to Cloudflare R2: {}", objectKey);
+                uploadMultipartToR2(objectKey, file, contentType);
+                log.info("Uploaded user avatar to Cloudflare R2 (streamed): {}", objectKey);
                 return r2PublicUrl + "/" + objectKey;
             } catch (Exception e) {
                 log.warn("R2 avatar upload failed, falling back to local disk: {}", e.getMessage());
@@ -218,7 +221,72 @@ public class MediaStorageService {
         }
     }
 
-    private void uploadToR2(String objectKey, byte[] payload, String contentType) throws Exception {
+    /**
+     * Deletes a previously uploaded media asset (currently avatars or audio) from Cloudflare R2 or local disk.
+     * Swallows cleanup errors with a warning log so profile/admin writes are never disrupted.
+     */
+    public void deleteMedia(String rawUrl) {
+        if (rawUrl == null || rawUrl.isBlank()) {
+            return;
+        }
+        String u = rawUrl.trim();
+        try {
+            if (isR2PublicEnabled() && u.startsWith(r2PublicUrl + "/")) {
+                String objectKey = u.substring(r2PublicUrl.length() + 1);
+                if (isManagedDeleteKey(objectKey) && isR2UploadEnabled()) {
+                    deleteFromR2(objectKey);
+                    log.info("Deleted old media from Cloudflare R2: {}", objectKey);
+                }
+                return;
+            }
+            if (u.startsWith("/media/")) {
+                String rel = u.substring("/media/".length());
+                if (!isManagedDeleteKey(rel)) {
+                    return;
+                }
+                Path target = mediaRoot.resolve(rel).normalize();
+                if (target.startsWith(mediaRoot)) {
+                    Files.deleteIfExists(target);
+                }
+                if (isR2UploadEnabled() && rel.startsWith("audio/")) {
+                    deleteFromR2(rel);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Failed to delete old media asset {}: {}", rawUrl, e.getMessage());
+        }
+    }
+
+    private static boolean isManagedDeleteKey(String key) {
+        if (key == null || key.isBlank() || key.contains("..")) {
+            return false;
+        }
+        return key.startsWith("avatars/") || key.startsWith("audio/");
+    }
+
+    private void uploadMultipartToR2(String objectKey, MultipartFile file, String contentType) throws Exception {
+        Path tempFile = Files.createTempFile("ets-r2-upload-", ".tmp");
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            try (InputStream rawIn = file.getInputStream();
+                 DigestInputStream digestIn = new DigestInputStream(rawIn, md);
+                 OutputStream out = Files.newOutputStream(tempFile)) {
+                byte[] buffer = new byte[64 * 1024];
+                int read;
+                while ((read = digestIn.read(buffer)) != -1) {
+                    out.write(buffer, 0, read);
+                }
+            }
+            String payloadHash = HexFormat.of().formatHex(md.digest());
+            uploadFileToR2(objectKey, tempFile, payloadHash, contentType);
+        } finally {
+            try {
+                Files.deleteIfExists(tempFile);
+            } catch (IOException ignored) {}
+        }
+    }
+
+    private void uploadFileToR2(String objectKey, Path tempFile, String payloadHash, String contentType) throws Exception {
         URI endpointUri = URI.create(r2Endpoint);
         String host = endpointUri.getHost();
         if (endpointUri.getPort() > 0) {
@@ -233,7 +301,6 @@ public class MediaStorageService {
         String region = "auto";
         String service = "s3";
 
-        String payloadHash = sha256Hex(payload);
         String canonicalHeaders =
                 "cache-control:public, max-age=31536000, immutable\n" +
                 "content-type:" + contentType + "\n" +
@@ -252,8 +319,8 @@ public class MediaStorageService {
                 + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
 
         HttpRequest request = HttpRequest.newBuilder(targetUri)
-                .timeout(Duration.ofSeconds(120))
-                .PUT(HttpRequest.BodyPublishers.ofByteArray(payload))
+                .timeout(Duration.ofSeconds(180))
+                .PUT(HttpRequest.BodyPublishers.ofFile(tempFile))
                 .header("Cache-Control", "public, max-age=31536000, immutable")
                 .header("Content-Type", contentType)
                 .header("x-amz-content-sha256", payloadHash)
@@ -264,6 +331,51 @@ public class MediaStorageService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() < 200 || response.statusCode() >= 300) {
             throw new IOException("R2 PUT HTTP " + response.statusCode() + ": " + response.body());
+        }
+    }
+
+    private void deleteFromR2(String objectKey) throws Exception {
+        URI endpointUri = URI.create(r2Endpoint);
+        String host = endpointUri.getHost();
+        if (endpointUri.getPort() > 0) {
+            host += ":" + endpointUri.getPort();
+        }
+        String canonicalUri = "/" + r2BucketName + "/" + encodePath(objectKey);
+        URI targetUri = URI.create(r2Endpoint + canonicalUri);
+
+        ZonedDateTime now = ZonedDateTime.now(ZoneOffset.UTC);
+        String amzDate = AMZ_DATE_FMT.format(now);
+        String dateStamp = DATE_STAMP_FMT.format(now);
+        String region = "auto";
+        String service = "s3";
+
+        String payloadHash = sha256Hex(new byte[0]);
+        String canonicalHeaders =
+                "host:" + host + "\n" +
+                "x-amz-content-sha256:" + payloadHash + "\n" +
+                "x-amz-date:" + amzDate + "\n";
+        String signedHeaders = "host;x-amz-content-sha256;x-amz-date";
+
+        String canonicalRequest = "DELETE\n" + canonicalUri + "\n\n" + canonicalHeaders + "\n" + signedHeaders + "\n" + payloadHash;
+        String credentialScope = dateStamp + "/" + region + "/" + service + "/aws4_request";
+        String stringToSign = "AWS4-HMAC-SHA256\n" + amzDate + "\n" + credentialScope + "\n" + sha256Hex(canonicalRequest.getBytes(StandardCharsets.UTF_8));
+
+        byte[] signingKey = getSignatureKey(r2SecretAccessKey, dateStamp, region, service);
+        String signature = HexFormat.of().formatHex(hmacSha256(signingKey, stringToSign));
+        String authorization = "AWS4-HMAC-SHA256 Credential=" + r2AccessKeyId + "/" + credentialScope
+                + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
+
+        HttpRequest request = HttpRequest.newBuilder(targetUri)
+                .timeout(Duration.ofSeconds(30))
+                .DELETE()
+                .header("x-amz-content-sha256", payloadHash)
+                .header("x-amz-date", amzDate)
+                .header("Authorization", authorization)
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 300 && response.statusCode() != 404) {
+            throw new IOException("R2 DELETE HTTP " + response.statusCode() + ": " + response.body());
         }
     }
 

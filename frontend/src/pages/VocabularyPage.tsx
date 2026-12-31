@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/api/client';
 import { SHARED_CONSTANTS } from '@/config/shared';
-import { UserVocabDto, VocabEntryDto } from '@/types';
+import { UserVocabDto, VocabEntryDto, VocabStatsDto } from '@/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { speakWord } from '@/components/VocabCardTable';
@@ -66,9 +66,9 @@ export function VocabularyPage() {
   // Flashcard state
   const [cardIdx, setCardIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [ratingBusy, setRatingBusy] = useState(false);
   const [reviewedCount, setReviewedCount] = useState(0);
   const [swipeNonce, setSwipeNonce] = useState(0);
+  const refillingRef = useRef(false);
 
   // Add custom word modal & clear-all confirmation
   const [addOpen, setAddOpen] = useState(false);
@@ -85,18 +85,25 @@ export function VocabularyPage() {
     queryKey: ['vocab-stats'],
     queryFn: api.getVocabStats,
     enabled: !!user,
+    staleTime: 30_000,
   });
 
-  const { data: notebook = [] } = useQuery({
-    queryKey: ['vocab-notebook'],
-    queryFn: api.getNotebook,
-    enabled: !!user,
+  const { data: notebookPageData, isLoading: notebookLoading } = useQuery({
+    queryKey: ['vocab-notebook', notebookPage, notebookPageSize],
+    queryFn: () => api.getNotebookPage(notebookPage - 1, notebookPageSize),
+    enabled: !!user && tab === 'notebook' && notebookMode === 'list',
+    staleTime: 60_000,
   });
 
-  const { data: dueCards = [], refetch: refetchDue } = useQuery({
+  const notebook = notebookPageData?.items || [];
+  const notebookTotalItems = notebookPageData?.totalElements ?? stats?.totalSaved ?? 0;
+  const notebookTotalPages = Math.max(1, notebookPageData?.totalPages ?? Math.ceil(notebookTotalItems / notebookPageSize));
+
+  const { data: dueCards = [], isLoading: dueLoading } = useQuery({
     queryKey: ['vocab-due'],
-    queryFn: api.getDueFlashcards,
-    enabled: !!user,
+    queryFn: () => api.getDueFlashcards(80),
+    enabled: !!user && tab === 'notebook' && notebookMode === 'flashcards',
+    staleTime: 60_000,
   });
 
   const { data: dictCollections = [], isLoading: dictCollectionsLoading } = useQuery({
@@ -130,31 +137,85 @@ export function VocabularyPage() {
   const currentCard: UserVocabDto | undefined = dueCards[cardIdx] || dueCards[0];
 
   const handleRate = useCallback(
-    async (quality: number) => {
-      if (!currentCard || ratingBusy) return;
-      setRatingBusy(true);
-      try {
-        await api.reviewFlashcard(currentCard.id, quality);
-        setFlipped(false);
-        if (quality >= 3) {
-          setReviewedCount((c) => c + 1);
-        } else if (dueCards.length <= 1) {
-          pushToast('Thẻ đã được giữ lại để bạn ôn tiếp', 'info');
+    (quality: number) => {
+      if (!currentCard) return;
+      const card = currentCard;
+      const prevDue = queryClient.getQueryData<UserVocabDto[]>(['vocab-due']) || [];
+      const prevStats = queryClient.getQueryData<VocabStatsDto>(['vocab-stats']);
+
+      // 0ms optimistic state & cache update — zero blocking refetch for 2,000+ cards!
+      setFlipped(false);
+      setCardIdx(0);
+      setSwipeNonce((n) => n + 1);
+
+      let nextDueLength = prevDue.length;
+      let nextDueNow = prevStats?.dueNow ?? prevDue.length;
+
+      if (quality >= 3) {
+        setReviewedCount((c) => c + 1);
+        const nextDue = prevDue.filter((item) => item.id !== card.id);
+        nextDueLength = nextDue.length;
+        nextDueNow = Math.max(0, nextDueNow - 1);
+        queryClient.setQueryData<UserVocabDto[]>(['vocab-due'], nextDue);
+        if (prevStats) {
+          queryClient.setQueryData<VocabStatsDto>(['vocab-stats'], {
+            ...prevStats,
+            dueNow: nextDueNow,
+            mastered: prevStats.mastered + 1,
+          });
         }
-        await Promise.all([
-          refetchDue(),
-          queryClient.invalidateQueries({ queryKey: ['vocab-stats'] }),
-          queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] }),
-        ]);
-        setCardIdx(0);
-        setSwipeNonce((n) => n + 1);
-      } catch (e: any) {
-        pushToast(e.message || 'Không thể lưu kết quả ôn tập', 'error');
-      } finally {
-        setRatingBusy(false);
+        queryClient.setQueriesData<{ items: UserVocabDto[]; page: number; size: number; totalElements: number; totalPages: number }>(
+          { queryKey: ['vocab-notebook'] },
+          (old) =>
+            old
+              ? {
+                  ...old,
+                  items: old.items.map((item) =>
+                    item.id === card.id
+                      ? { ...item, repetitions: Math.max(3, item.repetitions + 1), intervalDays: 36500 }
+                      : item
+                  ),
+                }
+              : old
+        );
+      } else {
+        if (prevDue.length <= 1) {
+          pushToast('Thẻ đã được giữ lại để bạn ôn tiếp', 'info');
+        } else {
+          const rest = prevDue.filter((item) => item.id !== card.id);
+          queryClient.setQueryData<UserVocabDto[]>(['vocab-due'], [...rest, card]);
+        }
       }
+
+      // Persist asynchronously in background and seamlessly top up the 80-card batch when running low
+      api
+        .reviewFlashcard(card.id, quality)
+        .then(() => {
+          if (nextDueLength <= 12 && nextDueNow > nextDueLength && !refillingRef.current) {
+            refillingRef.current = true;
+            api
+              .getDueFlashcards(80)
+              .then((fresh) => {
+                queryClient.setQueryData<UserVocabDto[]>(['vocab-due'], (cur = []) => {
+                  const seen = new Set(cur.map((c) => c.id));
+                  const additions = fresh.filter((c) => !seen.has(c.id));
+                  return additions.length > 0 ? [...cur, ...additions] : cur;
+                });
+              })
+              .catch(() => {})
+              .finally(() => {
+                refillingRef.current = false;
+              });
+          }
+        })
+        .catch((e: any) => {
+          queryClient.setQueryData(['vocab-due'], prevDue);
+          if (prevStats) queryClient.setQueryData(['vocab-stats'], prevStats);
+          queryClient.invalidateQueries({ queryKey: ['vocab-notebook'] });
+          pushToast(e?.message || 'Không thể lưu kết quả ôn tập', 'error');
+        });
     },
-    [currentCard, dueCards.length, ratingBusy, refetchDue, queryClient, pushToast]
+    [currentCard, queryClient, pushToast]
   );
 
   const handleSaveFromDict = async (v: VocabEntryDto) => {
@@ -353,7 +414,7 @@ export function VocabularyPage() {
                   ]}
                 />
 
-                {notebook.length > 0 && (
+                {(stats ? stats.totalSaved > 0 : notebook.length > 0) && (
                   <PhationButton
                     size="sm"
                     variant="secondary"
@@ -367,7 +428,11 @@ export function VocabularyPage() {
               </div>
 
               {notebookMode === 'list' ? (
-                notebook.length === 0 ? (
+                notebookLoading ? (
+                  <div className="bg-white border border-[#e6e7eb] rounded-2xl p-10 text-center text-sm text-[#6e7687]">
+                    Đang tải sổ từ vựng...
+                  </div>
+                ) : notebook.length === 0 ? (
                   <div className="bg-white border border-[#e6e7eb] rounded-2xl p-10 text-center space-y-4">
                     <p className="text-sm text-[#525866]">
                       Bạn chưa lưu từ vựng nào. Hãy lưu từ trong <strong>1000 Từ</strong>, <strong>25 Chủ đề</strong> hoặc <strong>Từ điển TOEIC</strong>.
@@ -386,9 +451,7 @@ export function VocabularyPage() {
                 ) : (
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {notebook
-                        .slice((notebookPage - 1) * notebookPageSize, notebookPage * notebookPageSize)
-                        .map((item, idx) => {
+                      {notebook.map((item, idx) => {
                           const isMastered = item.repetitions >= 3 && item.intervalDays >= 14;
                           return (
                             <StaggerItem key={item.id} index={Math.min(idx, 10)}>
@@ -443,8 +506,8 @@ export function VocabularyPage() {
                     </div>
                     <PaginationBar
                       page={notebookPage}
-                      totalPages={Math.max(1, Math.ceil(notebook.length / notebookPageSize))}
-                      totalItems={notebook.length}
+                      totalPages={notebookTotalPages}
+                      totalItems={notebookTotalItems}
                       pageSize={notebookPageSize}
                       onPageChange={setNotebookPage}
                       pageSizeOptions={[12, 24, 48]}
@@ -458,11 +521,15 @@ export function VocabularyPage() {
                 )
               ) : (
                 <div className="max-w-2xl mx-auto py-2 space-y-6">
-                  {!currentCard ? (
+                  {dueLoading ? (
+                    <div className="bg-white border border-[#e6e7eb] rounded-2xl p-10 text-center text-sm text-[#6e7687]">
+                      Đang tải bộ thẻ ôn tập...
+                    </div>
+                  ) : !currentCard ? (
                     <div className="bg-white border border-[#e6e7eb] rounded-2xl p-8 sm:p-10 text-center space-y-4">
                       <CheckCircle2 className="w-12 h-12 text-[#147a4c] mx-auto" />
                       <h2 className="text-xl font-extrabold text-[#14161a]">
-                        {notebook.length === 0
+                        {(stats?.totalSaved ?? notebook.length) === 0
                           ? 'Sổ từ của bạn đang trống'
                           : 'Bạn đã thuộc hết tất cả thẻ trong sổ!'}
                       </h2>
@@ -485,14 +552,16 @@ export function VocabularyPage() {
                   ) : (
                     <>
                       <div className="flex items-center justify-between text-xs font-semibold text-[#6e7687]">
-                        <span>Còn {dueCards.length} thẻ cần ôn · Phiên này: {reviewedCount} thẻ</span>
+                        <span>
+                          Còn {(stats?.dueNow ?? dueCards.length).toLocaleString('vi-VN')} thẻ cần ôn · Phiên này:{' '}
+                          {reviewedCount} thẻ
+                        </span>
                       </div>
 
                       <Flashcard3D
                         cardKey={`${currentCard.id}-${swipeNonce}`}
                         flipped={flipped}
                         onToggle={() => setFlipped((v) => !v)}
-                        swipeDisabled={ratingBusy}
                         onSwipeLeft={() => handleRate(1)}
                         onSwipeRight={() => handleRate(5)}
                         front={
@@ -579,18 +648,16 @@ export function VocabularyPage() {
                         <div className="grid grid-cols-2 gap-3">
                           <button
                             type="button"
-                            disabled={ratingBusy}
                             onClick={() => handleRate(1)}
-                            className="py-3 px-3 min-h-[58px] rounded-xl border border-[#f5b4b0] bg-white hover:bg-[#fdecec]/50 active:scale-[0.97] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-all text-center shadow-2xs"
+                            className="py-3 px-3 min-h-[58px] rounded-xl border border-[#f5b4b0] bg-white hover:bg-[#fdecec]/50 active:scale-[0.97] cursor-pointer transition-all text-center shadow-2xs"
                           >
                             <div className="font-bold text-sm text-[#c4332b]">← Chưa nhớ</div>
                             <div className="text-[11px] text-[#6e7687] mt-0.5">Đưa xuống cuối lượt ôn</div>
                           </button>
                           <button
                             type="button"
-                            disabled={ratingBusy}
                             onClick={() => handleRate(5)}
-                            className="py-3 px-3 min-h-[58px] rounded-xl border border-[#9fd7b5] bg-white hover:bg-[#e9f7ee]/60 active:scale-[0.97] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-all text-center shadow-2xs"
+                            className="py-3 px-3 min-h-[58px] rounded-xl border border-[#9fd7b5] bg-white hover:bg-[#e9f7ee]/60 active:scale-[0.97] cursor-pointer transition-all text-center shadow-2xs"
                           >
                             <div className="font-bold text-sm text-[#147a4c]">Đã thuộc →</div>
                             <div className="text-[11px] text-[#6e7687] mt-0.5">Hoàn thành từ này</div>
@@ -822,7 +889,7 @@ export function VocabularyPage() {
       >
         <div className="space-y-4">
           <p className="text-sm text-[#525866] leading-relaxed">
-            Bạn sắp xóa toàn bộ <strong className="text-[#14161a]">{notebook.length.toLocaleString('vi-VN')} từ</strong> trong Sổ từ của tôi. Thao tác này không thể hoàn tác.
+            Bạn sắp xóa toàn bộ <strong className="text-[#14161a]">{(stats?.totalSaved ?? notebook.length).toLocaleString('vi-VN')} từ</strong> trong Sổ từ của tôi. Thao tác này không thể hoàn tác.
           </p>
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
             <PhationButton
