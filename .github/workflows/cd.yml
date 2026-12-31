@@ -219,13 +219,13 @@ jobs:
 
           if [ "${HEALTHY}" -eq 1 ]; then
             ssh $SSH_OPTS "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "${DEPLOY_PATH}" "${TARGET_TAG}" <<'EOF'
-            set -euo pipefail
-            cd "$1"
-            printf '%s\n' "$2" > .current_image_tag
-            docker image prune -f >/dev/null 2>&1 || true
-            docker ps --filter 'name=ets-toeic' --format 'table {{.Names}}\t{{.Status}}'
-            df -h /
-            EOF
+          set -euo pipefail
+          cd "$1"
+          printf '%s\n' "$2" > .current_image_tag
+          docker image prune -f >/dev/null 2>&1 || true
+          docker ps --filter 'name=ets-toeic' --format 'table {{.Names}}\t{{.Status}}'
+          df -h /
+          EOF
             exit 0
           fi
 
