@@ -1,5 +1,5 @@
 # Stage 1: Build React + TypeScript + Vite frontend with lightweight shared contracts (~8.6 KB)
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /workspace
 
 COPY shared/contracts ./shared/contracts
