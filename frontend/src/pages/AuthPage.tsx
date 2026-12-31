@@ -43,7 +43,7 @@ export function AuthPage() {
         mode === 'login'
           ? await api.login({ email, password })
           : await api.register({ email, password, fullName, targetScore });
-      setSession(res.accessToken, res.refreshToken, res.user);
+      setSession(res.accessToken, res.user);
       queryClient.clear();
       pushToast(mode === 'login' ? `Chào mừng ${res.user.fullName}!` : 'Đăng ký tài khoản thành công!', 'success');
       navigate(res.user.role === 'ADMIN' ? '/admin' : '/tests');

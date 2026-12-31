@@ -32,11 +32,6 @@ public final class AuthDtos {
             String password
     ) {}
 
-    public record RefreshRequest(
-            @NotBlank(message = "Refresh token không được để trống")
-            String refreshToken
-    ) {}
-
     public record ProfileUpdateRequest(
             @NotBlank(message = "Họ tên không được để trống")
             @Size(min = 2, max = 120)
@@ -88,7 +83,6 @@ public final class AuthDtos {
 
     public record AuthResponse(
             String accessToken,
-            String refreshToken,
             UserDto user
     ) {}
 }

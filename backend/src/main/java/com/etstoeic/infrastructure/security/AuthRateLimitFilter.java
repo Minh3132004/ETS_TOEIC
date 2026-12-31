@@ -29,6 +29,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private static final Map<String, LimitRule> RULES = Map.of(
             "/api/v1/auth/login", new LimitRule(15, Duration.ofMinutes(5).toMillis()),
             "/api/v1/auth/register", new LimitRule(8, Duration.ofMinutes(15).toMillis()),
+            "/api/v1/auth/refresh", new LimitRule(60, Duration.ofMinutes(5).toMillis()),
             "/api/v1/auth/forgot-password", new LimitRule(5, Duration.ofMinutes(15).toMillis()),
             "/api/v1/auth/reset-password", new LimitRule(12, Duration.ofMinutes(15).toMillis())
     );

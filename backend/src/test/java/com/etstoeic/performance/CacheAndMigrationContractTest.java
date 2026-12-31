@@ -56,6 +56,18 @@ class CacheAndMigrationContractTest {
     }
 
     @Test
+    void flywayV12DefinesRefreshTokensStore() throws Exception {
+        Path sqlPath = Path.of("src/main/resources/db/migration/V12__refresh_tokens.sql");
+        assertTrue(Files.exists(sqlPath), "V12 migration must exist");
+        String sql = Files.readString(sqlPath);
+        assertTrue(sql.contains("CREATE TABLE IF NOT EXISTS refresh_tokens"));
+        assertTrue(sql.contains("token_hash"));
+        assertTrue(sql.contains("family_id"));
+        assertTrue(sql.contains("revoked_at"));
+        assertTrue(sql.contains("replaced_by_hash"));
+    }
+
+    @Test
     void getProfileIsReadOnlyTransactional() throws Exception {
         Method m = AuthService.class.getMethod("getProfile", Long.class, String.class);
         Transactional tx = m.getAnnotation(Transactional.class);

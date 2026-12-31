@@ -44,8 +44,8 @@ public class JwtService {
         return buildToken(user, accessExpirationMs, "access");
     }
 
-    public String generateRefreshToken(User user) {
-        return buildToken(user, refreshExpirationMs, "refresh");
+    public long getRefreshExpirationMs() {
+        return refreshExpirationMs;
     }
 
     private String buildToken(User user, long ttlMs, String tokenType) {

@@ -6,12 +6,15 @@ import com.etstoeic.infrastructure.mail.EmailService;
 import com.etstoeic.common.AppException;
 import com.etstoeic.dto.AuthDtos.*;
 import com.etstoeic.entity.PasswordResetToken;
+import com.etstoeic.entity.RefreshToken;
 import com.etstoeic.entity.User;
 import com.etstoeic.repository.PasswordResetTokenRepository;
+import com.etstoeic.repository.RefreshTokenRepository;
 import com.etstoeic.repository.UserRepository;
 import com.etstoeic.infrastructure.security.JwtService;
-import io.jsonwebtoken.Claims;
 import jakarta.persistence.EntityManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,19 +28,37 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class AuthService {
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final int OTP_EXPIRY_MINUTES = 15;
     private static final int OTP_COOLDOWN_SECONDS = 60;
     private static final int OTP_MAX_ATTEMPTS = 5;
+    private static final long REFRESH_ROTATION_GRACE_SECONDS = 15;
+
+    public record IssuedSession(AuthResponse response, String rawRefreshToken) {}
+
+    /**
+     * Signals that a recently rotated refresh token was presented within the short
+     * multi-tab race grace window so the controller returns 401 without revoking or
+     * clearing the sibling tab's fresh cookie.
+     */
+    public static final class RefreshGraceException extends RuntimeException {
+        public RefreshGraceException(String message) {
+            super(message);
+        }
+    }
 
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository resetTokenRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final MediaStorageService mediaStorageService;
@@ -49,6 +70,7 @@ public class AuthService {
     public AuthService(
             UserRepository userRepository,
             PasswordResetTokenRepository resetTokenRepository,
+            RefreshTokenRepository refreshTokenRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             MediaStorageService mediaStorageService,
@@ -59,6 +81,7 @@ public class AuthService {
     ) {
         this.userRepository = userRepository;
         this.resetTokenRepository = resetTokenRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.mediaStorageService = mediaStorageService;
@@ -69,7 +92,7 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponse register(RegisterRequest req, String guestToken) {
+    public IssuedSession register(RegisterRequest req, String guestToken) {
         String email = req.email().trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw AppException.conflict("Email này đã được đăng ký");
@@ -84,11 +107,11 @@ public class AuthService {
         user = userRepository.save(user);
         claimGuestData(user.getId(), guestToken);
         activityService.recordDailyCheckIn(user.getId());
-        return issueTokens(user);
+        return issueNewSession(user);
     }
 
     @Transactional
-    public AuthResponse login(LoginRequest req, String guestToken) {
+    public IssuedSession login(LoginRequest req, String guestToken) {
         User user = userRepository.findByEmailIgnoreCase(req.email().trim())
                 .orElseThrow(() -> AppException.unauthorized("Email hoặc mật khẩu không đúng"));
         if (!user.isEnabled()) {
@@ -99,30 +122,86 @@ public class AuthService {
         }
         claimGuestData(user.getId(), guestToken);
         activityService.recordDailyCheckIn(user.getId());
-        return issueTokens(user);
+        return issueNewSession(user);
+    }
+
+    /**
+     * Rotates an HttpOnly refresh token backed by Postgres.
+     * noRollbackFor guarantees reuse-detection family revocations commit even when 401 is thrown.
+     */
+    @Transactional(noRollbackFor = { AppException.class, RefreshGraceException.class })
+    public IssuedSession refresh(String rawRefreshToken, String guestToken) {
+        if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
+            throw AppException.unauthorized("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+        }
+
+        String tokenHash = sha256Hex(rawRefreshToken.trim());
+        RefreshToken existing = refreshTokenRepository.findByTokenHash(tokenHash)
+                .orElseThrow(() -> AppException.unauthorized("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại"));
+
+        Instant now = Instant.now();
+
+        if (existing.getRevokedAt() != null) {
+            boolean withinGraceWindow = existing.getReplacedByHash() != null
+                    && existing.getRevokedAt().isAfter(now.minusSeconds(REFRESH_ROTATION_GRACE_SECONDS));
+            if (withinGraceWindow) {
+                throw new RefreshGraceException("Phiên đang được làm mới ở tab khác");
+            }
+            // Replay/reuse of an already rotated or logged-out token: revoke the entire token family immediately
+            int revokedCount = refreshTokenRepository.revokeFamily(existing.getFamilyId(), now);
+            log.warn("Refresh token reuse detected for userId={} familyId={} (revoked {} active tokens)",
+                    existing.getUserId(), existing.getFamilyId(), revokedCount);
+            throw AppException.unauthorized("Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại");
+        }
+
+        if (existing.getExpiresAt().isBefore(now)) {
+            existing.setRevokedAt(now);
+            refreshTokenRepository.save(existing);
+            throw AppException.unauthorized("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+        }
+
+        User user = userRepository.findById(existing.getUserId())
+                .orElseThrow(() -> {
+                    refreshTokenRepository.revokeFamily(existing.getFamilyId(), now);
+                    return AppException.unauthorized("Tài khoản không tồn tại");
+                });
+        if (!user.isEnabled()) {
+            refreshTokenRepository.revokeFamily(existing.getFamilyId(), now);
+            throw AppException.forbidden("Tài khoản đã bị vô hiệu hóa");
+        }
+
+        // Rotate refresh token within the same family
+        String nextRawToken = generateOpaqueRefreshToken();
+        String nextHash = sha256Hex(nextRawToken);
+
+        existing.setRevokedAt(now);
+        existing.setReplacedByHash(nextHash);
+        refreshTokenRepository.save(existing);
+
+        RefreshToken replacement = new RefreshToken();
+        replacement.setUserId(user.getId());
+        replacement.setTokenHash(nextHash);
+        replacement.setFamilyId(existing.getFamilyId());
+        replacement.setExpiresAt(now.plusMillis(jwtService.getRefreshExpirationMs()));
+        refreshTokenRepository.save(replacement);
+
+        claimGuestData(user.getId(), guestToken);
+        activityService.recordDailyCheckIn(user.getId());
+
+        return new IssuedSession(
+                new AuthResponse(jwtService.generateAccessToken(user), toDto(user)),
+                nextRawToken
+        );
     }
 
     @Transactional
-    public AuthResponse refresh(RefreshRequest req, String guestToken) {
-        try {
-            Claims claims = jwtService.parseToken(req.refreshToken());
-            if (!"refresh".equals(claims.get("type", String.class))) {
-                throw AppException.unauthorized("Refresh token không hợp lệ");
-            }
-            Long userId = Long.parseLong(claims.getSubject());
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> AppException.unauthorized("Tài khoản không tồn tại"));
-            if (!user.isEnabled()) {
-                throw AppException.forbidden("Tài khoản đã bị vô hiệu hóa");
-            }
-            claimGuestData(user.getId(), guestToken);
-            activityService.recordDailyCheckIn(user.getId());
-            return issueTokens(user);
-        } catch (AppException ex) {
-            throw ex;
-        } catch (Exception ex) {
-            throw AppException.unauthorized("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+    public void logout(String rawRefreshToken) {
+        if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
+            return;
         }
+        String tokenHash = sha256Hex(rawRefreshToken.trim());
+        refreshTokenRepository.findByTokenHash(tokenHash)
+                .ifPresent(token -> refreshTokenRepository.revokeFamily(token.getFamilyId(), Instant.now()));
     }
 
     @Transactional(readOnly = true)
@@ -260,7 +339,7 @@ public class AuthService {
     }
 
     @Transactional
-    public void changePassword(Long userId, ChangePasswordRequest req) {
+    public String changePassword(Long userId, ChangePasswordRequest req) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
         if (!passwordEncoder.matches(req.currentPassword(), user.getPasswordHash())) {
@@ -271,6 +350,9 @@ public class AuthService {
         }
         user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
         userRepository.save(user);
+        // Revoke all existing sessions on other devices, then mint a fresh token for the current browser
+        refreshTokenRepository.revokeAllForUser(userId, Instant.now());
+        return persistNewRefreshToken(userId, UUID.randomUUID().toString());
     }
 
     private record PendingOtpEmail(String email, String fullName, String otp, Long tokenId) {}
@@ -382,17 +464,36 @@ public class AuthService {
 
         user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
         userRepository.save(user);
+        refreshTokenRepository.revokeAllForUser(user.getId(), now);
     }
 
-    private AuthResponse issueTokens(User user) {
-        return new AuthResponse(
-                jwtService.generateAccessToken(user),
-                jwtService.generateRefreshToken(user),
-                toDto(user)
+    private IssuedSession issueNewSession(User user) {
+        String rawRefreshToken = persistNewRefreshToken(user.getId(), UUID.randomUUID().toString());
+        return new IssuedSession(
+                new AuthResponse(jwtService.generateAccessToken(user), toDto(user)),
+                rawRefreshToken
         );
     }
 
-    private static String sha256Hex(String raw) {
+    private String persistNewRefreshToken(Long userId, String familyId) {
+        String rawToken = generateOpaqueRefreshToken();
+        Instant now = Instant.now();
+        RefreshToken entity = new RefreshToken();
+        entity.setUserId(userId);
+        entity.setTokenHash(sha256Hex(rawToken));
+        entity.setFamilyId(familyId);
+        entity.setExpiresAt(now.plusMillis(jwtService.getRefreshExpirationMs()));
+        refreshTokenRepository.save(entity);
+        return rawToken;
+    }
+
+    private static String generateOpaqueRefreshToken() {
+        byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    public static String sha256Hex(String raw) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(md.digest(raw.getBytes(StandardCharsets.UTF_8)));

@@ -1,4 +1,4 @@
-import { apiRequest } from '@/shared/api/httpClient';
+import { apiRequest, logoutSession } from '@/shared/api/httpClient';
 import {
   ActivityHeatmapDto,
   AdminOverviewDto,
@@ -36,6 +36,7 @@ export const api = {
     apiRequest<AuthResponse>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   login: (body: { email: string; password: string }) =>
     apiRequest<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+  logout: () => logoutSession(),
   me: () => apiRequest<UserDto>('/auth/me'),
   updateProfile: (body: { fullName: string; targetScore: number }) =>
     apiRequest<UserDto>('/auth/me', { method: 'PUT', body: JSON.stringify(body) }),

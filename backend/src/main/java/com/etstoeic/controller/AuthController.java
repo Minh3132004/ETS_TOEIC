@@ -1,9 +1,12 @@
 package com.etstoeic.controller;
 
 import com.etstoeic.common.ApiResponse;
+import com.etstoeic.common.AppException;
 import com.etstoeic.dto.AuthDtos.*;
+import com.etstoeic.infrastructure.security.RefreshCookieHelper;
 import com.etstoeic.infrastructure.security.UserPrincipal;
 import com.etstoeic.service.AuthService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -13,33 +16,62 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
     private final AuthService authService;
+    private final RefreshCookieHelper refreshCookieHelper;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, RefreshCookieHelper refreshCookieHelper) {
         this.authService = authService;
+        this.refreshCookieHelper = refreshCookieHelper;
     }
 
     @PostMapping("/register")
     public ApiResponse<AuthResponse> register(
             @Valid @RequestBody RegisterRequest req,
-            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken
+            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken,
+            HttpServletResponse httpResponse
     ) {
-        return ApiResponse.ok("Đăng ký thành công", authService.register(req, guestToken));
+        AuthService.IssuedSession session = authService.register(req, guestToken);
+        refreshCookieHelper.writeRefreshCookie(httpResponse, session.rawRefreshToken());
+        return ApiResponse.ok("Đăng ký thành công", session.response());
     }
 
     @PostMapping("/login")
     public ApiResponse<AuthResponse> login(
             @Valid @RequestBody LoginRequest req,
-            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken
+            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken,
+            HttpServletResponse httpResponse
     ) {
-        return ApiResponse.ok("Đăng nhập thành công", authService.login(req, guestToken));
+        AuthService.IssuedSession session = authService.login(req, guestToken);
+        refreshCookieHelper.writeRefreshCookie(httpResponse, session.rawRefreshToken());
+        return ApiResponse.ok("Đăng nhập thành công", session.response());
     }
 
     @PostMapping("/refresh")
     public ApiResponse<AuthResponse> refresh(
-            @Valid @RequestBody RefreshRequest req,
-            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken
+            @CookieValue(name = RefreshCookieHelper.COOKIE_NAME, required = false) String rawRefreshToken,
+            @RequestHeader(value = "X-Guest-Token", required = false) String guestToken,
+            HttpServletResponse httpResponse
     ) {
-        return ApiResponse.ok(authService.refresh(req, guestToken));
+        try {
+            AuthService.IssuedSession session = authService.refresh(rawRefreshToken, guestToken);
+            refreshCookieHelper.writeRefreshCookie(httpResponse, session.rawRefreshToken());
+            return ApiResponse.ok(session.response());
+        } catch (AuthService.RefreshGraceException ex) {
+            // Do not clear cookie during multi-tab rotation grace window
+            throw AppException.unauthorized(ex.getMessage());
+        } catch (AppException ex) {
+            refreshCookieHelper.clearRefreshCookie(httpResponse);
+            throw ex;
+        }
+    }
+
+    @PostMapping("/logout")
+    public ApiResponse<Void> logout(
+            @CookieValue(name = RefreshCookieHelper.COOKIE_NAME, required = false) String rawRefreshToken,
+            HttpServletResponse httpResponse
+    ) {
+        authService.logout(rawRefreshToken);
+        refreshCookieHelper.clearRefreshCookie(httpResponse);
+        return ApiResponse.ok("Đã đăng xuất", null);
     }
 
     @PostMapping("/forgot-password")
@@ -86,9 +118,11 @@ public class AuthController {
     @PutMapping("/me/password")
     public ApiResponse<Void> changePassword(
             @AuthenticationPrincipal UserPrincipal user,
-            @Valid @RequestBody ChangePasswordRequest req
+            @Valid @RequestBody ChangePasswordRequest req,
+            HttpServletResponse httpResponse
     ) {
-        authService.changePassword(user.id(), req);
+        String freshRefreshToken = authService.changePassword(user.id(), req);
+        refreshCookieHelper.writeRefreshCookie(httpResponse, freshRefreshToken);
         return ApiResponse.ok("Đổi mật khẩu thành công", null);
     }
 }

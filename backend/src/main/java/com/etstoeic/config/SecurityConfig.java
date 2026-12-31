@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/health", "/actuator/health", "/v3/api-docs/**", "/swagger-ui/**").permitAll()
                         .requestMatchers("/api/v1/config/**").permitAll()
-                        .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password").permitAll()
+                        .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout", "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/tests/**", "/api/v1/collections/**", "/api/v1/vocab/dictionary/**", "/api/v1/vocab/common1000/**", "/api/v1/vocab/topics/**", "/api/v1/analytics/overview", "/api/v1/analytics/activity").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/vocab/topics/*/toggle-mastered").permitAll()
                         .requestMatchers("/api/v1/attempts/**").permitAll()

@@ -18,12 +18,14 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class AdminService {
     private final UserRepository userRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final ExamTestRepository testRepository;
     private final QuestionRepository questionRepository;
     private final VocabEntryRepository vocabRepository;
@@ -35,6 +37,7 @@ public class AdminService {
 
     public AdminService(
             UserRepository userRepository,
+            RefreshTokenRepository refreshTokenRepository,
             ExamTestRepository testRepository,
             QuestionRepository questionRepository,
             VocabEntryRepository vocabRepository,
@@ -45,6 +48,7 @@ public class AdminService {
             BulkPersistenceService bulkPersistenceService
     ) {
         this.userRepository = userRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
         this.testRepository = testRepository;
         this.questionRepository = questionRepository;
         this.vocabRepository = vocabRepository;
@@ -178,8 +182,13 @@ public class AdminService {
             throw AppException.badRequest("Không thể tự hạ quyền hoặc tự khóa tài khoản Admin đang dùng");
         }
         String role = "ADMIN".equalsIgnoreCase(req.role()) ? "ADMIN" : "USER";
+        boolean shouldRevokeSessions = !req.enabled() || !role.equalsIgnoreCase(u.getRole());
         u.setRole(role);
         u.setEnabled(req.enabled());
-        return AuthService.toDto(userRepository.save(u));
+        User saved = userRepository.save(u);
+        if (shouldRevokeSessions) {
+            refreshTokenRepository.revokeAllForUser(targetUserId, Instant.now());
+        }
+        return AuthService.toDto(saved);
     }
 }

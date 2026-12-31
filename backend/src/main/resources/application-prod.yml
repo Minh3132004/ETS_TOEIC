@@ -25,3 +25,8 @@ springdoc:
     enabled: ${SWAGGER_ENABLED:false}
   swagger-ui:
     enabled: ${SWAGGER_ENABLED:false}
+
+app:
+  jwt:
+    cookie-secure: ${APP_JWT_COOKIE_SECURE:true}
+    cookie-same-site: ${APP_JWT_COOKIE_SAME_SITE:Lax}

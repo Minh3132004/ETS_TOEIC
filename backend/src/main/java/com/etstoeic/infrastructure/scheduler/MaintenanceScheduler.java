@@ -29,6 +29,13 @@ public class MaintenanceScheduler {
             int deletedOtps = jdbcTemplate.update(
                     "DELETE FROM password_reset_tokens WHERE expires_at < NOW() - INTERVAL '7 days'"
             );
+            int deletedRefreshTokens = jdbcTemplate.update(
+                    """
+                    DELETE FROM refresh_tokens
+                     WHERE expires_at < NOW() - INTERVAL '7 days'
+                        OR (revoked_at IS NOT NULL AND revoked_at < NOW() - INTERVAL '7 days')
+                    """
+            );
             int deletedAttempts = jdbcTemplate.update(
                     """
                     DELETE FROM exam_attempts
@@ -37,9 +44,9 @@ public class MaintenanceScheduler {
                        AND updated_at < NOW() - INTERVAL '30 days'
                     """
             );
-            if (deletedOtps > 0 || deletedAttempts > 0) {
-                log.info("Nightly maintenance cleaned {} expired OTP tokens and {} abandoned guest attempts.",
-                        deletedOtps, deletedAttempts);
+            if (deletedOtps > 0 || deletedRefreshTokens > 0 || deletedAttempts > 0) {
+                log.info("Nightly maintenance cleaned {} expired OTP tokens, {} stale refresh tokens, and {} abandoned guest attempts.",
+                        deletedOtps, deletedRefreshTokens, deletedAttempts);
             }
         } catch (Exception e) {
             log.warn("Nightly maintenance cleanup failed: {}", e.getMessage());

@@ -37,7 +37,7 @@ function getInitials(name?: string | null): string {
 }
 
 export function AdminPage() {
-  const { user, logout } = useAuthStore();
+  const { user } = useAuthStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pushToast = useToastStore((s) => s.push);
@@ -188,8 +188,8 @@ export function AdminPage() {
     ...[...SHARED_CONSTANTS.years].reverse().map((y) => ({ value: y, label: `Năm ${y}` })),
   ];
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await api.logout();
     queryClient.clear();
     pushToast('Đã đăng xuất', 'info');
     navigate('/auth', { replace: true });

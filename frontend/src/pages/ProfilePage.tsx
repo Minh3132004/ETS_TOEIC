@@ -36,7 +36,7 @@ export function ProfilePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user, setUser, logout } = useAuthStore();
+  const { user, setUser } = useAuthStore();
   const pushToast = useToastStore((s) => s.push);
 
   const rawTab = searchParams.get('tab');
@@ -241,8 +241,8 @@ export function ProfilePage() {
               variant="secondary"
               size="sm"
               className="flex-1 sm:flex-none text-[#c4332b] hover:bg-[#fdecec] hover:border-[#f5b4b0]"
-              onClick={() => {
-                logout();
+              onClick={async () => {
+                await api.logout();
                 queryClient.clear();
                 pushToast('Đã đăng xuất', 'info');
                 navigate('/');

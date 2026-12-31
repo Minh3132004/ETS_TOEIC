@@ -6,6 +6,7 @@ import { Navbar } from '@/components/Navbar';
 import { FloatingNotesWidget } from '@/components/FloatingNotesWidget';
 import { ToastStack } from '@/motion/PhationPrimitives';
 import { api } from '@/api/client';
+import { bootstrapAuthSession } from '@/shared/api/httpClient';
 import { useAuthStore } from '@/store/useAuthStore';
 import { HomePage } from '@/pages/HomePage';
 
@@ -154,23 +155,30 @@ function AppShell() {
   const { pathname } = useLocation();
   const isExam = pathname.startsWith('/exam/');
   const isAdminRoute = pathname.startsWith('/admin');
+  const authReady = useAuthStore((s) => s.authReady);
   const userId = useAuthStore((s) => s.user?.id ?? null);
   const isAdminUser = useAuthStore((s) => s.user?.role === 'ADMIN');
   const prevUserIdRef = useRef<number | null>(userId);
 
+  // Restore RAM-only access token via HttpOnly refresh cookie once on initial load
+  useEffect(() => {
+    void bootstrapAuthSession();
+  }, []);
+
   // Whenever auth identity changes (guest <-> user or switching accounts), wipe React Query cache
   // so stale guest data is never shown after login without a manual page reload.
   useEffect(() => {
+    if (!authReady) return;
     if (prevUserIdRef.current !== userId) {
       prevUserIdRef.current = userId;
       queryClient.clear();
     }
-  }, [userId]);
+  }, [authReady, userId]);
 
   // Silently record today's login check-in (Asia/Ho_Chi_Minh) once per day per learner
   // so returning logged-in users automatically light up today's square on the heatmap.
   useEffect(() => {
-    if (!userId || isAdminUser) return;
+    if (!authReady || !userId || isAdminUser) return;
     let todayKey: string;
     try {
       todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
@@ -191,7 +199,18 @@ function AppShell() {
         // Ignore
       }
     });
-  }, [userId, isAdminUser]);
+  }, [authReady, userId, isAdminUser]);
+
+  // Avoid flashing guest UI or redirecting /admin during the ~40ms cookie session restore on F5
+  if (!authReady) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#fafafa] text-[#14161a] overflow-x-clip">
+        <main className="flex-1">
+          <RouteFallback />
+        </main>
+      </div>
+    );
+  }
 
   // Dedicated standalone Admin portal: completely separated from learner UI (no learner navbar, bottom tabs, or notes)
   if (isAdminUser) {

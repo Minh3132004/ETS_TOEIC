@@ -2,11 +2,17 @@ package com.etstoeic.infrastructure.security;
 
 import com.etstoeic.common.AppException;
 import com.etstoeic.entity.ExamAttempt;
+import com.etstoeic.entity.RefreshToken;
+import com.etstoeic.entity.User;
 import com.etstoeic.repository.ExamAttemptRepository;
+import com.etstoeic.repository.RefreshTokenRepository;
+import com.etstoeic.repository.UserRepository;
+import com.etstoeic.service.ActivityService;
 import com.etstoeic.service.AttemptService;
 import com.etstoeic.service.AuthService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.ResponseCookie;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -15,8 +21,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.time.Instant;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -137,5 +147,175 @@ class AuthSecurityAndRateLimitTest {
         Method forgotMethod = AuthService.class.getMethod("requestPasswordReset", com.etstoeic.dto.AuthDtos.ForgotPasswordRequest.class);
         assertNull(forgotMethod.getAnnotation(Transactional.class),
                 "requestPasswordReset must not wrap SMTP I/O in a DB @Transactional");
+
+        Method refreshMethod = AuthService.class.getMethod("refresh", String.class, String.class);
+        Transactional refreshTx = refreshMethod.getAnnotation(Transactional.class);
+        assertNotNull(refreshTx, "refresh must be @Transactional");
+        assertTrue(Arrays.asList(refreshTx.noRollbackFor()).contains(AppException.class),
+                "refresh must commit family revocation even when throwing 401 AppException");
+    }
+
+    @Test
+    void refreshCookieHelperBuildsHardenedHttpOnlyCookie() {
+        RefreshCookieHelper prodHelper = new RefreshCookieHelper(true, "Lax", 2_592_000_000L);
+        ResponseCookie issued = prodHelper.buildRefreshCookie("opaque-refresh-value");
+        String header = issued.toString();
+        assertTrue(header.contains("ets_toeic_refresh=opaque-refresh-value"));
+        assertTrue(header.contains("HttpOnly"));
+        assertTrue(header.contains("Secure"));
+        assertTrue(header.contains("SameSite=Lax"));
+        assertTrue(header.contains("Path=/api/v1/auth"));
+        assertEquals(2_592_000L, issued.getMaxAge().getSeconds());
+
+        ResponseCookie cleared = prodHelper.buildClearCookie();
+        assertEquals(0L, cleared.getMaxAge().getSeconds());
+        assertTrue(cleared.isHttpOnly());
+        assertTrue(cleared.isSecure());
+    }
+
+    @Test
+    void jwtFilterAllowsLogoutEvenWithExpiredBearerToken() throws Exception {
+        JwtService jwtService = new JwtService(
+                "unit-test-secret-key-at-least-64-characters-long-for-hmac-sha-256-signing",
+                3600_000L,
+                86400_000L
+        );
+        JwtAuthFilter filter = new JwtAuthFilter(jwtService);
+
+        MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/v1/auth/logout");
+        req.addHeader("Authorization", "Bearer expired.token.value");
+        MockHttpServletResponse res = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(req, res, chain);
+
+        assertEquals(200, res.getStatus());
+        assertNotNull(chain.getRequest(), "Logout must pass through even with expired Bearer token");
+    }
+
+    @Test
+    void refreshTokenRotationGraceWindowAndReuseFamilyRevocation() {
+        JwtService jwtService = new JwtService(
+                "unit-test-secret-key-at-least-64-characters-long-for-hmac-sha-256-signing",
+                3600_000L,
+                86400_000L
+        );
+
+        User activeUser = new User();
+        activeUser.setId(7L);
+        activeUser.setEmail("learner@example.com");
+        activeUser.setFullName("TOEIC Learner");
+        activeUser.setRole("USER");
+        activeUser.setEnabled(true);
+
+        Map<String, RefreshToken> store = new ConcurrentHashMap<>();
+        AtomicLong idSeq = new AtomicLong(1);
+
+        RefreshTokenRepository refreshRepo = (RefreshTokenRepository) Proxy.newProxyInstance(
+                RefreshTokenRepository.class.getClassLoader(),
+                new Class<?>[]{RefreshTokenRepository.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "save" -> {
+                        RefreshToken t = (RefreshToken) args[0];
+                        if (t.getId() == null) t.setId(idSeq.getAndIncrement());
+                        store.put(t.getTokenHash(), t);
+                        yield t;
+                    }
+                    case "findByTokenHash" -> Optional.ofNullable(store.get((String) args[0]));
+                    case "revokeFamily" -> {
+                        String fam = (String) args[0];
+                        Instant now = (Instant) args[1];
+                        int count = 0;
+                        for (RefreshToken t : store.values()) {
+                            if (fam.equals(t.getFamilyId()) && t.getRevokedAt() == null) {
+                                t.setRevokedAt(now);
+                                count++;
+                            }
+                        }
+                        yield count;
+                    }
+                    case "revokeAllForUser" -> {
+                        Long uid = (Long) args[0];
+                        Instant now = (Instant) args[1];
+                        int count = 0;
+                        for (RefreshToken t : store.values()) {
+                            if (uid.equals(t.getUserId()) && t.getRevokedAt() == null) {
+                                t.setRevokedAt(now);
+                                count++;
+                            }
+                        }
+                        yield count;
+                    }
+                    default -> throw new UnsupportedOperationException(method.getName());
+                }
+        );
+
+        UserRepository userRepo = (UserRepository) Proxy.newProxyInstance(
+                UserRepository.class.getClassLoader(),
+                new Class<?>[]{UserRepository.class},
+                (proxy, method, args) -> {
+                    if ("findById".equals(method.getName()) && Long.valueOf(7L).equals(args[0])) {
+                        return Optional.of(activeUser);
+                    }
+                    throw new UnsupportedOperationException(method.getName());
+                }
+        );
+
+        ActivityService noopActivity = new ActivityService(null, null, null) {
+            @Override
+            public void recordDailyCheckIn(Long userId) {
+                // no-op for unit test
+            }
+        };
+
+        AuthService authService = new AuthService(
+                userRepo, null, refreshRepo, null, jwtService, null, null, noopActivity, null, null
+        );
+
+        // Seed initial token T1
+        String rawT1 = "initial-opaque-refresh-token-value-1";
+        RefreshToken t1 = new RefreshToken();
+        t1.setId(idSeq.getAndIncrement());
+        t1.setUserId(7L);
+        t1.setFamilyId("fam-001");
+        t1.setTokenHash(AuthService.sha256Hex(rawT1));
+        t1.setExpiresAt(Instant.now().plusSeconds(3600));
+        store.put(t1.getTokenHash(), t1);
+
+        // 1) Normal rotation T1 -> T2
+        AuthService.IssuedSession rotated = authService.refresh(rawT1, null);
+        assertNotNull(rotated.response().accessToken());
+        assertNotNull(rotated.rawRefreshToken());
+        assertNotEquals(rawT1, rotated.rawRefreshToken());
+        assertNotNull(t1.getRevokedAt(), "Old token T1 must be marked revoked after rotation");
+        assertEquals(AuthService.sha256Hex(rotated.rawRefreshToken()), t1.getReplacedByHash());
+
+        RefreshToken t2 = store.get(AuthService.sha256Hex(rotated.rawRefreshToken()));
+        assertNotNull(t2);
+        assertNull(t2.getRevokedAt(), "New token T2 must be active");
+        assertEquals("fam-001", t2.getFamilyId());
+
+        // 2) Multi-tab grace window: replaying T1 immediately throws RefreshGraceException WITHOUT revoking T2
+        assertThrows(AuthService.RefreshGraceException.class, () -> authService.refresh(rawT1, null));
+        assertNull(t2.getRevokedAt(), "T2 must stay active during 15s grace window");
+
+        // 3) Replay attack outside grace window revokes the ENTIRE family (including T2)
+        t1.setRevokedAt(Instant.now().minusSeconds(60));
+        AppException reuseEx = assertThrows(AppException.class, () -> authService.refresh(rawT1, null));
+        assertEquals(401, reuseEx.getStatus().value());
+        assertNotNull(t2.getRevokedAt(), "Active descendant T2 must be revoked on reuse detection");
+
+        // 4) Logout revokes an active session family immediately
+        String rawT3 = "active-logout-token-value-3";
+        RefreshToken t3 = new RefreshToken();
+        t3.setId(idSeq.getAndIncrement());
+        t3.setUserId(7L);
+        t3.setFamilyId("fam-002");
+        t3.setTokenHash(AuthService.sha256Hex(rawT3));
+        t3.setExpiresAt(Instant.now().plusSeconds(3600));
+        store.put(t3.getTokenHash(), t3);
+
+        authService.logout(rawT3);
+        assertNotNull(t3.getRevokedAt(), "Logout must revoke the refresh token family");
     }
 }
