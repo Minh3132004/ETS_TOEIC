@@ -6114,9 +6114,9 @@
             "why": "Chuỗi liệt kê song song 3 danh động từ V-ing."
           },
           {
-            "wrong": "Ms. Ito is responsible for auditing invoices, training interns, and to prepare budgets.",
-            "right": "Ms. Ito is responsible for auditing invoices, training interns, and preparing budgets.",
-            "why": "Chuỗi liệt kê sau giới từ 'for' phải đồng dạng V-ing: auditing, training, and preparing."
+            "wrong": "Managers have not decided either to extend the lease or relocate, and neither option does not include parking.",
+            "right": "Managers have not decided whether to extend the lease or relocate, and neither option includes parking.",
+            "why": "Diễn tả băn khoăn 'liệu... hay...' dùng 'whether ... or'; bản thân 'neither' đã mang nghĩa phủ định nên KHÔNG đi kèm 'not'."
           }
         ],
         "ruleChecks": [
@@ -7241,23 +7241,23 @@
             "whyRight": "Nội động từ occur/happen/arrive luôn chia chủ động → 'occurred'."
           },
           {
-            "prompt": "A serious shipping delay ____ at the coastal port last Friday.",
-            "question": "Chú ý 'occur' là nội động từ — chọn dạng chia đúng:",
+            "prompt": "The new regional distribution hub is scheduled ____ operations on July 1.",
+            "question": "Sau cụm bị động cố định 'be scheduled' chọn dạng động từ nào?",
             "options": [
               {
                 "key": "A",
-                "text": "occurred"
+                "text": "to begin"
               },
               {
                 "key": "B",
-                "text": "was occurred"
+                "text": "beginning"
               }
             ],
             "correctKey": "A",
             "wrongFeedback": {
-              "B": "'occur' là nội động từ nên KHÔNG bao giờ tồn tại dạng bị động 'be occurred'."
+              "B": "Bộ cụm bị động TOEIC (be scheduled / required / expected / advised) luôn đi với 'to V', không dùng V-ing."
             },
-            "whyRight": "Nội động từ (occur, happen, exist, remain, arrive, rise) luôn chia chủ động → chọn 'occurred'."
+            "whyRight": "Cụm bị động cố định chuẩn ETS: 'be scheduled to V' (dự kiến sẽ...) → chọn 'to begin'."
           },
           {
             "prompt": "Ms. Navarro ____ a prestigious industry award by the national board last night.",
@@ -8923,9 +8923,9 @@
             "why": "Lịch trình ĐƯỢC đính kèm (chịu tác động) → dùng phân từ bị động attached."
           },
           {
-            "wrong": "Employees worked in the downtown branch can use the shuttle.",
-            "right": "Employees working in the downtown branch can use the shuttle.",
-            "why": "Nhân viên chủ động làm việc (rút gọn của 'who work in...') → dùng hiện tại phân từ working."
+            "wrong": "Clients were very satisfying with the revised shipping schedule.",
+            "right": "Clients were very satisfied with the revised shipping schedule.",
+            "why": "Diễn tả cảm xúc hài lòng của người (Clients) phải dùng phân từ -ed ('satisfied'), không dùng -ing ('satisfying' = mang tính làm hài lòng)."
           },
           {
             "wrong": "Designing for small offices, the printer fits on any desk.",
@@ -8939,25 +8939,6 @@
           }
         ],
         "ruleChecks": [
-          {
-            "prompt": "All ____ applicants should upload their portfolios before Friday.",
-            "question": "Miêu tả cảm xúc/sự quan tâm của ứng viên (người):",
-            "options": [
-              {
-                "key": "A",
-                "text": "interesting"
-              },
-              {
-                "key": "B",
-                "text": "interested"
-              }
-            ],
-            "correctKey": "B",
-            "wrongFeedback": {
-              "A": "'interesting' nghĩa là 'thú vị/gây hứng thú', không diễn tả việc ứng viên cảm thấy quan tâm."
-            },
-            "whyRight": "Phân từ -ed ('interested') diễn tả trạng thái/cảm xúc của người quan tâm tới vị trí tuyển dụng."
-          },
           {
             "prompt": "The shipment ____ from our Busan facility yesterday arrived ahead of schedule.",
             "question": "Lô hàng ĐƯỢC vận chuyển đi (rút gọn mệnh đề quan hệ bị động):",
@@ -8976,6 +8957,25 @@
               "B": "Lô hàng không thể tự gửi đi; rút gọn của 'which was dispatched' phải là V3/ed."
             },
             "whyRight": "Rút gọn mệnh đề quan hệ bị động (which was dispatched) dùng quá khứ phân từ 'dispatched'."
+          },
+          {
+            "prompt": "All ____ applicants should upload their portfolios before Friday.",
+            "question": "Miêu tả cảm xúc/sự quan tâm của ứng viên (người):",
+            "options": [
+              {
+                "key": "A",
+                "text": "interesting"
+              },
+              {
+                "key": "B",
+                "text": "interested"
+              }
+            ],
+            "correctKey": "B",
+            "wrongFeedback": {
+              "A": "'interesting' nghĩa là 'thú vị/gây hứng thú', không diễn tả việc ứng viên cảm thấy quan tâm."
+            },
+            "whyRight": "Phân từ -ed ('interested') diễn tả trạng thái/cảm xúc của người quan tâm tới vị trí tuyển dụng."
           },
           {
             "prompt": "____ in 1998 as a local distributor, Orion Corp now operates in twenty countries.",
@@ -9310,7 +9310,7 @@
         "keyRules": [
           {
             "title": "Quy tắc 1: Tìm chủ ngữ thật, bỏ cụm giới từ",
-            "formula": "[chủ ngữ] (+ of / in / for + cụm danh từ bị bỏ qua) + động từ",
+            "formula": "[chủ ngữ] (+ of / in / for + cụm danh từ bị bỏ qua) + động từ | Ngoại lệ lượng từ: most / some / half / percent + of + [N quyết định số ít/nhiều]",
             "explanation": "Cụm giới từ chen giữa không phải chủ ngữ. The box of printer cartridges was delivered (chủ ngữ là box, số ít, không phải cartridges). The manager of the three branches is on leave (manager). Bỏ qua cụm of, in, for ... để thấy chủ ngữ thật rồi chia động từ. Ngoại lệ: khi chủ ngữ mở đầu bằng some, most, half, all, a lot of, the rest hoặc phần trăm (percent) + of, động từ chia theo danh từ sau of, không bỏ qua phần này. Most of the staff are attending the workshop (staff số nhiều). Most of the budget is already spent (budget không đếm được, số ít). Half of the invoices were paid; Half of the money was paid. Sixty percent of the employees work remotely; Sixty percent of the revenue comes from exports. None of + danh từ: văn phong trang trọng chia số ít (None of the reports is ready), còn thông thường hay dùng số nhiều (None of the reports are ready); trong bài thi nên chọn đáp án khớp với cả câu và các lựa chọn."
           },
           {
@@ -9335,7 +9335,7 @@
           },
           {
             "title": "Quy tắc 6: Đảo ngữ với trạng từ phủ định & giới hạn (Rarely, Not only, Under no circumstances)",
-            "formula": "Never / Rarely / Seldom / Hardly / Not only / Under no circumstances / Only after + [Trợ động từ] + S + V",
+            "formula": "Never / Rarely / Seldom / Hardly / Not only / Under no circumstances / At no time + [Trợ động từ] + S + V | Only after + [N / mệnh đề thời gian] + [Trợ động từ] + S + V",
             "explanation": "Khi đưa trạng từ phủ định hoặc giới hạn lên đầu câu để nhấn mạnh trong văn phong trang trọng TOEIC band 850+, phải đảo trợ động từ (do/does/did, has/have, am/is/are, can/will/should) lên TRƯỚC chủ ngữ giống cấu trúc câu hỏi.",
             "examples": [
               {
@@ -9581,12 +9581,12 @@
             "whyRight": "'what' (= the thing that) vừa nối mệnh đề danh từ vừa làm tân ngữ cho 'need' → chọn 'what'."
           },
           {
-            "prompt": "Rarely ____ the board approved an unscheduled budget increase so quickly.",
-            "question": "Đầu câu có trạng từ phủ định 'Rarely' + phân từ 'approved':",
+            "prompt": "Rarely ____ approved an unscheduled budget increase so quickly.",
+            "question": "Đầu câu có trạng từ phủ định 'Rarely' — chọn trật tự đảo ngữ chuẩn:",
             "options": [
               {
                 "key": "A",
-                "text": "has"
+                "text": "has the board"
               },
               {
                 "key": "B",
@@ -9597,7 +9597,7 @@
             "wrongFeedback": {
               "B": "Đưa 'Rarely' lên đầu câu bắt buộc đảo trợ động từ lên trước chủ ngữ ('Rarely has the board...')."
             },
-            "whyRight": "Cấu trúc đảo ngữ phủ định: Rarely + has + S + V3 → chọn 'has'."
+            "whyRight": "Cấu trúc đảo ngữ phủ định: Rarely + trợ động từ (has) + chủ ngữ (the board) + V3 → chọn 'has the board'."
           }
         ],
         "trapChallenges": [
@@ -12967,9 +12967,9 @@
             "why": "Cắt bỏ cụm giới từ '[of recommended office suppliers]' → chủ ngữ thật là 'The list' (số ít)."
           },
           {
-            "wrong": "Dừng lại 2 phút suy nghĩ 1 câu từ vựng lạ rồi thiếu giờ bỏ trắng 10 câu cuối Part 7.",
-            "right": "Dùng giới hạn cứng 30 giây/câu Part 5: loại đáp án sai ngữ pháp/nghĩa rồi đi tiếp.",
-            "why": "Mỗi câu Part 5 và Part 7 đều có giá trị điểm tương đương nhau — quản lý thời gian quyết định mốc 800+."
+            "wrong": "The quality team will make an annual safety inspection next Tuesday.",
+            "right": "The quality team will conduct an annual safety inspection next Tuesday.",
+            "why": "Đừng dịch từng từ từ tiếng Việt ('làm một cuộc kiểm tra' → make); hãy chốt theo collocation công sở chuẩn ETS: conduct an inspection / review / survey."
           }
         ],
         "ruleChecks": [
@@ -13254,7 +13254,7 @@
           "text": "The research team worked ____ over the weekend to finalize the clinical trial summary.",
           "options": {
             "A": "diligently",
-            "B": "diligences",
+            "B": "more diligent",
             "C": "diligence",
             "D": "diligent"
           },
@@ -13471,9 +13471,9 @@
             "why": "Đổi phương án này sang phương án khác là quan hệ THAY THẾ (Instead), không phải hệ quả (Therefore)."
           },
           {
-            "wrong": "Please register by Friday. However, your seat will be given to the waitlist.",
-            "right": "Please register by Friday. Otherwise, your seat will be given to the waitlist.",
-            "why": "Cảnh báo hậu quả nếu không thực hiện yêu cầu trước đó phải dùng 'Otherwise'."
+            "wrong": "Dịch từng chữ từ đầu đến cuối đoạn Part 6 rồi mới bắt đầu trả lời 4 chỗ trống (tốn hơn 4 phút/đoạn).",
+            "right": "Đọc lướt tiêu đề & câu mở đoạn chốt ngữ cảnh → giải nhanh các chỗ trống ngữ pháp trước → chừa câu điền cả câu làm sau cùng khi đã nắm đủ mạch đoạn.",
+            "why": "Quy trình 4 bước giúp giữ tốc độ ~2 phút/đoạn Part 6 mà vẫn bảo toàn độ chính xác cao cho câu điền cả câu."
           }
         ],
         "ruleChecks": [
@@ -13535,23 +13535,23 @@
             "whyRight": "Chi phí tăng nhưng lợi nhuận vẫn vượt mục tiêu → quan hệ tương phản dùng 'Nevertheless'."
           },
           {
-            "prompt": "Be sure to back up your local files before 6:00 P.M. ____, unsaved data may be lost during the update.",
-            "question": "Cảnh báo hậu quả nếu không thực hiện yêu cầu ở câu trước:",
+            "prompt": "Trong quy trình 4 bước xử lý 1 đoạn Part 6 (4 chỗ trống) trong 2 phút, bạn nên giải loại câu hỏi nào SAU CÙNG?",
+            "question": "Chọn chiến thuật tối ưu tốc độ & độ chính xác cho Part 6:",
             "options": [
               {
                 "key": "A",
-                "text": "Moreover"
+                "text": "Câu điền cả câu hoàn chỉnh (Sentence Insertion)"
               },
               {
                 "key": "B",
-                "text": "Otherwise"
+                "text": "Câu chọn từ loại (Word Form) ngắn"
               }
             ],
-            "correctKey": "B",
+            "correctKey": "A",
             "wrongFeedback": {
-              "A": "'Moreover' chỉ bổ sung thêm ý cùng chiều, không nêu hậu quả ngược."
+              "B": "Câu từ loại chỉ cần 5–10 giây nên xử lý trước; còn câu điền cả câu cần hiểu mạch cả đoạn nên làm sau cùng."
             },
-            "whyRight": "'Otherwise' (= nếu không thì) nối mệnh lệnh/yêu cầu với cảnh báo hậu quả."
+            "whyRight": "Sau khi xử lý các chỗ trống ngữ pháp ngắn, bạn đã nắm rõ mạch logic toàn đoạn để chốt câu điền đoạn nhanh và chắc nhất."
           }
         ],
         "trapChallenges": [
@@ -13757,7 +13757,7 @@
             "D": "Present"
           },
           "correctAnswer": "D",
-          "explanation": "Dịch: Tất cả người tham dự hội thảo sẽ nhận phiếu ăn trưa miễn phí tại bàn đón tiếp. ____ phiếu này tại căng-tin tầng hai để nhận suất ăn. Câu hướng dẫn tiếp nối ngay sau câu giới thiệu phiếu ăn trưa (mỏ neo 'this voucher') cần động từ mệnh lệnh nguyên thể đầu câu → chọn (D) Present (= xuất trình)."
+          "explanation": "Dịch: Tất cả người tham dự hội thảo sẽ nhận phiếu ăn trưa miễn phí tại bàn đón tiếp. Hãy xuất trình phiếu này tại căng-tin tầng hai để nhận suất ăn. Câu hướng dẫn tiếp nối ngay sau câu giới thiệu phiếu ăn trưa (mỏ neo 'this voucher') cần động từ mệnh lệnh nguyên thể đầu câu → chọn (D) Present (= xuất trình)."
         },
         {
           "id": "chien-thuat-part-6-8",
@@ -13769,7 +13769,7 @@
             "D": "That warehouse"
           },
           "correctAnswer": "C",
-          "explanation": "Dịch: Biểu phí giao hàng tiêu chuẩn sẽ tăng năm phần trăm từ tháng sau. ____ sẽ chính thức có hiệu lực từ ngày 1 tháng 7. Cụm danh từ tham chiếu phải thay thế trực tiếp cho việc thay đổi biểu phí vừa nêu ở câu trước → chọn (C) These adjustments (những điều chỉnh này)."
+          "explanation": "Dịch: Biểu phí giao hàng tiêu chuẩn sẽ tăng năm phần trăm từ tháng sau. Những điều chỉnh này sẽ chính thức có hiệu lực từ ngày 1 tháng 7. Cụm danh từ tham chiếu phải thay thế trực tiếp cho việc thay đổi biểu phí vừa nêu ở câu trước → chọn (C) These adjustments (những điều chỉnh này)."
         },
         {
           "id": "chien-thuat-part-6-9",
@@ -13945,18 +13945,18 @@
         {
           "id": "curated_s1_q7",
           "number": 107,
-          "text": "Visitors must ____ their identification badges visibly while inside the research building.",
+          "text": "Contractors must ____ protective helmets at all times while working on the assembly floor.",
           "options": {
-            "A": "displaying",
-            "B": "display",
-            "C": "displayed",
-            "D": "to display"
+            "A": "wearing",
+            "B": "wear",
+            "C": "worn",
+            "D": "to wear"
           },
           "correctAnswer": "B",
           "subCategory": "Modal Verbs",
           "grammarTag": "Động từ khuyết thiếu + V nguyên thể",
-          "clueHint": "Nhìn động từ đứng ngay trước chỗ trống ('must') để chốt dạng động từ theo sau.",
-          "explanation": "<p><b>Dịch nghĩa:</b> Khách tham quan phải đeo thẻ nhận diện ở vị trí dễ nhìn khi ở trong tòa nhà nghiên cứu.</p><p><b>Phân tích ngữ pháp:</b> Sau động từ khuyết thiếu thuần <b>must</b> bắt buộc dùng động từ nguyên thể không <i>to</i> → chọn <b>(B) display</b>.</p><p><b>Mẹo giải nhanh:</b> <i>can / could / must / should / may / will + V0</i> (tuyệt đối không thêm <i>to</i> hay <i>-ing</i>).</p>",
+          "clueHint": "Nhìn động từ khuyết thiếu 'must' đứng ngay trước chỗ trống để chọn dạng động từ theo sau.",
+          "explanation": "<p><b>Dịch nghĩa:</b> Các nhà thầu phải đội mũ bảo hộ mọi lúc khi làm việc trên sàn lắp ráp.</p><p><b>Phân tích ngữ pháp:</b> Sau động từ khuyết thiếu thuần <b>must</b> bắt buộc dùng động từ nguyên thể không <i>to</i> → chọn <b>(B) wear</b>.</p><p><b>Mẹo giải nhanh:</b> <i>can / could / must / should / may / will + V0</i> (không thêm <i>to</i> hay <i>-ing</i>).</p>",
           "testId": "curated_s1",
           "band": 450
         },
@@ -14107,7 +14107,7 @@
             "D": "Whereas"
           },
           "correctAnswer": "B",
-          "explanation": "<p>Dịch nghĩa: Do những sự chậm trễ bất ngờ trong khâu vận chuyển, buổi ra mắt bán lẻ mẫu điện thoại thông minh mới đã bị hoãn lại cho đến tháng Ba.\n\nPhân tích ngữ pháp: Theo sau chỗ trống là cụm danh từ <i>unexpected delays in shipping</i>. Ta cần một cụm giới từ chỉ nguyên nhân. Chọn <b>(B) Owing to</b> (do, vì = because of / due to).\n- (A) Even if (+ mệnh đề)\n- (C) In order that (+ mệnh đề)\n- (D) Whereas (+ mệnh đề)\n\nMẹo giải nhanh: <i>Owing to / Due to / Because of + Noun Phrase</i>.</p>",
+          "explanation": "<p><b>Dịch nghĩa:</b> Do những sự chậm trễ bất ngờ trong khâu vận chuyển, buổi ra mắt bán lẻ mẫu điện thoại thông minh mới đã bị hoãn đến tháng Ba.</p><p><b>Phân tích ngữ pháp:</b> Theo sau chỗ trống là cụm danh từ <i>unexpected delays in shipping</i> (không có động từ chia thì) → cần giới từ chỉ nguyên nhân <b>(B) Owing to</b> (= because of / due to). Loại <i>(A) Even if</i>, <i>(C) In order that</i> và <i>(D) Whereas</i> vì cả ba đều là liên từ đi với mệnh đề.</p><p><b>Mẹo giải nhanh:</b> <i>Owing to / Due to / Because of + Cụm danh từ</i>.</p>",
           "subCategory": "Prepositions & Conjunctions",
           "grammarTag": "Preposition: Owing to + Noun Phrase",
           "clueHint": "Đầu câu, sau chỗ trống là cụm danh từ \"unexpected delays in shipping\", mệnh đề chính là \"has been postponed\". Phương án nào đi trước cụm danh từ, hai vế ra sao?",
@@ -14197,7 +14197,7 @@
             "D": "onto"
           },
           "correctAnswer": "B",
-          "explanation": "<p>Dịch nghĩa: Chế độ bảo hành bao gồm linh kiện và nhân công trong hai năm trọn vẹn kể từ ngày mua hàng ban đầu.\n\nPhân tích ngữ pháp: Cụm chỉ khoảng thời gian tính từ một thời điểm xuất phát: <i>for two years from [date]</i>. Giới từ phù hợp nhất chỉ khởi điểm là <i>from</i>. Chọn <b>(B) from</b>.\n- (C) into (vào trong)\n- (D) onto (lên trên)\n- (A) upon (+ Noun: ngay khi)\n\nMẹo giải nhanh: <i>for [duration] from [date of purchase]</i> = bảo hành trong vòng X năm kể từ ngày mua.</p>",
+          "explanation": "<p><b>Dịch nghĩa:</b> Chế độ bảo hành bao gồm linh kiện và nhân công trong hai năm trọn vẹn kể từ ngày mua hàng ban đầu.</p><p><b>Phân tích ngữ pháp:</b> Cụm chỉ thời hạn tính từ một mốc khởi điểm dùng <i>for [duration] from [date]</i> → chọn <b>(B) from</b>. Loại <i>(A) upon</i> (ngay khi), <i>(C) into</i> (vào trong) và <i>(D) onto</i> (lên trên).</p><p><b>Mẹo giải nhanh:</b> <i>valid / covered for [khoảng thời gian] from [ngày mua]</i>.</p>",
           "subCategory": "Prepositions & Conjunctions",
           "grammarTag": "Preposition: Starting Point (for + duration + from)",
           "clueHint": "Hãy thử từng giới từ vào giữa \"for two full years\" và \"the original date of purchase\": cụm nào đúng với cách nói thời hạn bảo hành tính theo ngày mua?",
@@ -14271,18 +14271,18 @@
         {
           "id": "trap_p5_048",
           "number": 148,
-          "text": "The legal counsel stipulated that the non-disclosure agreement ____ signed prior to the initial consultation.",
+          "text": "The legal counsel requested that the draft contract ____ disclosed to external vendors prior to final review.",
           "options": {
-            "A": "is",
-            "B": "be",
-            "C": "was",
-            "D": "has been"
+            "A": "isn't",
+            "B": "not be",
+            "C": "won't be",
+            "D": "doesn't be"
           },
           "correctAnswer": "B",
           "subCategory": "Advanced Traps",
-          "grammarTag": "Thức giả định bị động (stipulate that + S + be V3)",
-          "clueHint": "Chú ý động từ yêu cầu 'stipulated that' đứng trước mệnh đề phụ.",
-          "explanation": "<p><b>Dịch nghĩa:</b> Cố vấn pháp lý quy định rõ rằng thỏa thuận bảo mật phải được ký trước buổi tham vấn đầu tiên.</p><p><b>Phân tích ngữ pháp:</b> Sau động từ yêu cầu/quy định (<i>stipulate, demand, require, recommend</i>) + <b>that + S + (should) + V nguyên thể</b>; dạng bị động là <b>be + V3</b> → chọn <b>(B) be</b>.</p><p><b>Mẹo giải nhanh:</b> <i>stipulate / require / recommend / essential + that + S + V0 / be V3</i>.</p>",
+          "grammarTag": "Thức giả định phủ định (request that + S + not be V3)",
+          "clueHint": "Chú ý động từ yêu cầu 'requested that' và hình thức phủ định trong thức giả định.",
+          "explanation": "<p><b>Dịch nghĩa:</b> Cố vấn pháp lý yêu cầu bản hợp đồng nháp không được tiết lộ cho các nhà cung cấp bên ngoài trước vòng rà soát cuối cùng.</p><p><b>Phân tích ngữ pháp:</b> Trong thức giả định phủ định sau <i>request / recommend / require that</i>, đặt trực tiếp <b>not</b> trước V nguyên thể hoặc <b>be + V3</b> (không mượn <i>isn't / won't / doesn't</i>) → chọn <b>(B) not be</b>.</p><p><b>Mẹo giải nhanh:</b> Giả định phủ định: <i>request / insist / essential + that + S + not + V0 / not be V3</i>.</p>",
           "syntaxBreakdown": {
             "subject": "the non-disclosure agreement",
             "verb": "[(should) be] signed",
@@ -14290,7 +14290,7 @@
             "blankRole": "Động từ to be nguyên thể theo thức giả định"
           },
           "testId": "curated_p5",
-          "band": 750
+          "band": 800
         },
         {
           "id": "curated_s3_q5",
@@ -14331,18 +14331,18 @@
         {
           "id": "curated_s3_q7",
           "number": 107,
-          "text": "The number of international delegates attending the summit ____ risen by twenty percent since last year.",
+          "text": "____ of the regional marketing budget was allocated to digital campaigns, leaving very little for print flyers.",
           "options": {
-            "A": "has",
-            "B": "have",
-            "C": "are",
-            "D": "were"
+            "A": "Most",
+            "B": "Many",
+            "C": "Few",
+            "D": "Several"
           },
           "correctAnswer": "A",
           "subCategory": "Quantifiers",
-          "grammarTag": "Phân biệt The number of (+ V số ít) vs. A number of",
-          "clueHint": "Chú ý cụm mở đầu chủ ngữ là 'The number of' (số lượng) hay 'A number of' (nhiều).",
-          "explanation": "<p><b>Dịch nghĩa:</b> Số lượng đại biểu quốc tế tham dự hội nghị thượng đỉnh đã tăng hai mươi phần trăm so với năm ngoái.</p><p><b>Phân tích ngữ pháp:</b> <b>The number of + N số nhiều</b> lấy <i>number</i> làm chủ ngữ chính nên chia động từ SỐ ÍT; kết hợp <i>since last year</i> → chọn <b>(A) has</b>.</p><p><b>Mẹo giải nhanh:</b> <i>The number of → V số ít</i> | <i>A number of → V số nhiều</i>.</p>",
+          "grammarTag": "Lượng từ cho danh từ không đếm được / số ít (Most of the + N)",
+          "clueHint": "Xác định danh từ 'the regional marketing budget' sau 'of' là số ít hay đếm được số nhiều, kết hợp với động từ 'was'.",
+          "explanation": "<p><b>Dịch nghĩa:</b> Phần lớn ngân sách marketing khu vực đã được phân bổ cho các chiến dịch kỹ thuật số, chỉ còn rất ít cho tờ rơi in ấn.</p><p><b>Phân tích ngữ pháp:</b> <i>the regional marketing budget</i> là danh từ số ít (đi với động từ số ít <i>was</i>). Chỉ có <b>(A) Most</b> đi được trong khung <i>Most of the + N số ít/không đếm được</i>; loại <i>(B) Many</i>, <i>(C) Few</i> và <i>(D) Several</i> vì cả ba chỉ đi với danh từ đếm được số nhiều.</p><p><b>Mẹo giải nhanh:</b> Thấy <i>___ of the + N số ít/không đếm được + V số ít</i> → gạch ngay <i>many / few / several</i>, chọn <b>Most / Some / All / Half</b>.</p>",
           "testId": "curated_s3",
           "band": 800
         },
@@ -14544,13 +14544,13 @@
             "A": "consent",
             "B": "comply",
             "C": "adhere",
-            "D": "conform"
+            "D": "obey"
           },
           "correctAnswer": "B",
           "subCategory": "Từ vựng & Cụm cố định (Collocations)",
           "grammarTag": "Động từ + giới từ cố định (comply with)",
           "clueHint": "Chú ý giới từ 'with' đứng ngay sau chỗ trống để chọn đúng động từ đi cặp.",
-          "explanation": "<p><b>Dịch nghĩa:</b> Tất cả các nhà phân phối khu vực phải tuân thủ quy định dán nhãn môi trường cập nhật trước ngày 1 tháng 7.</p><p><b>Phân tích ngữ pháp:</b> <b>comply with</b> = tuân thủ quy định → chọn <b>(B) comply</b>. Loại <i>adhere to</i>, <i>conform to</i>, <i>consent to</i> vì cả ba đi với giới từ <i>to</i>.</p><p><b>Mẹo giải nhanh:</b> Cặp tủ Part 5: <i>comply with</i> = <i>adhere to</i> = <i>abide by</i> = tuân thủ.</p>",
+          "explanation": "<p><b>Dịch nghĩa:</b> Tất cả các nhà phân phối khu vực phải tuân thủ quy định dán nhãn môi trường cập nhật trước ngày 1 tháng 7.</p><p><b>Phân tích ngữ pháp:</b> <b>comply with</b> = tuân thủ quy định → chọn <b>(B) comply</b>. Loại <i>(A) consent to</i> và <i>(C) adhere to</i> (đi với giới từ <i>to</i>), loại <i>(D) obey</i> (ngoại động từ đi trực tiếp với tân ngữ, không dùng <i>with</i>).</p><p><b>Mẹo giải nhanh:</b> Bộ tủ tuân thủ Part 5: <i>comply with</i> = <i>adhere to</i> = <i>abide by</i> = <i>obey + N</i>.</p>",
           "testId": "curated_s4_graduation",
           "band": 800
         },
@@ -14773,7 +14773,7 @@
         {
           "id": "curated_s4_q21",
           "number": 121,
-          "text": "Ms. Alvarez holds ____ MBA from an accredited business school and brings ten years of audit leadership.",
+          "text": "Ms. Takahashi holds ____ MBA from an accredited business school and brings ten years of audit leadership.",
           "options": {
             "A": "a",
             "B": "many",
@@ -14784,7 +14784,7 @@
           "subCategory": "Đại từ & Lượng từ (Pronouns & Quantifiers)",
           "grammarTag": "Mạo từ theo âm đọc (an MBA)",
           "clueHint": "Đọc to chữ viết tắt 'MBA' để xác định âm đầu tiên là nguyên âm hay phụ âm.",
-          "explanation": "<p><b>Dịch nghĩa:</b> Cô Alvarez sở hữu bằng MBA từ một trường kinh doanh được kiểm định và có mười năm kinh nghiệm lãnh đạo kiểm toán.</p><p><b>Phân tích ngữ pháp:</b> <i>MBA</i> phát âm là <i>/ˌem.biːˈeɪ/</i> (bắt đầu bằng âm nguyên âm /e/) → chọn <b>(D) an</b>.</p><p><b>Mẹo giải nhanh:</b> Chọn <i>a / an</i> theo ÂM ĐỌC: <i>an MBA / an hour / an honest review</i> ≠ <i>a university / a uniform / a one-way ticket</i>.</p>",
+          "explanation": "<p><b>Dịch nghĩa:</b> Cô Takahashi sở hữu bằng MBA từ một trường kinh doanh được kiểm định và có mười năm kinh nghiệm lãnh đạo kiểm toán.</p><p><b>Phân tích ngữ pháp:</b> <i>MBA</i> phát âm là <i>/ˌem.biːˈeɪ/</i> (bắt đầu bằng âm nguyên âm /e/) → chọn <b>(D) an</b>.</p><p><b>Mẹo giải nhanh:</b> Chọn <i>a / an</i> theo ÂM ĐỌC: <i>an MBA / an hour / an honest review</i> ≠ <i>a university / a uniform / a one-way ticket</i>.</p>",
           "testId": "curated_s4_graduation",
           "band": 650
         },

@@ -70,11 +70,17 @@ class GrammarAndDictationTest {
 
         int totalQuizzes = 0;
         for (JsonNode n : arr) {
-            assertFalse(n.path("slug").asText().isBlank());
+            String slug = n.path("slug").asText();
+            String html = n.path("contentHtml").asText();
+            assertFalse(slug.isBlank());
             assertFalse(n.path("titleVi").asText().isBlank());
-            assertFalse(n.path("titleEn").asText().isBlank(), "titleEn missing on " + n.path("slug").asText());
-            assertFalse(n.path("contentHtml").asText().isBlank());
-            assertFalse(n.path("contentHtml").asText().contains("~~"), "Raw markdown ~~ in " + n.path("slug").asText());
+            assertFalse(n.path("titleEn").asText().isBlank(), "titleEn missing on " + slug);
+            assertFalse(html.isBlank());
+            assertFalse(html.contains("~~"), "Raw markdown ~~ in " + slug);
+            if (html.contains("<table")) {
+                assertTrue(html.contains("tbl-wrap"), "Table must be wrapped in tbl-wrap on " + slug);
+            }
+            assertTrue(html.contains("ex-en"), "Clickable TTS .ex-en examples missing on " + slug);
             assertTrue(n.path("quizzes").isArray() && !n.path("quizzes").isEmpty());
             totalQuizzes += n.path("quizzes").size();
         }
@@ -126,8 +132,8 @@ class GrammarAndDictationTest {
         boolean foundMastery = false;
         for (JsonNode cp : root.path("checkpoints")) {
             for (JsonNode q : cp.path("questions")) {
-                assertTrue(q.path("explanation").asText("").contains("<p>"),
-                        "Checkpoint explanation must use <p> HTML: " + q.path("id").asText());
+                assertTrue(q.path("explanation").asText("").contains("<p><b>Dịch nghĩa:</b>"),
+                        "Checkpoint explanation must use structured <p><b> HTML: " + q.path("id").asText());
             }
             totalCpQs += cp.path("questions").size();
             if ("mastery".equals(cp.path("stageKey").asText())) {
