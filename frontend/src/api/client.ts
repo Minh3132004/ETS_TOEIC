@@ -231,7 +231,7 @@ export const api = {
   getGrammarRoadmapCheckpoint: (stageKey: string) =>
     apiRequest<RoadmapCheckpointDetailDto>(`/grammar/roadmap/checkpoints/${stageKey}`),
   saveGrammarRoadmapProgress: (body: {
-    itemType: 'LESSON' | 'CHECKPOINT';
+    itemType: 'LESSON' | 'CHECKPOINT' | 'PART6';
     itemKey: string;
     completed?: boolean;
     score?: number;

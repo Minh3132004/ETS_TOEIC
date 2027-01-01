@@ -174,10 +174,6 @@ public class DataInitializer implements CommandLineRunner {
         try {
             JsonNode arr = objectMapper.readTree(Files.readString(jsonFile));
             if (!arr.isArray() || arr.isEmpty()) return;
-            long existingCount = grammarLessonRepository.count();
-            if (existingCount == arr.size()) {
-                return;
-            }
             Map<String, GrammarLesson> existingBySlug = new HashMap<>();
             for (GrammarLesson gl : grammarLessonRepository.findAll()) {
                 existingBySlug.put(gl.getSlug(), gl);
@@ -219,6 +215,9 @@ public class DataInitializer implements CommandLineRunner {
                         || !Objects.equals(existing.getTitleEn(), titleEn)
                         || !Objects.equals(existing.getCefrLevel(), cefrLevel)
                         || !Objects.equals(existing.getSummary(), summary)
+                        || !Objects.equals(existing.getSections(), safeSections)
+                        || !Objects.equals(existing.getContentHtml(), contentHtml)
+                        || !Objects.equals(existing.getQuizzes(), safeQuizzes)
                         || existing.getQuizCount() != safeQuizzes.size();
                 if (!changed) continue;
 

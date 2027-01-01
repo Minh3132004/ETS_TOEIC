@@ -81,7 +81,13 @@ export function ToeicGrammarRoadmapCatalog() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {stage.lessons.map((lesson, idx) => {
-              const freqTotal = Math.round(lesson.perTestP5 + lesson.perTestP6);
+              const freqRaw = lesson.perTestP5 + lesson.perTestP6;
+              const freqLabel =
+                freqRaw <= 0
+                  ? null
+                  : freqRaw < 0.75
+                    ? '<1 câu/đề'
+                    : `~${Math.round(freqRaw)} câu/đề`;
               return (
                 <StaggerItem key={lesson.slug} index={Math.min(idx, 6)}>
                   <SpotlightCard className="h-full">
@@ -107,9 +113,9 @@ export function ToeicGrammarRoadmapCatalog() {
                               <CheckCircle2 className="w-3 h-3" />
                               <span>Đã học</span>
                             </span>
-                          ) : freqTotal > 0 ? (
+                          ) : freqLabel ? (
                             <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#f2f3f5] text-[#525866]">
-                              ~{freqTotal} câu/đề
+                              {freqLabel}
                             </span>
                           ) : null}
                         </div>

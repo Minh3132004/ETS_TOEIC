@@ -245,7 +245,7 @@ export function ToeicGrammarCheckpointPage() {
                   <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#14161a] text-white">
                     Câu {idx + 1}
                   </span>
-                  {q.grammarTag && (
+                  {submitted && q.grammarTag && (
                     <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#f2f3f5] text-[#525866]">
                       {q.grammarTag}
                     </span>

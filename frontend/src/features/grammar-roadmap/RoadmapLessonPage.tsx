@@ -47,6 +47,7 @@ export function ToeicGrammarLessonPage() {
   const [trapAnswers, setTrapAnswers] = useState<Record<number, string>>({});
   const [p5Answers, setP5Answers] = useState<Record<string, string>>({});
   const [p6Answers, setP6Answers] = useState<Record<string, string>>({});
+  const [showP6Trans, setShowP6Trans] = useState(false);
 
   const { data: lesson, isLoading, error } = useQuery({
     queryKey: ['grammar-roadmap-lesson', slug],
@@ -62,6 +63,7 @@ export function ToeicGrammarLessonPage() {
     setTrapAnswers({});
     setP5Answers({});
     setP6Answers({});
+    setShowP6Trans(false);
   }, [slug]);
 
   const handleToggleDone = async () => {
@@ -106,6 +108,27 @@ export function ToeicGrammarLessonPage() {
     }
   };
 
+  const handleChooseP6 = async (blankId: string, letter: string) => {
+    if (!lesson || p6Answers[blankId]) return;
+    const blanks: any[] = lesson.pedagogy?.part6Mini?.blanks || [];
+    const next = { ...p6Answers, [blankId]: letter };
+    setP6Answers(next);
+    if (blanks.length > 0 && Object.keys(next).length === blanks.length) {
+      const score = blanks.filter((b) => next[b.id] === b.correctAnswer).length;
+      try {
+        await api.saveGrammarRoadmapProgress({
+          itemType: 'PART6',
+          itemKey: lesson.slug,
+          completed: score >= Math.ceil(blanks.length * 0.6),
+          score,
+          totalQuestions: blanks.length,
+        });
+      } catch {
+        // silent
+      }
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-4">
@@ -134,8 +157,17 @@ export function ToeicGrammarLessonPage() {
   const solvingSteps: any[] = sheet.solvingSteps || [];
   const commonTraps: any[] = sheet.commonTraps || [];
   const suffixes: any[] = sheet.suffixes || [];
+  const practiceRuleMap: Record<string, number> = ped.practiceRuleMap || {};
+  const targetPaceSec: number | undefined = typeof ped.targetPaceSec === 'number' ? ped.targetPaceSec : undefined;
+  const relatedGrammarLinks: Array<{ slug: string; title: string }> = Array.isArray(ped.relatedGrammarLinks)
+    ? ped.relatedGrammarLinks
+    : [];
 
   const p5Score = lesson.practice.filter((q) => p5Answers[q.id] === q.correctAnswer).length;
+  const p6Blanks: any[] = part6Mini?.blanks || [];
+  const p6Score = p6Blanks.filter((b) => p6Answers[b.id] === b.correctAnswer).length;
+  const freqRaw = lesson.perTestP5 + lesson.perTestP6;
+  const fmtFreq = (n: number) => (n > 0 && n < 0.75 ? '<1' : String(Math.round(n)));
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
@@ -180,10 +212,15 @@ export function ToeicGrammarLessonPage() {
           <span className="inline-flex items-center gap-1 text-xs text-[#6e7687]">
             <Clock className="w-3.5 h-3.5" /> {lesson.minutes} phút
           </span>
-          {(lesson.perTestP5 > 0 || lesson.perTestP6 > 0) && (
+          {freqRaw > 0 && (
             <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-[#f2f3f5] text-[#525866]">
-              ~{Math.round(lesson.perTestP5 + lesson.perTestP6)} câu/đề (P5: {Math.round(lesson.perTestP5)} · P6:{' '}
-              {Math.round(lesson.perTestP6)})
+              {freqRaw < 0.75 ? '<1' : `~${Math.round(freqRaw)}`} câu/đề (P5: {fmtFreq(lesson.perTestP5)} · P6:{' '}
+              {fmtFreq(lesson.perTestP6)})
+            </span>
+          )}
+          {targetPaceSec && (
+            <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-[#eef4ff] text-[#1849a9]">
+              Mục tiêu ~{targetPaceSec}s/câu
             </span>
           )}
         </div>
@@ -504,13 +541,18 @@ export function ToeicGrammarLessonPage() {
 
                   {picked && (
                     <div
-                      className={`rounded-xl px-3.5 py-2.5 text-xs leading-relaxed border ${
+                      className={`rounded-xl px-3.5 py-2.5 text-xs leading-relaxed border space-y-1.5 ${
                         isRight
                           ? 'bg-[#e9f7ee]/70 border-[#bfe8cd] text-[#14532d]'
                           : 'bg-[#fef7e6] border-[#fde68a] text-[#78350f]'
                       }`}
                     >
-                      {q.explanation}
+                      {typeof practiceRuleMap[q.id] === 'number' && keyRules[practiceRuleMap[q.id]] && (
+                        <div className="font-bold text-[11px] uppercase tracking-wide opacity-80">
+                          Áp dụng: {keyRules[practiceRuleMap[q.id]].title}
+                        </div>
+                      )}
+                      <div>{q.explanation}</div>
                     </div>
                   )}
                 </div>
@@ -521,27 +563,52 @@ export function ToeicGrammarLessonPage() {
           {/* Part 6 Contextual Mini Passage */}
           {part6Mini && (
             <div className="bg-white border border-[#e6e7eb] rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xs">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base sm:text-lg font-extrabold text-[#14161a]">
                   {part6Mini.title || 'Thực hành Part 6 (Điền đoạn văn)'}
                 </h2>
-                {Object.keys(p6Answers).length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setP6Answers({})}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#525866] hover:text-[#14161a] px-2.5 py-1 rounded-lg border border-[#e6e7eb] cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" /> Làm lại
-                  </button>
-                )}
+                <div className="flex items-center gap-2">
+                  {part6Mini.passageVi && (
+                    <button
+                      type="button"
+                      onClick={() => setShowP6Trans((v) => !v)}
+                      className="text-xs font-semibold text-[#1849a9] hover:bg-[#eef4ff] px-2.5 py-1 rounded-lg border border-[#c7d7fe] bg-white cursor-pointer"
+                    >
+                      {showP6Trans ? 'Ẩn bản dịch' : 'Xem bản dịch đoạn văn'}
+                    </button>
+                  )}
+                  {Object.keys(p6Answers).length > 0 && (
+                    <>
+                      <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-[#eef4ff] text-[#1849a9]">
+                        Đúng {p6Score}/{p6Blanks.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setP6Answers({})}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#525866] hover:text-[#14161a] px-2.5 py-1 rounded-lg border border-[#e6e7eb] cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" /> Làm lại
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
 
               <div className="p-4 rounded-xl bg-[#fafafa] border border-[#e6e7eb] text-sm leading-relaxed text-[#14161a] whitespace-pre-line">
                 {part6Mini.passage}
               </div>
 
+              {showP6Trans && part6Mini.passageVi && (
+                <div className="p-3.5 rounded-xl bg-[#eef4ff]/60 border border-[#c7d7fe] text-xs sm:text-sm leading-relaxed text-[#1e3a8a] whitespace-pre-line">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#1849a9] mb-1">
+                    Bản dịch tham khảo
+                  </div>
+                  {part6Mini.passageVi}
+                </div>
+              )}
+
               <div className="space-y-3">
-                {(part6Mini.blanks || []).map((bl: any) => {
+                {p6Blanks.map((bl: any) => {
                   const picked = p6Answers[bl.id];
                   const isRight = picked === bl.correctAnswer;
                   return (
@@ -562,7 +629,7 @@ export function ToeicGrammarLessonPage() {
                               key={letter}
                               type="button"
                               disabled={Boolean(picked)}
-                              onClick={() => setP6Answers((prev) => ({ ...prev, [bl.id]: letter }))}
+                              onClick={() => handleChooseP6(bl.id, letter)}
                               className={`px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold text-left flex items-center gap-2 transition-colors ${
                                 picked ? 'cursor-default' : 'cursor-pointer'
                               } ${cls}`}
@@ -631,15 +698,71 @@ export function ToeicGrammarLessonPage() {
           {lesson.tips && lesson.tips.length > 0 && (
             <div className="space-y-3">
               {lesson.tips.map((tip, i) => (
-                <div key={i} className="bg-white border border-[#e6e7eb] rounded-2xl p-5 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Lightbulb className="w-4 h-4 text-[#1849a9] shrink-0" />
-                    <h3 className="text-sm sm:text-base font-bold text-[#14161a]">{tip.title}</h3>
+                <div key={i} className="bg-white border border-[#e6e7eb] rounded-2xl p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Lightbulb className="w-4 h-4 text-[#1849a9] shrink-0" />
+                      <h3 className="text-sm sm:text-base font-bold text-[#14161a]">{tip.title}</h3>
+                    </div>
+                    {tip.targetBand && (
+                      <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded border ${bandClass(String(tip.targetBand))}`}>
+                        {tip.targetBand}
+                      </span>
+                    )}
                   </div>
                   {tip.shortSummary && <p className="text-xs font-semibold text-[#1849a9]">{tip.shortSummary}</p>}
                   {tip.content && <p className="text-sm text-[#525866] leading-relaxed">{tip.content}</p>}
+                  {tip.ruleFormula && <FormulaBreakdown formula={String(tip.ruleFormula)} variant="rule" />}
+                  {tip.trapWarning && (
+                    <div className="rounded-xl bg-[#fef7e6] border border-[#fde68a] px-3.5 py-2.5 text-xs text-[#78350f]">
+                      <strong>Cảnh báo bẫy:</strong> {tip.trapWarning}
+                    </div>
+                  )}
+                  {Array.isArray(tip.examples) && tip.examples.length > 0 && (
+                    <div className="space-y-2">
+                      {tip.examples.map((ex: any, eIdx: number) => (
+                        <div key={eIdx} className="rounded-xl bg-[#fafafa] border border-[#eceef2] p-3 text-xs space-y-1">
+                          {ex.context && <div className="font-semibold text-[#6e7687]">{ex.context}</div>}
+                          {ex.incorrect && (
+                            <div className="text-[#991b1b]">
+                              <span className="font-bold mr-1">✗</span>
+                              <span className="line-through">{ex.incorrect}</span>
+                            </div>
+                          )}
+                          {ex.correct && (
+                            <div className="text-[#14532d] font-semibold">
+                              <span className="font-bold mr-1">✓</span>
+                              <span>{ex.correct}</span>
+                            </div>
+                          )}
+                          {ex.explanation && <div className="text-[#525866]">{ex.explanation}</div>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
+            </div>
+          )}
+
+          {relatedGrammarLinks.length > 0 && (
+            <div className="bg-white border border-[#e6e7eb] rounded-2xl p-5 space-y-3">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#14161a] flex items-center gap-2">
+                <BookMarked className="w-4 h-4 text-[#1849a9]" />
+                Đọc sâu thêm trong Kho Tra cứu ngữ pháp
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {relatedGrammarLinks.map((ref) => (
+                  <Link
+                    key={ref.slug}
+                    to={`/grammar/${ref.slug}`}
+                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-[#e6e7eb] hover:border-[#1849a9] bg-[#fafafa] hover:bg-[#eef4ff]/50 transition-colors text-xs font-semibold text-[#14161a]"
+                  >
+                    <span className="truncate">{ref.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#1849a9] shrink-0" />
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
         </div>

@@ -1,15 +1,25 @@
 package com.etstoeic.unit;
 
+import com.etstoeic.dto.ToeicGrammarDtos.SaveRoadmapProgressRequest;
+import com.etstoeic.entity.UserToeicGrammarProgress;
+import com.etstoeic.repository.UserToeicGrammarProgressRepository;
+import com.etstoeic.service.ActivityService;
 import com.etstoeic.service.DictationService;
+import com.etstoeic.service.ToeicGrammarService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -56,22 +66,30 @@ class GrammarAndDictationTest {
         ObjectMapper om = new ObjectMapper();
         JsonNode arr = om.readTree(Files.readString(path));
         assertTrue(arr.isArray());
-        assertEquals(139, arr.size());
+        assertEquals(149, arr.size());
 
         int totalQuizzes = 0;
         for (JsonNode n : arr) {
             assertFalse(n.path("slug").asText().isBlank());
             assertFalse(n.path("titleVi").asText().isBlank());
+            assertFalse(n.path("titleEn").asText().isBlank(), "titleEn missing on " + n.path("slug").asText());
             assertFalse(n.path("contentHtml").asText().isBlank());
+            assertFalse(n.path("contentHtml").asText().contains("~~"), "Raw markdown ~~ in " + n.path("slug").asText());
             assertTrue(n.path("quizzes").isArray() && !n.path("quizzes").isEmpty());
             totalQuizzes += n.path("quizzes").size();
         }
-        assertEquals(703, totalQuizzes);
+        assertEquals(763, totalQuizzes);
     }
 
     @Test
     void topicVocabAndRoadmapGrammarJsonLoadCleanly() throws Exception {
         ObjectMapper om = new ObjectMapper();
+
+        Path refPath = Path.of("seeds/toeic-grammar-lessons.json").toAbsolutePath().normalize();
+        Set<String> validRefSlugs = new HashSet<>();
+        for (JsonNode r : om.readTree(Files.readString(refPath))) {
+            validRefSlugs.add(r.path("slug").asText());
+        }
 
         Path vocabPath = Path.of("seeds/toeic-topic-vocab.json").toAbsolutePath().normalize();
         assertTrue(Files.exists(vocabPath), "Topic vocab JSON must exist at " + vocabPath);
@@ -84,13 +102,21 @@ class GrammarAndDictationTest {
 
         Path roadmapPath = Path.of("seeds/toeic-grammar-roadmap.json").toAbsolutePath().normalize();
         assertTrue(Files.exists(roadmapPath), "Grammar roadmap JSON must exist at " + roadmapPath);
-        JsonNode root = om.readTree(Files.readString(roadmapPath));
+        String rawRoadmap = Files.readString(roadmapPath);
+        assertFalse(rawRoadmap.contains("$3f"), "Corrupted $3f placeholder must not exist");
+        JsonNode root = om.readTree(rawRoadmap);
         assertEquals(25, root.path("lessons").size());
         int totalPracticeQs = 0;
         for (JsonNode lesson : root.path("lessons")) {
-            assertEquals(10, lesson.path("practice").size(),
-                    "Each roadmap lesson should have 10 Part 5 practice Qs: " + lesson.path("slug").asText());
+            String slug = lesson.path("slug").asText();
+            assertEquals(10, lesson.path("practice").size(), "Each roadmap lesson should have 10 Part 5 practice Qs: " + slug);
             assertEquals(10, lesson.path("practiceCount").asInt());
+            assertFalse(lesson.path("pedagogy").path("part6Mini").path("passageVi").asText("").isBlank(),
+                    "Missing Part 6 passageVi on " + slug);
+            for (JsonNode link : lesson.path("pedagogy").path("relatedGrammarLinks")) {
+                String refSlug = link.path("slug").asText();
+                assertTrue(validRefSlugs.contains(refSlug), "Broken cross-link " + refSlug + " on " + slug);
+            }
             totalPracticeQs += lesson.path("practice").size();
         }
         assertEquals(250, totalPracticeQs);
@@ -99,6 +125,10 @@ class GrammarAndDictationTest {
         int totalCpQs = 0;
         boolean foundMastery = false;
         for (JsonNode cp : root.path("checkpoints")) {
+            for (JsonNode q : cp.path("questions")) {
+                assertTrue(q.path("explanation").asText("").contains("<p>"),
+                        "Checkpoint explanation must use <p> HTML: " + q.path("id").asText());
+            }
             totalCpQs += cp.path("questions").size();
             if ("mastery".equals(cp.path("stageKey").asText())) {
                 foundMastery = true;
@@ -108,5 +138,47 @@ class GrammarAndDictationTest {
         }
         assertTrue(foundMastery, "Stage 4 mastery graduation checkpoint must exist");
         assertEquals(80, totalCpQs);
+    }
+
+    @Test
+    void checkpointRetakeNeverDowngradesPassedStatus() {
+        UserToeicGrammarProgress existing = new UserToeicGrammarProgress();
+        existing.setUserId(42L);
+        existing.setItemType("CHECKPOINT");
+        existing.setItemKey("foundation");
+        existing.setCompleted(true);
+        existing.setBestScore(9);
+        existing.setTotalQuestions(10);
+
+        AtomicReference<UserToeicGrammarProgress> saved = new AtomicReference<>(existing);
+        UserToeicGrammarProgressRepository repo = (UserToeicGrammarProgressRepository) Proxy.newProxyInstance(
+                UserToeicGrammarProgressRepository.class.getClassLoader(),
+                new Class<?>[]{UserToeicGrammarProgressRepository.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "findByUserIdAndItemTypeAndItemKey" -> Optional.of(saved.get());
+                    case "save" -> {
+                        saved.set((UserToeicGrammarProgress) args[0]);
+                        yield saved.get();
+                    }
+                    default -> null;
+                }
+        );
+
+        ActivityService noopActivity = new ActivityService(null, null, null) {
+            @Override
+            public void recordStudyAction(Long userId, int count) {
+                // no-op in unit test
+            }
+        };
+
+        ToeicGrammarService service = new ToeicGrammarService(repo, noopActivity, null);
+        var result = service.saveProgress(
+                new SaveRoadmapProgressRequest("CHECKPOINT", "foundation", false, 5, 10),
+                42L,
+                null
+        );
+
+        assertTrue(result.completed(), "Retaking a passed checkpoint with a lower score must preserve completed=true");
+        assertEquals(9, result.bestScore(), "bestScore must remain Math.max(9, 5)");
     }
 }

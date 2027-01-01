@@ -157,7 +157,7 @@ function GrammarCatalogView() {
     setSearchParams(next, { replace: true });
   };
 
-  const totalLessons = data?.totalLessons || 131;
+  const totalLessons = data?.totalLessons || 149;
   const completedCount = data?.completedCount || 0;
   const progressPct = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
@@ -184,7 +184,7 @@ function GrammarCatalogView() {
         <ToeicGrammarRoadmapCatalog />
       ) : (
         <>
-          {/* Compact progress indicator for 131 detailed lessons */}
+          {/* Compact progress indicator for reference grammar lessons */}
           <div className="px-4 py-2.5 rounded-xl bg-white border border-[#e6e7eb] flex items-center justify-between gap-3.5">
             <div className="text-xs text-[#525866] tabular-nums">
               Đã hoàn thành{' '}

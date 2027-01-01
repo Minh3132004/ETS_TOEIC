@@ -198,7 +198,14 @@ public class ToeicGrammarService {
         if (userId == null && (guestToken == null || guestToken.isBlank())) {
             throw AppException.badRequest("Thiếu thông tin người dùng hoặc phiên khách");
         }
-        String type = "CHECKPOINT".equalsIgnoreCase(req.itemType()) ? "CHECKPOINT" : "LESSON";
+        String type;
+        if ("CHECKPOINT".equalsIgnoreCase(req.itemType())) {
+            type = "CHECKPOINT";
+        } else if ("PART6".equalsIgnoreCase(req.itemType())) {
+            type = "PART6";
+        } else {
+            type = "LESSON";
+        }
         String key = req.itemKey().trim();
 
         Optional<UserToeicGrammarProgress> existing = userId != null
@@ -218,7 +225,11 @@ public class ToeicGrammarService {
         });
 
         if (req.completed() != null) {
-            entity.setCompleted(req.completed());
+            if ("CHECKPOINT".equals(type) || "PART6".equals(type)) {
+                entity.setCompleted(entity.isCompleted() || Boolean.TRUE.equals(req.completed()));
+            } else {
+                entity.setCompleted(req.completed());
+            }
         }
         if (req.score() != null) {
             int total = req.totalQuestions() != null && req.totalQuestions() > 0 ? req.totalQuestions() : entity.getTotalQuestions();
