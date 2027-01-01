@@ -361,7 +361,7 @@
         "options": [
           "boxes",
           "box",
-          "box"
+          "box's"
         ],
         "correctIndex": 0,
         "explanationHtml": "Danh từ tận cùng bằng -x thêm <strong>-es</strong>: box → boxes."
@@ -372,7 +372,7 @@
         "options": [
           "child",
           "children",
-          "child"
+          "child's"
         ],
         "correctIndex": 1,
         "explanationHtml": "<strong>Child</strong> là danh từ bất quy tắc; số nhiều là <strong>children</strong>."
@@ -382,7 +382,7 @@
         "questionHtml": "Maria visited five <span class=\"blank\"> </span> last year.",
         "options": [
           "city",
-          "city",
+          "city's",
           "cities"
         ],
         "correctIndex": 2,
@@ -690,7 +690,7 @@
         "options": [
           "well",
           "good",
-          "good"
+          "goodness"
         ],
         "correctIndex": 0,
         "explanationHtml": "<em>Well</em> là trạng từ của <em>good</em> và bổ nghĩa cho động từ <em>sleep</em>."
@@ -3268,7 +3268,7 @@
           "cups",
           "cup's",
           "cup",
-          "cup"
+          "a cup"
         ],
         "correctIndex": 0,
         "explanationHtml": "Khi số đếm lớn hơn một, từ chỉ đơn vị ở dạng số nhiều: <em>cups</em>."
@@ -3894,7 +3894,7 @@
         "questionHtml": "My brother taught <span class=\"blank\"> </span> to play the guitar.",
         "options": [
           "him",
-          "him",
+          "he",
           "himself",
           "his"
         ],
@@ -6116,7 +6116,7 @@
         "options": [
           "reads",
           "read",
-          "reads"
+          "reading"
         ],
         "correctIndex": 1,
         "explanationHtml": "Sau <em>didn't</em>, ta dùng động từ nguyên mẫu <em>read</em>."
@@ -14612,7 +14612,7 @@
         "options": [
           "advised",
           "advice",
-          "advice"
+          "advising"
         ],
         "correctIndex": 0,
         "explanationHtml": "Đây là động từ ở thì quá khứ, nên dùng <em>advised</em>."

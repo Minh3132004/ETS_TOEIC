@@ -81,8 +81,22 @@ class GrammarAndDictationTest {
                 assertTrue(html.contains("tbl-wrap"), "Table must be wrapped in tbl-wrap on " + slug);
             }
             assertTrue(html.contains("ex-en"), "Clickable TTS .ex-en examples missing on " + slug);
-            assertTrue(n.path("quizzes").isArray() && !n.path("quizzes").isEmpty());
-            totalQuizzes += n.path("quizzes").size();
+            JsonNode quizzes = n.path("quizzes");
+            assertTrue(quizzes.isArray() && !quizzes.isEmpty());
+            for (JsonNode q : quizzes) {
+                JsonNode opts = q.path("options");
+                assertTrue(opts.isArray() && opts.size() >= 3, "Quiz options too short on " + slug);
+                int cIdx = q.path("correctIndex").asInt(-1);
+                assertTrue(cIdx >= 0 && cIdx < opts.size(), "Invalid correctIndex on " + slug);
+                Set<String> seenOpts = new HashSet<>();
+                for (JsonNode opt : opts) {
+                    String norm = opt.asText("").trim().toLowerCase();
+                    assertFalse(norm.isBlank(), "Blank quiz option on " + slug);
+                    assertTrue(seenOpts.add(norm),
+                            "Duplicate quiz option '" + opt.asText() + "' on " + slug + " Q" + q.path("index").asInt());
+                }
+            }
+            totalQuizzes += quizzes.size();
         }
         assertEquals(763, totalQuizzes);
     }
@@ -117,8 +131,14 @@ class GrammarAndDictationTest {
             String slug = lesson.path("slug").asText();
             assertEquals(10, lesson.path("practice").size(), "Each roadmap lesson should have 10 Part 5 practice Qs: " + slug);
             assertEquals(10, lesson.path("practiceCount").asInt());
-            assertFalse(lesson.path("pedagogy").path("part6Mini").path("passageVi").asText("").isBlank(),
-                    "Missing Part 6 passageVi on " + slug);
+            for (JsonNode pq : lesson.path("practice")) {
+                assertDistinctOptionsObject(pq.path("options"), pq.path("correctAnswer").asText(""), pq.path("id").asText());
+            }
+            JsonNode p6 = lesson.path("pedagogy").path("part6Mini");
+            assertFalse(p6.path("passageVi").asText("").isBlank(), "Missing Part 6 passageVi on " + slug);
+            for (JsonNode bl : p6.path("blanks")) {
+                assertDistinctOptionsObject(bl.path("options"), bl.path("correctAnswer").asText(""), slug + "/" + bl.path("id").asText());
+            }
             for (JsonNode link : lesson.path("pedagogy").path("relatedGrammarLinks")) {
                 String refSlug = link.path("slug").asText();
                 assertTrue(validRefSlugs.contains(refSlug), "Broken cross-link " + refSlug + " on " + slug);
@@ -134,6 +154,7 @@ class GrammarAndDictationTest {
             for (JsonNode q : cp.path("questions")) {
                 assertTrue(q.path("explanation").asText("").contains("<p><b>Dịch nghĩa:</b>"),
                         "Checkpoint explanation must use structured <p><b> HTML: " + q.path("id").asText());
+                assertDistinctOptionsObject(q.path("options"), q.path("correctAnswer").asText(""), q.path("id").asText());
             }
             totalCpQs += cp.path("questions").size();
             if ("mastery".equals(cp.path("stageKey").asText())) {
@@ -186,5 +207,16 @@ class GrammarAndDictationTest {
 
         assertTrue(result.completed(), "Retaking a passed checkpoint with a lower score must preserve completed=true");
         assertEquals(9, result.bestScore(), "bestScore must remain Math.max(9, 5)");
+    }
+
+    private static void assertDistinctOptionsObject(JsonNode opts, String correctAnswer, String label) {
+        assertTrue(opts.isObject() && opts.size() == 4, "Expected 4 options on " + label);
+        assertTrue(opts.has(correctAnswer), "Invalid correctAnswer '" + correctAnswer + "' on " + label);
+        Set<String> seen = new HashSet<>();
+        opts.fields().forEachRemaining(e -> {
+            String norm = e.getValue().asText("").trim().toLowerCase();
+            assertFalse(norm.isBlank(), "Blank option on " + label);
+            assertTrue(seen.add(norm), "Duplicate option '" + e.getValue().asText() + "' on " + label);
+        });
     }
 }
