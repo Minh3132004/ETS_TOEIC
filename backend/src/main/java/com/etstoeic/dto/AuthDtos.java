@@ -24,8 +24,7 @@ public final class AuthDtos {
     ) {}
 
     public record LoginRequest(
-            @NotBlank(message = "Email không được để trống")
-            @Email(message = "Email không đúng định dạng")
+            @NotBlank(message = "Email hoặc tài khoản không được để trống")
             String email,
 
             @NotBlank(message = "Mật khẩu không được để trống")

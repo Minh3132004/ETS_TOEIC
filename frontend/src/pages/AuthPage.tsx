@@ -266,15 +266,18 @@ export function AuthPage() {
                 )}
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#14161a] mb-1.5">Email</label>
+                  <label className="block text-xs font-semibold text-[#14161a] mb-1.5">
+                    {mode === 'login' ? 'Email hoặc tài khoản' : 'Email'}
+                  </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-[#6e7687] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
-                      type="email"
+                      type={mode === 'login' ? 'text' : 'email'}
+                      autoComplete={mode === 'login' ? 'username' : 'email'}
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder={mode === 'login' ? 'you@example.com hoặc admin' : 'you@example.com'}
                       className="w-full pl-10 pr-4 py-2.5 text-sm border border-[#e6e7eb] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1849a9]"
                     />
                   </div>
