@@ -19,6 +19,7 @@ export function ToeicGrammarCheckpointPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [showHintIds, setShowHintIds] = useState<Set<string>>(new Set());
   const [submitted, setSubmitted] = useState(false);
+  const [onlyWrong, setOnlyWrong] = useState(false);
 
   const { data: cp, isLoading, error } = useQuery({
     queryKey: ['grammar-checkpoint', stage],
@@ -32,12 +33,33 @@ export function ToeicGrammarCheckpointPage() {
     setAnswers({});
     setShowHintIds(new Set());
     setSubmitted(false);
+    setOnlyWrong(false);
   }, [stage]);
 
   const correctCount = useMemo(() => {
     if (!cp) return 0;
     return cp.questions.filter((q) => answers[q.id] === q.correctAnswer).length;
   }, [cp, answers]);
+
+  const skillBreakdown = useMemo(() => {
+    if (!cp || !submitted) return [];
+    const buckets = new Map<string, { correct: number; total: number }>();
+    for (const q of cp.questions) {
+      const cat = (q.subCategory || 'Tổng hợp').trim();
+      const cur = buckets.get(cat) || { correct: 0, total: 0 };
+      cur.total += 1;
+      if (answers[q.id] === q.correctAnswer) cur.correct += 1;
+      buckets.set(cat, cur);
+    }
+    return Array.from(buckets.entries())
+      .map(([category, { correct, total }]) => ({
+        category,
+        correct,
+        total,
+        pct: total > 0 ? Math.round((correct / total) * 100) : 0,
+      }))
+      .sort((a, b) => a.pct - b.pct || a.category.localeCompare(b.category));
+  }, [cp, submitted, answers]);
 
   const handleSubmit = async () => {
     if (!cp) return;
@@ -110,36 +132,102 @@ export function ToeicGrammarCheckpointPage() {
       </div>
 
       {submitted && (
-        <div
-          className={`rounded-2xl p-5 border flex flex-wrap items-center justify-between gap-4 ${
-            passedNow
-              ? 'bg-[#e9f7ee] border-[#9fd7b5] text-[#14532d]'
-              : 'bg-[#fef7e6] border-[#fde68a] text-[#78350f]'
-          }`}
-        >
-          <div className="space-y-1">
-            <div className="text-lg font-extrabold">
-              Kết quả: {correctCount}/{cp.questions.length} câu đúng —{' '}
-              {passedNow ? 'ĐẠT CHECKPOINT!' : 'CHƯA ĐẠT MỐC CHẶNG'}
-            </div>
-            <p className="text-xs opacity-90">
-              {passedNow
-                ? 'Bạn đã nắm chắc kiến thức chặng này và sẵn sàng chuyển sang chặng tiếp theo.'
-                : `Cần đạt ít nhất ${cp.passScore}/${cp.questions.length} câu. Hãy xem lời giải bên dưới rồi thử lại nhé.`}
-            </p>
-          </div>
-          <PhationButton
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              setAnswers({});
-              setSubmitted(false);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+        <div className="space-y-4">
+          <div
+            className={`rounded-2xl p-5 border flex flex-wrap items-center justify-between gap-4 ${
+              passedNow
+                ? 'bg-[#e9f7ee] border-[#9fd7b5] text-[#14532d]'
+                : 'bg-[#fef7e6] border-[#fde68a] text-[#78350f]'
+            }`}
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Làm lại</span>
-          </PhationButton>
+            <div className="space-y-1">
+              <div className="text-lg font-extrabold">
+                Kết quả: {correctCount}/{cp.questions.length} câu đúng ({Math.round((correctCount / Math.max(1, cp.questions.length)) * 100)}%) —{' '}
+                {passedNow ? 'ĐẠT CHECKPOINT!' : 'CHƯA ĐẠT MỐC CHẶNG'}
+              </div>
+              <p className="text-xs opacity-90">
+                {passedNow
+                  ? 'Bạn đã nắm chắc kiến thức chặng này và sẵn sàng chuyển sang bước tiếp theo.'
+                  : `Cần đạt ít nhất ${cp.passScore}/${cp.questions.length} câu. Hãy xem lời giải bên dưới rồi thử lại nhé.`}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {correctCount < cp.questions.length && (
+                <PhationButton
+                  size="sm"
+                  variant={onlyWrong ? 'primary' : 'secondary'}
+                  onClick={() => setOnlyWrong((v) => !v)}
+                >
+                  <span>
+                    {onlyWrong
+                      ? 'Hiện tất cả câu'
+                      : `Chỉ xem câu sai (${cp.questions.length - correctCount})`}
+                  </span>
+                </PhationButton>
+              )}
+              <PhationButton
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setAnswers({});
+                  setSubmitted(false);
+                  setOnlyWrong(false);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Làm lại</span>
+              </PhationButton>
+            </div>
+          </div>
+
+          {skillBreakdown.length >= 2 && (
+            <div className="bg-white border border-[#e6e7eb] rounded-2xl p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-extrabold text-[#14161a]">
+                  Phân tích điểm mạnh – điểm yếu theo chuyên đề
+                </h2>
+                <span className="text-[11px] text-[#6e7687]">
+                  Sắp xếp từ mảng cần ôn ưu tiên nhất
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {skillBreakdown.map((item) => {
+                  const barCls =
+                    item.pct >= 80
+                      ? 'bg-[#147a4c]'
+                      : item.pct >= 60
+                        ? 'bg-[#1849a9]'
+                        : 'bg-[#c4332b]';
+                  const badgeCls =
+                    item.pct >= 80
+                      ? 'text-[#147a4c]'
+                      : item.pct >= 60
+                        ? 'text-[#1849a9]'
+                        : 'text-[#c4332b]';
+                  return (
+                    <div
+                      key={item.category}
+                      className="rounded-xl border border-[#eceef2] bg-[#fafafa] px-3.5 py-2.5 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-bold text-[#14161a] truncate">{item.category}</span>
+                        <span className={`font-mono font-bold tabular-nums shrink-0 ${badgeCls}`}>
+                          {item.correct}/{item.total} ({item.pct}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-[#e6e7eb] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${barCls}`}
+                          style={{ width: `${item.pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -147,6 +235,7 @@ export function ToeicGrammarCheckpointPage() {
         {cp.questions.map((q, idx) => {
           const picked = answers[q.id];
           const isRight = submitted && picked === q.correctAnswer;
+          if (submitted && onlyWrong && isRight) return null;
           const hintOpen = showHintIds.has(q.id);
 
           return (

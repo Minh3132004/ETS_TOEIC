@@ -56,7 +56,7 @@ class GrammarAndDictationTest {
         ObjectMapper om = new ObjectMapper();
         JsonNode arr = om.readTree(Files.readString(path));
         assertTrue(arr.isArray());
-        assertEquals(131, arr.size());
+        assertEquals(139, arr.size());
 
         int totalQuizzes = 0;
         for (JsonNode n : arr) {
@@ -66,7 +66,7 @@ class GrammarAndDictationTest {
             assertTrue(n.path("quizzes").isArray() && !n.path("quizzes").isEmpty());
             totalQuizzes += n.path("quizzes").size();
         }
-        assertEquals(655, totalQuizzes);
+        assertEquals(703, totalQuizzes);
     }
 
     @Test
@@ -85,12 +85,28 @@ class GrammarAndDictationTest {
         Path roadmapPath = Path.of("seeds/toeic-grammar-roadmap.json").toAbsolutePath().normalize();
         assertTrue(Files.exists(roadmapPath), "Grammar roadmap JSON must exist at " + roadmapPath);
         JsonNode root = om.readTree(Files.readString(roadmapPath));
-        assertEquals(15, root.path("lessons").size());
-        assertEquals(3, root.path("checkpoints").size());
+        assertEquals(25, root.path("lessons").size());
+        int totalPracticeQs = 0;
+        for (JsonNode lesson : root.path("lessons")) {
+            assertEquals(10, lesson.path("practice").size(),
+                    "Each roadmap lesson should have 10 Part 5 practice Qs: " + lesson.path("slug").asText());
+            assertEquals(10, lesson.path("practiceCount").asInt());
+            totalPracticeQs += lesson.path("practice").size();
+        }
+        assertEquals(250, totalPracticeQs);
+
+        assertEquals(4, root.path("checkpoints").size());
         int totalCpQs = 0;
+        boolean foundMastery = false;
         for (JsonNode cp : root.path("checkpoints")) {
             totalCpQs += cp.path("questions").size();
+            if ("mastery".equals(cp.path("stageKey").asText())) {
+                foundMastery = true;
+                assertEquals(50, cp.path("questions").size());
+                assertEquals(38, cp.path("passScore").asInt());
+            }
         }
-        assertEquals(30, totalCpQs);
+        assertTrue(foundMastery, "Stage 4 mastery graduation checkpoint must exist");
+        assertEquals(80, totalCpQs);
     }
 }

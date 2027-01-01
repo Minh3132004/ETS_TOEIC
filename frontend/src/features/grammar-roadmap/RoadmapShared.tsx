@@ -16,6 +16,7 @@ export function speakEnglish(text: string) {
 export function bandClass(band: string): string {
   if (band.startsWith('450')) return 'bg-[#e9f7ee] text-[#147a4c] border-[#bfe8cd]';
   if (band.startsWith('650')) return 'bg-[#eef4ff] text-[#1849a9] border-[#c7d7fe]';
+  if (band.startsWith('850')) return 'bg-[#fef7e6] text-[#9a3412] border-[#fde68a]';
   return 'bg-[#f5f3ff] text-[#6d28d9] border-[#ddd6fe]';
 }
 

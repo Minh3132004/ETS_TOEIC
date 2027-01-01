@@ -5597,12 +5597,354 @@
     ]
   },
   {
+    "slug": "lien-tu-theo-cap-correlative-conjunctions",
+    "categorySlug": "basic",
+    "categoryTitle": "Ngữ pháp cơ bản",
+    "categoryOrder": 1,
+    "cefrLevel": "B1",
+    "titleVi": "Liên từ theo cặp (Both...and, Either...or, Neither...nor, Not only...but also)",
+    "titleEn": "Correlative Conjunctions",
+    "summary": "Liên từ theo cặp xuất hiện dày đặc trong TOEIC Part 5: kiểm tra ghép đúng cặp từ, chia động từ đúng chủ ngữ gần nhất và giữ cấu trúc song song hai vế.",
+    "sections": [
+      {
+        "id": "overview",
+        "num": "1",
+        "title": "Tổng quan"
+      },
+      {
+        "id": "form",
+        "num": "2",
+        "title": "Bảng 6 cặp liên từ bắt buộc thuộc"
+      },
+      {
+        "id": "usage",
+        "num": "3",
+        "title": "Quy tắc chia động từ với chủ ngữ ghép"
+      },
+      {
+        "id": "mistakes",
+        "num": "4",
+        "title": "Lỗi thường gặp"
+      },
+      {
+        "id": "tips",
+        "num": "5",
+        "title": "Mẹo chốt đáp án nhanh"
+      }
+    ],
+    "contentHtml": "<section id=\"overview\"><h2><span class=\"num\">1</span>Tổng quan</h2><p class=\"lead\"><strong>Liên từ theo cặp (Correlative Conjunctions)</strong> luôn đi thành từng bộ cố định để nối hai thành phần song song trong câu. Trong TOEIC Part 5, đề thường cho sẵn một vế và đục lỗ vế còn lại.</p><ul class=\"keys\"><li>Ghép đúng cặp: <strong>both ... and</strong>, <strong>either ... or</strong>, <strong>neither ... nor</strong>, <strong>not only ... but (also)</strong>, <strong>whether ... or</strong>, <strong>between ... and</strong>.</li><li><strong>Both A and B</strong> luôn chia động từ <strong>số nhiều</strong>.</li><li><strong>Either A or B / Neither A nor B / Not only A but also B</strong> chia động từ theo <strong>chủ ngữ B (gần động từ nhất)</strong>.</li><li>Phân biệt với <strong>A, as well as B</strong>: chia động từ theo <strong>chủ ngữ A (đứng trước)</strong>.</li></ul></section><section id=\"form\"><h2><span class=\"num\">2</span>Bảng 6 cặp liên từ bắt buộc thuộc</h2><div class=\"tbl-wrap\"><table><thead><tr><th>Cặp liên từ</th><th>Nghĩa tiếng Việt</th><th>Chia động từ khi làm S</th><th>Ví dụ chuẩn TOEIC</th></tr></thead><tbody><tr><td><strong>both A and B</strong></td><td>cả A lẫn B</td><td>Luôn chia số nhiều</td><td><mark>Both</mark> the invoice <mark>and</mark> the receipt <mark>are</mark> attached.</td></tr><tr><td><strong>either A or B</strong></td><td>hoặc A hoặc B</td><td>Chia theo B</td><td><mark>Either</mark> the interns <mark>or</mark> Ms. Park <mark>is</mark> hosting the tour.</td></tr><tr><td><strong>neither A nor B</strong></td><td>không A mà cũng không B</td><td>Chia theo B (câu không thêm <em>not</em>)</td><td><mark>Neither</mark> the manager <mark>nor</mark> the staff <mark>were</mark> notified.</td></tr><tr><td><strong>not only A but (also) B</strong></td><td>không những A mà còn B</td><td>Chia theo B</td><td>The app is <mark>not only</mark> fast <mark>but also</mark> intuitive.</td></tr><tr><td><strong>whether A or B</strong></td><td>liệu A hay B / dù A hay B</td><td>Theo mệnh đề chính</td><td>Please confirm <mark>whether</mark> you will attend in person <mark>or</mark> online.</td></tr><tr><td><strong>not A but B</strong></td><td>không phải A mà là B</td><td>Chia theo B</td><td>The delay was caused <mark>not</mark> by staff <mark>but</mark> by severe weather.</td></tr></tbody></table></div></section><section id=\"usage\"><h2><span class=\"num\">3</span>Quy tắc chia động từ với chủ ngữ ghép</h2><div class=\"card usage\"><h3><span class=\"u-idx\">1</span>Quy tắc cận kề (Proximity Rule)</h3><p>Với <em>either...or</em>, <em>neither...nor</em>, <em>not only...but also</em>, động từ chỉ nhìn vào danh từ đứng ngay gần nó nhất (vế B).</p><div class=\"ex\"><div class=\"ex-en\">Neither the supervisor nor the <mark>technicians have</mark> accessed the log.</div><div class=\"ex-tr\">Cả người giám sát lẫn các kỹ thuật viên đều chưa truy cập nhật ký.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">2</span>Phân biệt 'Both ... and' vs. 'As well as'</h3><p><em>Both A and B</em> nối hai chủ ngữ ngang hàng (chia số nhiều), còn <em>A, as well as B,</em> xem B là thành phần phụ kèm theo nên chia động từ theo A.</p><div class=\"ex\"><div class=\"ex-en\">The director, <mark>as well as</mark> two consultants, <mark>is</mark> attending the summit.</div><div class=\"ex-tr\">Giám đốc, cùng với hai chuyên gia tư vấn, đang dự hội nghị thượng đỉnh.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">3</span>Đảo ngữ nhấn mạnh khi 'Not only' đứng đầu câu</h3><p>Nếu <em>Not only</em> đặt ở đầu câu nối 2 mệnh đề, vế đầu phải đảo trợ động từ lên trước chủ ngữ: <strong>Not only + aux + S + V, but S + also + V</strong>.</p><div class=\"ex\"><div class=\"ex-en\"><mark>Not only did the team</mark> cut costs, <mark>but it also</mark> doubled output.</div><div class=\"ex-tr\">Nhóm không chỉ cắt giảm chi phí mà còn tăng gấp đôi sản lượng.</div></div></div></section><section id=\"mistakes\"><h2><span class=\"num\">4</span>Lỗi thường gặp</h2><div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">Both the report <s>as well as</s> the slides must be sent by noon.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\"><b>Both</b> the report <b>and</b> the slides must be sent by noon.</div></div><p class=\"muted\"><em>Both</em> chỉ đi với <em>and</em>, tuyệt đối không ghép với <em>as well as</em> hoặc <em>or</em>.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">Neither the CEO nor the board members <s>didn't approve</s> the merger.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\"><b>Neither</b> the CEO <b>nor</b> the board members <b>approved</b> the merger.</div></div><p class=\"muted\"><em>Neither...nor</em> bản thân đã mang nghĩa phủ định — không dùng thêm <em>not/didn't</em>.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">Either the assistants or the lead analyst <s>are</s> presenting today.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">Either the assistants or the <b>lead analyst is</b> presenting today.</div></div><p class=\"muted\">Chủ ngữ gần động từ nhất là <em>the lead analyst</em> (số ít) nên động từ chia số ít <em>is</em>.</p></div></section><section id=\"tips\"><h2><span class=\"num\">5</span>Mẹo chốt đáp án nhanh</h2><div class=\"tip\"><p>Khi thấy một nửa của cặp liên từ trong đề (<em>or, nor, and, but also</em>), liếc ngược lại vị trí tương ứng xem có từ mở cặp không: thấy <strong>nor</strong> → tìm <strong>neither</strong>; thấy <strong>but also</strong> → tìm <strong>not only</strong>; thấy <strong>or</strong> → cân nhắc <strong>either / whether</strong> theo nghĩa.</p></div></section>",
+    "quizzes": [
+      {
+        "index": 1,
+        "questionHtml": "<span class=\"blank\"> </span> the marketing team and the design studio collaborated on the rebranding campaign.",
+        "options": [
+          "Either",
+          "Neither",
+          "Both",
+          "Not only"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Phía sau có <em>and</em> → cặp liên từ chuẩn là <strong>Both ... and</strong>."
+      },
+      {
+        "index": 2,
+        "questionHtml": "Employees may submit feedback <span class=\"blank\"> </span> by email or through the anonymous intranet form.",
+        "options": [
+          "both",
+          "either",
+          "neither",
+          "not only"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Phía sau có <em>or</em> với nghĩa lựa chọn 'hoặc... hoặc...' → chọn <strong>either</strong>."
+      },
+      {
+        "index": 3,
+        "questionHtml": "Neither the branch manager nor the regional auditors <span class=\"blank\"> </span> reviewed the revised invoice yet.",
+        "options": [
+          "has",
+          "have",
+          "is",
+          "was"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Với <em>Neither A nor B</em>, động từ chia theo chủ ngữ gần nhất B (<em>the regional auditors</em> — số nhiều) → chọn <strong>have</strong>."
+      },
+      {
+        "index": 4,
+        "questionHtml": "The new policy not only lowers shipping expenses <span class=\"blank\"> </span> shortens delivery times.",
+        "options": [
+          "and also",
+          "or also",
+          "but also",
+          "as well as"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Cặp liên từ cố định: <strong>not only ... but also</strong>."
+      },
+      {
+        "index": 5,
+        "questionHtml": "Ms. Sato, as well as her two associates, <span class=\"blank\"> </span> scheduled to meet the client at 2:00 P.M.",
+        "options": [
+          "are",
+          "were",
+          "is",
+          "have"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Cấu trúc <em>A, as well as B</em> chia động từ theo chủ ngữ đầu tiên A (<em>Ms. Sato</em> — số ít) → chọn <strong>is</strong>."
+      },
+      {
+        "index": 6,
+        "questionHtml": "Please let the coordinator know <span class=\"blank\"> </span> you need hotel lodging or airport transport.",
+        "options": [
+          "neither",
+          "both",
+          "whether",
+          "not only"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Cặp <strong>whether ... or ...</strong> dùng sau <em>know/confirm/decide</em> để hỏi lựa chọn 'liệu... hay...'."
+      }
+    ],
+    "lessonOrder": 55,
+    "globalOrder": 55
+  },
+  {
+    "slug": "dong-tu-noi-linking-verbs",
+    "categorySlug": "basic",
+    "categoryTitle": "Ngữ pháp cơ bản",
+    "categoryOrder": 1,
+    "cefrLevel": "A2",
+    "titleVi": "Động từ nối (Linking Verbs: remain, become, seem, appear...)",
+    "titleEn": "Linking Verbs",
+    "summary": "Động từ nối không diễn tả hành động mà nối chủ ngữ với trạng thái/tính chất của nó — vì vậy theo sau bắt buộc là TÍNH TỪ (hoặc danh từ), không phải trạng từ đuôi -ly. Đây là bẫy từ loại kinh điển của TOEIC Part 5.",
+    "sections": [
+      {
+        "id": "overview",
+        "num": "1",
+        "title": "Tổng quan"
+      },
+      {
+        "id": "form",
+        "num": "2",
+        "title": "Danh sách Linking Verbs trọng tâm TOEIC"
+      },
+      {
+        "id": "usage",
+        "num": "3",
+        "title": "Phân biệt Linking Verb vs. Động từ hành động"
+      },
+      {
+        "id": "mistakes",
+        "num": "4",
+        "title": "Bẫy Part 5 hay sai nhất"
+      },
+      {
+        "id": "tips",
+        "num": "5",
+        "title": "Mẹo nhận diện nhanh"
+      }
+    ],
+    "contentHtml": "<section id=\"overview\"><h2><span class=\"num\">1</span>Tổng quan</h2><p class=\"lead\">Phần lớn động từ thường đi với <strong>trạng từ (-ly)</strong>, nhưng riêng nhóm <strong>Động từ nối (Linking Verbs)</strong> như <strong>be, become, remain, seem, appear, stay, look, sound, feel</strong> đóng vai trò như dấu \"=\" nên theo sau phải là <strong>Tính từ (Adjective)</strong> để mô tả chủ ngữ.</p><ul class=\"keys\"><li>Công thức vàng TOEIC: <strong>S + Linking Verb + (Adv) + Adj</strong>.</li><li>Thí sinh cực hay bị bẫy chọn trạng từ đuôi <em>-ly</em> ngay sau <strong>remain, become, seem, appear</strong>.</li><li>Riêng <strong>be, become, remain</strong> còn có thể theo sau bởi <strong>Cụm danh từ</strong> (<em>remain a leader</em>).</li><li>Một số động từ giác quan (<em>look, feel, taste, smell</em>) vừa làm Linking Verb (+ Adj) vừa làm ngoại động từ hành động (+ O + Adv).</li></ul></section><section id=\"form\"><h2><span class=\"num\">2</span>Danh sách Linking Verbs trọng tâm TOEIC</h2><div class=\"tbl-wrap\"><table><thead><tr><th>Nhóm</th><th>Động từ nối tiêu biểu</th><th>Ví dụ thực tế TOEIC</th></tr></thead><tbody><tr><td>Trạng thái duy trì</td><td><strong>be, remain, stay, keep</strong></td><td>Customer demand for eco-friendly packaging <mark>remains strong</mark>.</td></tr><tr><td>Sự biến đổi</td><td><strong>become, grow, turn, get</strong></td><td>As traffic increased, the legacy server <mark>became unstable</mark>.</td></tr><tr><td>Nhận định / Ấn tượng</td><td><strong>seem, appear, prove</strong></td><td>The revised pricing strategy <mark>proved effective</mark> in Q3.</td></tr><tr><td>Giác quan</td><td><strong>look, sound, feel, taste, smell</strong></td><td>The proposed timeline <mark>sounds reasonable</mark> to all stakeholders.</td></tr></tbody></table></div><div class=\"formula\">\n<div class=\"f-row\"><div class=\"f-label\">Sau Linking Verb là Tính từ</div><div class=\"f-pattern\">S + remain / become / seem + Adj</div><div class=\"ex compact\"><div class=\"ex-en\">All client records must <mark>remain confidential</mark>.</div><div class=\"ex-tr\">Mọi hồ sơ khách hàng phải được giữ bảo mật.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Có trạng từ bổ nghĩa cho tính từ</div><div class=\"f-pattern\">S + Linking Verb + Adv + Adj</div><div class=\"ex compact\"><div class=\"ex-en\">The quarterly forecast <mark>appears remarkably accurate</mark>.</div><div class=\"ex-tr\">Dự báo hàng quý có vẻ chính xác đáng kinh ngạc.</div></div></div>\n</div></section><section id=\"usage\"><h2><span class=\"num\">3</span>Phân biệt Linking Verb vs. Động từ hành động</h2><div class=\"card usage\"><h3><span class=\"u-idx\">1</span>Khi đóng vai trò Linking Verb (không có tân ngữ)</h3><p>Kiểm tra bằng cách thay động từ đó bằng <em>is/was</em> — nếu câu vẫn giữ nghĩa cốt lõi thì nó là Linking Verb và cần <strong>Tính từ</strong>.</p><div class=\"ex\"><div class=\"ex-en\">The prototype <mark>looks sturdy</mark>. (= The prototype is sturdy.)</div><div class=\"ex-tr\">Nguyên mẫu trông có vẻ chắc chắn.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">2</span>Khi đóng vai trò Động từ hành động (có tân ngữ hoặc giới từ hành động)</h3><p>Khi chủ ngữ thực sự thực hiện hành động lên tân ngữ (<em>look at, feel the fabric, taste the sauce</em>), ta dùng <strong>Trạng từ</strong>.</p><div class=\"ex\"><div class=\"ex-en\">The inspector <mark>looked closely</mark> at the wiring diagram.</div><div class=\"ex-tr\">Thanh tra viên đã xem xét kỹ sơ đồ dây điện.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">3</span>Nhóm 'make / keep / find / consider + O + Adj'</h3><p>Ngoài Linking Verb, 4 ngoại động từ công sở <strong>make, keep, find, consider</strong> đi theo mẫu <strong>V + O + Adj</strong> (tính từ bổ nghĩa cho tân ngữ O), cũng rất hay bẫy chọn trạng từ!</p><div class=\"ex\"><div class=\"ex-en\">Clear checklists <mark>make</mark> onboarding much <mark>easier</mark>.</div><div class=\"ex-tr\">Danh sách kiểm tra rõ ràng giúp việc hội nhập dễ dàng hơn nhiều.</div></div></div></section><section id=\"mistakes\"><h2><span class=\"num\">4</span>Bẫy Part 5 hay sai nhất</h2><div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">Despite rising fuel costs, ticket prices remained <s>competitively</s>.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">Despite rising fuel costs, ticket prices remained <b>competitive</b>.</div></div><p class=\"muted\"><em>Remain</em> là Linking Verb → theo sau phải là tính từ <em>competitive</em>, không dùng trạng từ.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">The executive board found the merger proposal <s>acceptably</s>.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">The executive board found the merger proposal <b>acceptable</b>.</div></div><p class=\"muted\">Mẫu <em>find + O + Adj</em> dùng tính từ để đánh giá tân ngữ <em>the merger proposal</em>.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">The safety inspector looked <s>careful</s> at the cracked valve.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">The safety inspector looked <b>carefully</b> at the cracked valve.</div></div><p class=\"muted\"><em>Look at</em> là động từ hành động ('nhìn vào') nên cần trạng từ <em>carefully</em>.</p></div></section><section id=\"tips\"><h2><span class=\"num\">5</span>Mẹo nhận diện nhanh</h2><div class=\"tip\"><p>Thuộc lòng bộ tứ Linking Verb ra nhiều nhất đề ETS: <strong>remain / become / seem / appear</strong> + bộ tứ <strong>make / keep / find / consider + O</strong> → thấy chỗ trống đứng sau chúng mà không có danh từ/tính từ nào khác nữa thì <strong>chọn ngay Tính từ</strong>.</p></div></section>",
+    "quizzes": [
+      {
+        "index": 1,
+        "questionHtml": "Even after the software update, several legacy features remain <span class=\"blank\"> </span> for enterprise clients.",
+        "options": [
+          "availability",
+          "available",
+          "availably",
+          "avail"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "<em>Remain</em> là Linking Verb nên theo sau cần tính từ → chọn <strong>available</strong>."
+      },
+      {
+        "index": 2,
+        "questionHtml": "The proposed relocation plan seems <span class=\"blank\"> </span> given our projected revenue growth.",
+        "options": [
+          "feasibility",
+          "feasibly",
+          "feasible",
+          "feasibilities"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Sau động từ nối <em>seems</em> cần tính từ mô tả chủ ngữ → chọn <strong>feasible</strong>."
+      },
+      {
+        "index": 3,
+        "questionHtml": "The new scheduling tool has made coordinating remote shifts significantly <span class=\"blank\"> </span>.",
+        "options": [
+          "efficiency",
+          "efficiently",
+          "efficient",
+          "efficiencies"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Cấu trúc <em>make + O + (Adv) + Adj</em> (<em>significantly</em> là trạng từ bổ nghĩa cho tính từ phía sau) → chọn tính từ <strong>efficient</strong>."
+      },
+      {
+        "index": 4,
+        "questionHtml": "Because of strict quality controls, our defective rate stays consistently <span class=\"blank\"> </span>.",
+        "options": [
+          "low",
+          "lowly",
+          "lowered",
+          "lowness"
+        ],
+        "correctIndex": 0,
+        "explanationHtml": "<em>Stay</em> là Linking Verb + trạng từ <em>consistently</em> + tính từ → chọn <strong>low</strong>."
+      },
+      {
+        "index": 5,
+        "questionHtml": "The auditor looked <span class=\"blank\"> </span> at the expense receipts before signing the report.",
+        "options": [
+          "careful",
+          "carefully",
+          "carefulness",
+          "caring"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "<em>Look at</em> là động từ chỉ hành động (nhìn/xem xét vào), không phải Linking Verb → dùng trạng từ <strong>carefully</strong>."
+      },
+      {
+        "index": 6,
+        "questionHtml": "Management considers customer retention <span class=\"blank\"> </span> to long-term profitability.",
+        "options": [
+          "crucially",
+          "crucial",
+          "cruciality",
+          "crucials"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Cấu trúc <em>consider + O + Adj</em> → chọn tính từ <strong>crucial</strong>."
+      }
+    ],
+    "lessonOrder": 56,
+    "globalOrder": 56
+  },
+  {
+    "slug": "danh-tu-ghep-noun-as-adjective",
+    "categorySlug": "basic",
+    "categoryTitle": "Ngữ pháp cơ bản",
+    "categoryOrder": 1,
+    "cefrLevel": "B1",
+    "titleVi": "Danh từ ghép & Danh từ làm tính từ (Compound Nouns)",
+    "titleEn": "Compound Nouns & Nouns as Modifiers",
+    "summary": "Trong tiếng Anh công sở TOEIC, một danh từ rất thường đứng ngay trước danh từ khác để tạo danh từ ghép (như safety inspection, customer satisfaction). Hiểu quy tắc số ít và cụm số-danh từ gạch nối giúp tránh sai oan Part 5.",
+    "sections": [
+      {
+        "id": "overview",
+        "num": "1",
+        "title": "Tổng quan"
+      },
+      {
+        "id": "form",
+        "num": "2",
+        "title": "Công thức Danh từ ghép & Cụm Số-Danh từ"
+      },
+      {
+        "id": "usage",
+        "num": "3",
+        "title": "Các danh từ ghép tần suất cao trong TOEIC"
+      },
+      {
+        "id": "mistakes",
+        "num": "4",
+        "title": "Lỗi thường gặp"
+      },
+      {
+        "id": "tips",
+        "num": "5",
+        "title": "Mẹo phân biệt Adj + N vs. N + N"
+      }
+    ],
+    "contentHtml": "<section id=\"overview\"><h2><span class=\"num\">1</span>Tổng quan</h2><p class=\"lead\">Khi thấy chỗ trống đứng trước một danh từ, nhiều người vội chọn Tính từ — nhưng trong TOEIC Part 5 có rất nhiều <strong>Danh từ ghép (Noun + Noun)</strong> nơi <strong>danh từ thứ nhất</strong> bổ nghĩa phân loại cho <strong>danh từ chính đứng sau</strong>.</p><ul class=\"keys\"><li><strong>Quy tắc số ít:</strong> Danh từ đứng trước đóng vai trò bổ nghĩa luôn ở dạng <strong>số ít</strong> (kể cả khi danh từ chính là số nhiều): <em>ticket prices</em> (không phải <s>tickets prices</s>).</li><li><strong>Cụm số đếm gạch nối:</strong> <em>a three-day conference</em>, <em>a five-year warranty</em> — danh từ sau dấu gạch nối luôn <strong>không thêm -s</strong>.</li><li>Một vài ngoại lệ quen thuộc luôn giữ -s: <em>sales department, customs office, savings account, human resources manager, sports facility</em>.</li></ul></section><section id=\"form\"><h2><span class=\"num\">2</span>Công thức Danh từ ghép & Cụm Số-Danh từ</h2><div class=\"formula\">\n<div class=\"f-row\"><div class=\"f-label\">Danh từ ghép công sở</div><div class=\"f-pattern\">N1 (số ít) + N2 (chính)</div><div class=\"ex compact\"><div class=\"ex-en\">All new hires must complete a <mark>safety orientation</mark>.</div><div class=\"ex-tr\">Mọi nhân viên mới phải hoàn thành buổi định hướng an toàn.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Số đếm + Danh từ gạch nối</div><div class=\"f-pattern\">a/the + số-N (số ít) + N chính</div><div class=\"ex compact\"><div class=\"ex-en\">The supplier signed a <mark>two-year maintenance</mark> contract.</div><div class=\"ex-tr\">Nhà cung cấp đã ký hợp đồng bảo trì hai năm.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Nghĩa đen (N+N) vs. Nghĩa bóng (Adj+N)</div><div class=\"f-pattern\">gold watch ≠ golden opportunity</div><div class=\"ex compact\"><div class=\"ex-en\">This partnership offers a <mark>golden opportunity</mark> for expansion.</div><div class=\"ex-tr\">Quan hệ đối tác này mang lại cơ hội vàng để mở rộng.</div></div></div>\n</div></section><section id=\"usage\"><h2><span class=\"num\">3</span>Các danh từ ghép tần suất cao trong TOEIC</h2><div class=\"tbl-wrap\"><table><thead><tr><th>Danh từ ghép chuẩn TOEIC</th><th>Nghĩa tiếng Việt</th><th>Lưu ý dễ nhầm</th></tr></thead><tbody><tr><td><strong>safety</strong> regulations / inspection</td><td>quy định / kiểm tra an toàn</td><td>Không dùng <s>safe inspection</s></td></tr><tr><td><strong>customer</strong> satisfaction / service</td><td>sự hài lòng / dịch vụ khách hàng</td><td>Không dùng <s>customers service</s></td></tr><tr><td><strong>performance</strong> evaluation / review</td><td>đánh giá hiệu suất làm việc</td><td>Cụm cố định cực hay ra Part 5–6</td></tr><tr><td><strong>attendance</strong> record / sheet</td><td>bảng điểm danh / chuyên cần</td><td><em>attendance</em> (N), không dùng <em>attending</em></td></tr><tr><td><strong>delivery</strong> schedule / charge</td><td>lịch trình / phí giao hàng</td><td><em>delivery</em> (N) bổ nghĩa cho <em>schedule</em></td></tr><tr><td><strong>sales</strong> representative / forecast</td><td>đại diện kinh doanh / dự báo doanh số</td><td>Ngoại lệ <em>sales</em> luôn giữ -s</td></tr></tbody></table></div></section><section id=\"mistakes\"><h2><span class=\"num\">4</span>Lỗi thường gặp</h2><div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">The company will host a <s>three-days</s> training workshop next month.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">The company will host a <b>three-day</b> training workshop next month.</div></div><p class=\"muted\">Cụm tính từ ghép <em>số-danh từ</em> có gạch nối không bao giờ thêm -s vào danh từ đứng trước.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">Please submit your <s>safe</s> inspection checklist by 5 P.M.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">Please submit your <b>safety</b> inspection checklist by 5 P.M.</div></div><p class=\"muted\">Chỉ mục đích/lĩnh vực (kiểm tra <em>về</em> an toàn) dùng danh từ <em>safety</em>, không dùng tính từ <em>safe</em>.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">We reviewed all <s>employees</s> performance evaluations.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">We reviewed all <b>employee</b> performance evaluations.</div></div><p class=\"muted\">Danh từ bổ nghĩa phía trước chia ở số ít: <em>employee evaluations</em> (hoặc dùng sở hữu cách <em>employees' evaluations</em>).</p></div></section><section id=\"tips\"><h2><span class=\"num\">5</span>Mẹo phân biệt Adj + N vs. N + N</h2><div class=\"tip\"><p>Thử đặt câu hỏi: từ cần điền mô tả <strong>tính chất như thế nào?</strong> (→ dùng <strong>Tính từ</strong>: <em>an efficient system</em>) hay phân loại <strong>dùng cho mục đích/lĩnh vực gì?</strong> (→ dùng <strong>Danh từ ghép</strong>: <em>a billing system, a safety policy, an application form</em>).</p></div></section>",
+    "quizzes": [
+      {
+        "index": 1,
+        "questionHtml": "All factory personnel must pass an annual <span class=\"blank\"> </span> inspection before operating heavy machinery.",
+        "options": [
+          "safe",
+          "safely",
+          "safety",
+          "safest"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Danh từ ghép chỉ lĩnh vực/mục đích: <strong>safety inspection</strong> (kiểm tra an toàn) → chọn danh từ <strong>safety</strong>."
+      },
+      {
+        "index": 2,
+        "questionHtml": "The electronics retailer offers a <span class=\"blank\"> </span> warranty on all commercial printers.",
+        "options": [
+          "three-years",
+          "three-year",
+          "three years",
+          "third-year"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Cụm số đếm gạch nối bổ nghĩa cho danh từ <em>warranty</em> luôn giữ danh từ ở số ít → chọn <strong>three-year</strong>."
+      },
+      {
+        "index": 3,
+        "questionHtml": "Human resources updated the <span class=\"blank\"> </span> evaluation criteria for the upcoming fiscal year.",
+        "options": [
+          "perform",
+          "performer",
+          "performance",
+          "performing"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Cụm danh từ ghép kinh điển trong TOEIC: <strong>performance evaluation</strong> (đánh giá hiệu suất)."
+      },
+      {
+        "index": 4,
+        "questionHtml": "Our <span class=\"blank\"> </span> department exceeded its quarterly target by twelve percent.",
+        "options": [
+          "sell",
+          "sale",
+          "sales",
+          "selling"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Ngoại lệ cố định luôn dùng dạng có -s: <strong>sales department / sales representative / sales forecast</strong>."
+      },
+      {
+        "index": 5,
+        "questionHtml": "Please fill out the online <span class=\"blank\"> </span> form to reserve a booth at the trade show.",
+        "options": [
+          "register",
+          "registered",
+          "registration",
+          "registering"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Danh từ ghép chỉ mục đích của biểu mẫu: <strong>registration form</strong> (mẫu đăng ký)."
+      },
+      {
+        "index": 6,
+        "questionHtml": "Every branch manager receives a monthly <span class=\"blank\"> </span> report detailing regional shipping expenses.",
+        "options": [
+          "distribute",
+          "distribution",
+          "distributive",
+          "distributed"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Danh từ ghép chỉ nội dung báo cáo: <strong>distribution report</strong> (báo cáo phân phối)."
+      }
+    ],
+    "lessonOrder": 57,
+    "globalOrder": 57
+  },
+  {
     "slug": "hien-tai-don",
     "categorySlug": "tenses",
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 1,
-    "globalOrder": 55,
+    "globalOrder": 58,
     "titleVi": "Hiện tại đơn",
     "titleEn": "Present Simple",
     "cefrLevel": "A1",
@@ -5705,7 +6047,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 2,
-    "globalOrder": 56,
+    "globalOrder": 59,
     "titleVi": "Hiện tại tiếp diễn",
     "titleEn": "Present Continuous",
     "cefrLevel": "A1",
@@ -5811,7 +6153,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 3,
-    "globalOrder": 57,
+    "globalOrder": 60,
     "titleVi": "So sánh thì hiện tại đơn và hiện tại tiếp diễn",
     "titleEn": "Present Simple vs Present Continuous",
     "cefrLevel": "A2",
@@ -5918,7 +6260,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 4,
-    "globalOrder": 58,
+    "globalOrder": 61,
     "titleVi": "Thì quá khứ đơn",
     "titleEn": "Past simple (I did)",
     "cefrLevel": "A1",
@@ -6027,7 +6369,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 5,
-    "globalOrder": 59,
+    "globalOrder": 62,
     "titleVi": "Thì quá khứ tiếp diễn",
     "titleEn": "Past continuous (I was doing)",
     "cefrLevel": "A2",
@@ -6130,7 +6472,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 6,
-    "globalOrder": 60,
+    "globalOrder": 63,
     "titleVi": "Thì hiện tại hoàn thành",
     "titleEn": "Present perfect (I have done)",
     "cefrLevel": "A2",
@@ -6239,7 +6581,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 7,
-    "globalOrder": 61,
+    "globalOrder": 64,
     "titleVi": "Thì hiện tại hoàn thành tiếp diễn",
     "titleEn": "Present perfect continuous (I have been doing)",
     "cefrLevel": "B1",
@@ -6346,7 +6688,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 8,
-    "globalOrder": 62,
+    "globalOrder": 65,
     "titleVi": "So sánh thì hiện tại hoàn thành và quá khứ đơn",
     "titleEn": "Present perfect and past (I have done and I did)",
     "cefrLevel": "B1",
@@ -6455,7 +6797,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 9,
-    "globalOrder": 63,
+    "globalOrder": 66,
     "titleVi": "Thì quá khứ hoàn thành",
     "titleEn": "Past perfect (I had done)",
     "cefrLevel": "B1",
@@ -6564,7 +6906,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 10,
-    "globalOrder": 64,
+    "globalOrder": 67,
     "titleVi": "Thì quá khứ hoàn thành tiếp diễn",
     "titleEn": "Past perfect continuous (I had been doing)",
     "cefrLevel": "B2",
@@ -6672,7 +7014,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 11,
-    "globalOrder": 65,
+    "globalOrder": 68,
     "titleVi": "Thì tương lai đơn",
     "titleEn": "Future Simple (will)",
     "cefrLevel": "A2",
@@ -6779,7 +7121,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 12,
-    "globalOrder": 66,
+    "globalOrder": 69,
     "titleVi": "Thì tương lai tiếp diễn",
     "titleEn": "Future continuous tense",
     "cefrLevel": "B1",
@@ -6890,7 +7232,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 13,
-    "globalOrder": 67,
+    "globalOrder": 70,
     "titleVi": "Thì tương lai hoàn thành",
     "titleEn": "Future Perfect Tense",
     "cefrLevel": "B2",
@@ -7002,7 +7344,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 14,
-    "globalOrder": 68,
+    "globalOrder": 71,
     "titleVi": "Thì tương lai hoàn thành tiếp diễn",
     "titleEn": "Future perfect continuous",
     "cefrLevel": "B2",
@@ -7109,7 +7451,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 15,
-    "globalOrder": 69,
+    "globalOrder": 72,
     "titleVi": "Cấu trúc Be going to (dự định và dự đoán trong tương lai)",
     "titleEn": "Be going to",
     "cefrLevel": "A2",
@@ -7218,7 +7560,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 16,
-    "globalOrder": 70,
+    "globalOrder": 73,
     "titleVi": "Will vs Be going to vs Hiện tại tiếp diễn (Present Continuous)",
     "titleEn": "Will vs Be going to vs Present Continuous",
     "cefrLevel": "B1",
@@ -7325,7 +7667,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 17,
-    "globalOrder": 71,
+    "globalOrder": 74,
     "titleVi": "Quá khứ đơn và Quá khứ tiếp diễn (Past Simple vs Past Continuous)",
     "titleEn": "Past Simple vs Past Continuous",
     "cefrLevel": "A2",
@@ -7432,7 +7774,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 18,
-    "globalOrder": 72,
+    "globalOrder": 75,
     "titleVi": "Quá khứ hoàn thành và Quá khứ đơn",
     "titleEn": "Past Perfect vs Past Simple",
     "cefrLevel": "B1",
@@ -7539,7 +7881,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 19,
-    "globalOrder": 73,
+    "globalOrder": 76,
     "titleVi": "Used to và Would để nói về thói quen trong quá khứ",
     "titleEn": "Used to and Would for past habits",
     "cefrLevel": "B1",
@@ -7648,7 +7990,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 20,
-    "globalOrder": 74,
+    "globalOrder": 77,
     "titleVi": "Tương lai trong quá khứ (Future in the Past): was going to, would",
     "titleEn": "Future in the Past (was going to, would)",
     "cefrLevel": "B2",
@@ -7755,7 +8097,7 @@
     "categoryTitle": "Các thì trong tiếng Anh",
     "categoryOrder": 2,
     "lessonOrder": 21,
-    "globalOrder": 75,
+    "globalOrder": 78,
     "titleVi": "Động từ chỉ trạng thái và động từ chỉ hành động (State Verbs vs Action Verbs)",
     "titleEn": "State Verbs vs Action Verbs",
     "cefrLevel": "B1",
@@ -7857,12 +8199,126 @@
     ]
   },
   {
+    "slug": "phoi-hop-thi-sequence-of-tenses",
+    "categorySlug": "tenses",
+    "categoryTitle": "Các thì trong tiếng Anh",
+    "categoryOrder": 2,
+    "cefrLevel": "B2",
+    "titleVi": "Sự phối hợp thì giữa hai mệnh đề (Sequence of Tenses)",
+    "titleEn": "Sequence of Tenses Across Clauses",
+    "summary": "Trong câu phức TOEIC có hai mệnh đề nối bằng when, while, before, after, by the time, since, as soon as hoặc mệnh đề tường thuật, thì của vế này quyết định trực tiếp thì của vế kia.",
+    "sections": [
+      {
+        "id": "overview",
+        "num": "1",
+        "title": "Tổng quan"
+      },
+      {
+        "id": "form",
+        "num": "2",
+        "title": "Bảng vàng phối hợp thì trong TOEIC"
+      },
+      {
+        "id": "usage",
+        "num": "3",
+        "title": "Quy tắc bất di bất dịch trong mệnh đề thời gian"
+      },
+      {
+        "id": "mistakes",
+        "num": "4",
+        "title": "Lỗi thường gặp"
+      },
+      {
+        "id": "tips",
+        "num": "5",
+        "title": "Mẹo khóa thì trong 5 giây"
+      }
+    ],
+    "contentHtml": "<section id=\"overview\"><h2><span class=\"num\">1</span>Tổng quan</h2><p class=\"lead\">Khi một câu có hai mệnh đề, hai động từ không chia rời rạc mà phải <strong>nhất quán trên cùng trục thời gian</strong> (hiện tại đi với hiện tại/tương lai; quá khứ đi với quá khứ).</p><ul class=\"keys\"><li><strong>Quy tắc vàng tương lai:</strong> Trong mệnh đề thời gian/điều kiện (<em>when, before, after, until, as soon as, once, by the time, if</em>) chỉ tương lai, <strong>KHÔNG dùng will</strong> — dùng <strong>Hiện tại đơn</strong> (hoặc Hiện tại hoàn thành).</li><li><strong>By the time + Hiện tại đơn</strong> ↔ <strong>Tương lai hoàn thành (will have + V3)</strong>.</li><li><strong>By the time / Before + Quá khứ đơn</strong> ↔ <strong>Quá khứ hoàn thành (had + V3)</strong>.</li><li><strong>Hiện tại hoàn thành + since + Quá khứ đơn</strong>.</li></ul></section><section id=\"form\"><h2><span class=\"num\">2</span>Bảng vàng phối hợp thì trong TOEIC</h2><div class=\"tbl-wrap\"><table><thead><tr><th>Từ nối / Mệnh đề phụ</th><th>Thì mệnh đề phụ</th><th>Thì mệnh đề chính</th><th>Ví dụ công sở TOEIC</th></tr></thead><tbody><tr><td><strong>when / once / as soon as / before / after</strong> (tương lai)</td><td>Hiện tại đơn / HTHT</td><td>Tương lai đơn (<em>will + V0</em>)</td><td>We <mark>will ship</mark> the order as soon as payment <mark>clears</mark>.</td></tr><tr><td><strong>by the time</strong> (tương lai)</td><td>Hiện tại đơn</td><td>Tương lai hoàn thành (<em>will have V3</em>)</td><td>By the time the client <mark>arrives</mark>, we <mark>will have prepared</mark> the demo.</td></tr><tr><td><strong>by the time / before</strong> (quá khứ)</td><td>Quá khứ đơn</td><td>Quá khứ hoàn thành (<em>had V3</em>)</td><td>Before the merger <mark>closed</mark>, both boards <mark>had audited</mark> the assets.</td></tr><tr><td><strong>since</strong> (+ mệnh đề)</td><td>Quá khứ đơn</td><td>Hiện tại hoàn thành (<em>has/have V3</em>)</td><td>Online sales <mark>have doubled</mark> since we <mark>launched</mark> the app.</td></tr><tr><td><strong>while / when</strong> (quá khứ xen ngang)</td><td>Quá khứ tiếp diễn</td><td>Quá khứ đơn</td><td>The alarm <mark>rang</mark> while technicians <mark>were testing</mark> the backup grid.</td></tr><tr><td>Mệnh đề tường thuật quá khứ (<em>said, announced, reported that</em>)</td><td>Quá khứ đơn / QKHT / <em>would + V0</em></td><td>Quá khứ đơn (động từ chính)</td><td>The CEO <mark>announced</mark> that the firm <mark>would expand</mark> into Europe.</td></tr></tbody></table></div></section><section id=\"usage\"><h2><span class=\"num\">3</span>Quy tắc bất di bất dịch trong mệnh đề thời gian</h2><div class=\"card usage\"><h3><span class=\"u-idx\">1</span>Cấm dùng 'will' ngay sau liên từ thời gian</h3><p>Đây là bẫy phổ biến nhất Part 5: dù nghĩa câu nói về ngày mai/tuần sau, ngay sau <em>when, until, before, after, as soon as, once</em> phải dùng Hiện tại đơn.</p><div class=\"ex\"><div class=\"ex-en\">Please wait here until the receptionist <mark>calls</mark> your name.</div><div class=\"ex-tr\">Vui lòng đợi ở đây cho đến khi lễ tân gọi tên bạn.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">2</span>Phối hợp quá khứ trước – sau bằng Quá khứ hoàn thành</h3><p>Khi hai sự việc đều đã xảy ra trong quá khứ, việc xảy ra <strong>trước</strong> chia <em>had + V3</em>, việc xảy ra <strong>sau</strong> chia <em>V2/ed</em>.</p><div class=\"ex\"><div class=\"ex-en\">By the time the courier <mark>reached</mark> the warehouse, the office <mark>had already closed</mark>.</div><div class=\"ex-tr\">Vào lúc nhân viên giao hàng tới kho, văn phòng đã đóng cửa rồi.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">3</span>Ngoại lệ khi hai vế có trạng từ thời gian riêng biệt</h3><p>Nếu vế chính ở quá khứ nhưng vế phụ nói về chân lý chung hoặc có mốc thời gian hiện tại/tương lai rõ ràng (<em>now, currently, still</em>), động từ chia theo đúng mốc thời gian của vế đó.</p><div class=\"ex\"><div class=\"ex-en\">Last month, the analyst noted that demand <mark>remains</mark> steady today.</div><div class=\"ex-tr\">Tháng trước, chuyên viên phân tích nhận định rằng nhu cầu hôm nay vẫn giữ ổn định.</div></div></div></section><section id=\"mistakes\"><h2><span class=\"num\">4</span>Lỗi thường gặp</h2><div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">We will distribute the badges once all guests <s>will arrive</s>.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">We will distribute the badges once all guests <b>arrive / have arrived</b>.</div></div><p class=\"muted\">Không dùng <em>will</em> trong mệnh đề thời gian bắt đầu bằng <em>once / when / as soon as</em>.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">Revenue increased steadily since the company <s>hires</s> the new director.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">Revenue <b>has increased</b> steadily since the company <b>hired</b> the new director.</div></div><p class=\"muted\">Mẫu chuẩn: <strong>Hiện tại hoàn thành + since + Quá khứ đơn</strong>.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">By the time the CEO retires next June, she <s>will work</s> here for 30 years.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">By the time the CEO retires next June, she <b>will have worked</b> here for 30 years.</div></div><p class=\"muted\">Nhấn mạnh hành động hoàn tất tính đến một mốc tương lai (<em>By the time + S + V hiện tại</em>) dùng Tương lai hoàn thành.</p></div></section><section id=\"tips\"><h2><span class=\"num\">5</span>Mẹo khóa thì trong 5 giây</h2><div class=\"tip\"><p>Thấy câu có 2 mệnh đề: <strong>(1)</strong> Khoanh tròn từ nối thời gian (<em>since, by the time, once, as soon as, before</em>). <strong>(2)</strong> Xem vế còn lại đang chia quá khứ hay hiện tại/tương lai. <strong>(3)</strong> Nếu chỗ trống nằm ngay sau <em>when/once/until/before/after/as soon as</em> → gạch bỏ ngay đáp án có <em>will</em>.</p></div></section>",
+    "quizzes": [
+      {
+        "index": 1,
+        "questionHtml": "The IT team will unlock your account as soon as you <span class=\"blank\"> </span> the security form.",
+        "options": [
+          "will complete",
+          "complete",
+          "completed",
+          "had completed"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Trong mệnh đề thời gian bắt đầu bằng <em>as soon as</em> chỉ tương lai, không dùng <em>will</em> mà dùng Hiện tại đơn → chọn <strong>complete</strong>."
+      },
+      {
+        "index": 2,
+        "questionHtml": "By the time the trade fair opens next month, our designers <span class=\"blank\"> </span> the new brochure.",
+        "options": [
+          "finalize",
+          "finalized",
+          "will have finalized",
+          "have finalized"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Mẫu phối hợp chuẩn: <em>By the time + Hiện tại đơn</em> (tương lai) ↔ <strong>Tương lai hoàn thành (will have finalized)</strong>."
+      },
+      {
+        "index": 3,
+        "questionHtml": "Customer satisfaction scores <span class=\"blank\"> </span> significantly since the company introduced 24-hour chat support.",
+        "options": [
+          "improved",
+          "have improved",
+          "will improve",
+          "were improving"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Cấu trúc <strong>Hiện tại hoàn thành + since + Quá khứ đơn</strong> (<em>since ... introduced</em>) → chọn <strong>have improved</strong>."
+      },
+      {
+        "index": 4,
+        "questionHtml": "Before the inspection team arrived at 9:00 A.M., the staff <span class=\"blank\"> </span> all storage areas.",
+        "options": [
+          "cleans",
+          "will clean",
+          "had cleaned",
+          "has cleaned"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Hành động dọn dẹp xảy ra <em>trước</em> một mốc quá khứ (<em>Before ... arrived</em>) → dùng Quá khứ hoàn thành <strong>had cleaned</strong>."
+      },
+      {
+        "index": 5,
+        "questionHtml": "The director announced yesterday that the branch <span class=\"blank\"> </span> extended hours starting in May.",
+        "options": [
+          "will offer",
+          "would offer",
+          "offers",
+          "has offered"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Mệnh đề tường thuật có động từ chính ở quá khứ (<em>announced yesterday</em>) → lùi thì tương lai thành <strong>would offer</strong>."
+      },
+      {
+        "index": 6,
+        "questionHtml": "While the accountants <span class=\"blank\"> </span> the annual ledger, they discovered a duplicate invoice.",
+        "options": [
+          "audit",
+          "will audit",
+          "were auditing",
+          "have audited"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Hành động đang diễn ra trong quá khứ (<em>While ...</em>) bị hành động khác xen ngang (<em>discovered</em>) → dùng Quá khứ tiếp diễn <strong>were auditing</strong>."
+      }
+    ],
+    "lessonOrder": 22,
+    "globalOrder": 79
+  },
+  {
     "slug": "cach-dung-so-do-i-va-neither-do-i",
     "categorySlug": "advanced",
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 1,
-    "globalOrder": 76,
+    "globalOrder": 80,
     "titleVi": "cách dùng So do I và Neither do I",
     "titleEn": "So and Neither do I",
     "cefrLevel": "B1",
@@ -7964,7 +8420,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 2,
-    "globalOrder": 77,
+    "globalOrder": 81,
     "titleVi": "Sự khác nhau giữa So và Such",
     "titleEn": "So and Such",
     "cefrLevel": "B1",
@@ -8067,7 +8523,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 3,
-    "globalOrder": 78,
+    "globalOrder": 82,
     "titleVi": "Phân biệt Do và Make",
     "titleEn": "Do vs Make",
     "cefrLevel": "A2",
@@ -8169,7 +8625,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 4,
-    "globalOrder": 79,
+    "globalOrder": 83,
     "titleVi": "Cách sử dụng Either và Neither",
     "titleEn": "Either vs Neither",
     "cefrLevel": "B1",
@@ -8271,7 +8727,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 5,
-    "globalOrder": 80,
+    "globalOrder": 84,
     "titleVi": "Phân biệt Tell và Say",
     "titleEn": "Tell vs Say",
     "cefrLevel": "A2",
@@ -8373,7 +8829,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 6,
-    "globalOrder": 81,
+    "globalOrder": 85,
     "titleVi": "Cách sử dụng Used to và Be used to",
     "titleEn": "Used to vs Be used to",
     "cefrLevel": "B1",
@@ -8480,7 +8936,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 7,
-    "globalOrder": 82,
+    "globalOrder": 86,
     "titleVi": "Phân biệt tiếng Anh Anh và tiếng Anh Mỹ",
     "titleEn": "American or British English",
     "cefrLevel": "B1",
@@ -8582,7 +9038,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 8,
-    "globalOrder": 83,
+    "globalOrder": 87,
     "titleVi": "Giới từ vị trí (In, At, On)",
     "titleEn": "Prepositions (In, At, On - Location) Tests",
     "cefrLevel": "A1",
@@ -8684,7 +9140,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 9,
-    "globalOrder": 84,
+    "globalOrder": 88,
     "titleVi": "Giới từ thời gian (In, At, On)",
     "titleEn": "Prepositions (In, At, On - Times)",
     "cefrLevel": "A1",
@@ -8792,7 +9248,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 10,
-    "globalOrder": 85,
+    "globalOrder": 89,
     "titleVi": "Động từ + V-ing hoặc Động từ + to-infinitive",
     "titleEn": "Verb + -ing or Verb + to-infinitive",
     "cefrLevel": "B1",
@@ -8894,7 +9350,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 11,
-    "globalOrder": 86,
+    "globalOrder": 90,
     "titleVi": "Động từ khuyết thiếu chỉ nghĩa vụ, sự cho phép và lời khuyên (Modals of Obligation, Permission and Advice)",
     "titleEn": "Modals of Obligation, Permission and Advice",
     "cefrLevel": "B1",
@@ -8996,7 +9452,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 12,
-    "globalOrder": 87,
+    "globalOrder": 91,
     "titleVi": "Động từ khuyết thiếu chỉ sự suy đoán (Modals of Deduction): must, might, can't",
     "titleEn": "Modals of Deduction (must, might, can't)",
     "cefrLevel": "B1",
@@ -9099,7 +9555,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 13,
-    "globalOrder": 88,
+    "globalOrder": 92,
     "titleVi": "Động từ khuyết thiếu dạng hoàn thành (Modal Perfects): should have, must have, could have",
     "titleEn": "Modal Perfects (should have, must have, could have)",
     "cefrLevel": "B2",
@@ -9201,7 +9657,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 14,
-    "globalOrder": 89,
+    "globalOrder": 93,
     "titleVi": "Câu hỏi gián tiếp (Indirect Questions): Could you tell me where…",
     "titleEn": "Indirect Questions (Could you tell me where…)",
     "cefrLevel": "B1",
@@ -9303,7 +9759,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 15,
-    "globalOrder": 90,
+    "globalOrder": 94,
     "titleVi": "Chỉ mục đích: to, in order to, so that",
     "titleEn": "Purpose: to, in order to, so that",
     "cefrLevel": "B1",
@@ -9410,7 +9866,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 16,
-    "globalOrder": 91,
+    "globalOrder": 95,
     "titleVi": "Although, Despite, However, Whereas – Các từ nối chỉ sự tương phản",
     "titleEn": "Although, Despite, However, Whereas",
     "cefrLevel": "B1",
@@ -9517,7 +9973,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 17,
-    "globalOrder": 92,
+    "globalOrder": 96,
     "titleVi": "Nguyên nhân và kết quả: Because, Since, As, So, Therefore",
     "titleEn": "Because, Since, As, So, Therefore",
     "cefrLevel": "B1",
@@ -9619,7 +10075,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 18,
-    "globalOrder": 93,
+    "globalOrder": 97,
     "titleVi": "Mệnh đề chỉ thời gian (Time Clauses): when, while, as soon as, until",
     "titleEn": "Time Clauses (when, while, as soon as, until)",
     "cefrLevel": "B1",
@@ -9731,7 +10187,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 19,
-    "globalOrder": 94,
+    "globalOrder": 98,
     "titleVi": "Từ hạn định All, Each, Every, Whole, Both (Determiners)",
     "titleEn": "All, Each, Every, Whole, Both",
     "cefrLevel": "B1",
@@ -9833,7 +10289,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 20,
-    "globalOrder": 95,
+    "globalOrder": 99,
     "titleVi": "Tính từ + giới từ (Adjectives + Prepositions): good at, afraid of",
     "titleEn": "Adjectives + Prepositions (good at, afraid of)",
     "cefrLevel": "B1",
@@ -9940,7 +10396,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 21,
-    "globalOrder": 96,
+    "globalOrder": 100,
     "titleVi": "Động từ + giới từ (depend on, agree with)",
     "titleEn": "Verbs + Prepositions (depend on, agree with)",
     "cefrLevel": "B1",
@@ -10042,7 +10498,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 22,
-    "globalOrder": 97,
+    "globalOrder": 101,
     "titleVi": "Trật tự của tính từ",
     "titleEn": "Order of Adjectives",
     "cefrLevel": "B1",
@@ -10139,7 +10595,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 23,
-    "globalOrder": 98,
+    "globalOrder": 102,
     "titleVi": "Tính từ (Adjectives) đuôi -ed và -ing (bored / boring)",
     "titleEn": "-ed vs -ing Adjectives (bored / boring)",
     "cefrLevel": "A2",
@@ -10241,7 +10697,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 24,
-    "globalOrder": 99,
+    "globalOrder": 103,
     "titleVi": "Câu sai khiến (Causative): have/get something done, make/let",
     "titleEn": "Causative: have/get something done, make/let",
     "cefrLevel": "B2",
@@ -10343,7 +10799,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 25,
-    "globalOrder": 100,
+    "globalOrder": 104,
     "titleVi": "Câu ước và cấu trúc giả định: Wish, If only, Would rather, It's time",
     "titleEn": "Wish, If only, Would rather, It's time",
     "cefrLevel": "B2",
@@ -10445,7 +10901,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 26,
-    "globalOrder": 101,
+    "globalOrder": 105,
     "titleVi": "Câu bị động nâng cao (It is said that…, động từ nguyên mẫu bị động)",
     "titleEn": "Advanced Passive (It is said that…, passive infinitives)",
     "cefrLevel": "B2",
@@ -10547,7 +11003,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 27,
-    "globalOrder": 102,
+    "globalOrder": 106,
     "titleVi": "Đảo ngữ (Inversion): Never have I…, Not only…, Hardly…",
     "titleEn": "Inversion (Never have I…, Not only…, Hardly…)",
     "cefrLevel": "C1",
@@ -10654,7 +11110,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 28,
-    "globalOrder": 103,
+    "globalOrder": 107,
     "titleVi": "Câu chẻ (Cleft Sentences): It is… that, What I need is…",
     "titleEn": "Cleft Sentences (It is… that, What I need is…)",
     "cefrLevel": "C1",
@@ -10761,7 +11217,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 29,
-    "globalOrder": 104,
+    "globalOrder": 108,
     "titleVi": "Nhấn mạnh và đảo thành phần lên đầu câu (do/does/did, so/such)",
     "titleEn": "Emphasis and Fronting (do/does/did, so/such)",
     "cefrLevel": "C1",
@@ -10867,7 +11323,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 30,
-    "globalOrder": 105,
+    "globalOrder": 109,
     "titleVi": "Mệnh đề danh từ (Noun Clauses): that, whether, wh-",
     "titleEn": "Noun Clauses (that, whether, wh-clauses)",
     "cefrLevel": "B2",
@@ -10969,7 +11425,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 31,
-    "globalOrder": 106,
+    "globalOrder": 110,
     "titleVi": "Mệnh đề quan hệ rút gọn (Reduced Relative Clauses)",
     "titleEn": "Reduced Relative Clauses",
     "cefrLevel": "B2",
@@ -11072,7 +11528,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 32,
-    "globalOrder": 107,
+    "globalOrder": 111,
     "titleVi": "Tỉnh lược và thay thế (Ellipsis and Substitution): so, not, one, do so",
     "titleEn": "Ellipsis and Substitution (so, not, one, do so)",
     "cefrLevel": "C1",
@@ -11174,7 +11630,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 33,
-    "globalOrder": 108,
+    "globalOrder": 112,
     "titleVi": "Câu giả định trang trọng (Formal Subjunctive): I suggest that he be…",
     "titleEn": "Formal Subjunctive (I suggest that he be…)",
     "cefrLevel": "C1",
@@ -11280,7 +11736,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 34,
-    "globalOrder": 109,
+    "globalOrder": 113,
     "titleVi": "Danh từ hóa (Nominalisation) và văn phong trang trọng",
     "titleEn": "Nominalisation and Formal Style",
     "cefrLevel": "C1",
@@ -11383,7 +11839,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 35,
-    "globalOrder": 110,
+    "globalOrder": 114,
     "titleVi": "Từ nối và dấu hiệu diễn ngôn (Discourse Markers and Linking Words)",
     "titleEn": "Discourse Markers and Linking Words",
     "cefrLevel": "B2",
@@ -11485,7 +11941,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 36,
-    "globalOrder": 111,
+    "globalOrder": 115,
     "titleVi": "Cấu tạo từ (Word Formation): tiền tố và hậu tố",
     "titleEn": "Word Formation (prefixes and suffixes)",
     "cefrLevel": "B2",
@@ -11590,7 +12046,7 @@
     "categoryTitle": "Ngữ pháp nâng cao",
     "categoryOrder": 3,
     "lessonOrder": 37,
-    "globalOrder": 112,
+    "globalOrder": 116,
     "titleVi": "Giảm nhẹ và làm mềm lời khẳng định (Hedging and Softening: seem, tend to, might)",
     "titleEn": "Hedging and Softening (seem, tend to, might)",
     "cefrLevel": "C1",
@@ -11688,12 +12144,354 @@
     ]
   },
   {
+    "slug": "cau-truc-song-song-parallelism",
+    "categorySlug": "advanced",
+    "categoryTitle": "Ngữ pháp nâng cao",
+    "categoryOrder": 3,
+    "cefrLevel": "B2",
+    "titleVi": "Cấu trúc song song trong câu (Parallelism)",
+    "titleEn": "Parallel Structure (Parallelism)",
+    "summary": "Khi liệt kê hoặc nối hai hay nhiều thành phần bằng and, or, but, than hoặc liên từ theo cặp, tất cả các vế phải cùng dạng từ loại hoặc cùng dạng ngữ pháp. Đây là quy tắc giúp chốt đáp án Part 5 cực nhanh.",
+    "sections": [
+      {
+        "id": "overview",
+        "num": "1",
+        "title": "Tổng quan"
+      },
+      {
+        "id": "form",
+        "num": "2",
+        "title": "Các mẫu song song hay gặp"
+      },
+      {
+        "id": "usage",
+        "num": "3",
+        "title": "Ứng dụng giải nhanh Part 5–6"
+      },
+      {
+        "id": "mistakes",
+        "num": "4",
+        "title": "Lỗi thường gặp"
+      },
+      {
+        "id": "tips",
+        "num": "5",
+        "title": "Mẹo nhận diện trong 3 giây"
+      }
+    ],
+    "contentHtml": "<section id=\"overview\"><h2><span class=\"num\">1</span>Tổng quan</h2><p class=\"lead\"><strong>Cấu trúc song song (Parallelism)</strong> yêu cầu các thành phần ngang hàng trong phép liệt kê, đối chiếu hoặc nối bằng liên từ đẳng lập (<strong>and, or, but, nor</strong>) phải <strong>đồng nhất về từ loại và hình thức ngữ pháp</strong>.</p><ul class=\"keys\"><li>Danh từ nối với danh từ; tính từ với tính từ; trạng từ với trạng từ.</li><li>Động từ cùng thì/dạng: <em>V-ing, V-ing, and V-ing</em> hoặc <em>to V, (to) V, and (to) V</em>.</li><li>Áp dụng bắt buộc với cặp liên từ: <em>both A and B</em>, <em>not only A but also B</em>, <em>either A or B</em>, <em>neither A nor B</em>.</li><li>Áp dụng trong phép so sánh: <em>more/less A than B</em>, <em>prefer A to B</em>, <em>rather A than B</em>.</li></ul></section><section id=\"form\"><h2><span class=\"num\">2</span>Các mẫu song song hay gặp</h2><div class=\"formula\">\n<div class=\"f-row\"><div class=\"f-label\">Song song Danh từ</div><div class=\"f-pattern\">N, N, and N</div><div class=\"ex compact\"><div class=\"ex-en\">The audit evaluates <mark>accuracy</mark>, <mark>compliance</mark>, and <mark>efficiency</mark>.</div><div class=\"ex-tr\">Cuộc kiểm toán đánh giá độ chính xác, sự tuân thủ và hiệu quả.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Song song Tính từ</div><div class=\"f-pattern\">Adj and/or Adj</div><div class=\"ex compact\"><div class=\"ex-en\">The new software is both <mark>reliable</mark> and <mark>affordable</mark>.</div><div class=\"ex-tr\">Phần mềm mới vừa đáng tin cậy vừa có giá phải chăng.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Song song Trạng từ</div><div class=\"f-pattern\">Adv and Adv</div><div class=\"ex compact\"><div class=\"ex-en\">Inspectors must review every shipment <mark>thoroughly</mark> and <mark>promptly</mark>.</div><div class=\"ex-tr\">Thanh tra viên phải kiểm tra mọi lô hàng kỹ lưỡng và nhanh chóng.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Song song V-ing / to V</div><div class=\"f-pattern\">V-ing, V-ing, and V-ing</div><div class=\"ex compact\"><div class=\"ex-en\">Her duties include <mark>drafting</mark> memos, <mark>scheduling</mark> calls, and <mark>updating</mark> files.</div><div class=\"ex-tr\">Nhiệm vụ của cô gồm soạn thông báo, xếp lịch gọi và cập nhật hồ sơ.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Song song Động từ chia thì</div><div class=\"f-pattern\">V1, V2, and V3 (cùng thì)</div><div class=\"ex compact\"><div class=\"ex-en\">The technician <mark>opened</mark> the panel, <mark>replaced</mark> the fuse, and <mark>restarted</mark> the unit.</div><div class=\"ex-tr\">Kỹ thuật viên mở bảng điều khiển, thay cầu chì và khởi động lại máy.</div></div></div>\n</div></section><section id=\"usage\"><h2><span class=\"num\">3</span>Ứng dụng giải nhanh Part 5–6</h2><div class=\"card usage\"><h3><span class=\"u-idx\">1</span>Nhìn sang vế đối xứng quanh 'and / or / but'</h3><p>Khi chỗ trống nằm ngay trước hoặc sau <em>and / or</em>, hãy kiểm tra từ loại của vế còn lại — 90% đáp án sẽ trùng chính xác từ loại đó.</p><div class=\"ex\"><div class=\"ex-en\">Applicants should be creative, organized, and <mark>articulate</mark>.</div><div class=\"ex-tr\">Ứng viên cần sáng tạo, có tổ chức và ăn nói lưu loát.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">2</span>Chú ý ngoại lệ khi các hành động có mốc thời gian khác nhau</h3><p>Nếu mỗi động từ đi với mốc thời gian riêng biệt (quá khứ – hiện tại – tương lai), động từ chia theo đúng mốc thời gian của từng vế chứ không ép cùng thì.</p><div class=\"ex\"><div class=\"ex-en\">Ms. Choi <mark>joined</mark> the team in 2022, <mark>leads</mark> operations now, and <mark>will oversee</mark> Asia next year.</div><div class=\"ex-tr\">Cô Choi gia nhập nhóm năm 2022, hiện dẫn dắt vận hành và sẽ phụ trách châu Á năm tới.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">3</span>Song song với 'to V' nối tiếp</h3><p>Khi nhiều <em>to V</em> nối bằng <em>and/or</em>, từ <em>to</em> ở các vế sau có thể giữ hoặc lược bỏ, nhưng động từ sau đó vẫn phải ở dạng nguyên mẫu.</p><div class=\"ex\"><div class=\"ex-en\">The workshop aims to <mark>reduce</mark> waste and <mark>improve</mark> turnaround time.</div><div class=\"ex-tr\">Hội thảo nhằm giảm lãng phí và cải thiện thời gian xử lý.</div></div></div></section><section id=\"mistakes\"><h2><span class=\"num\">4</span>Lỗi thường gặp</h2><div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">The consultant spoke clearly and <s>confident</s>.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">The consultant spoke <b>clearly and confidently</b>.</div></div><p class=\"muted\">Hai trạng từ bổ nghĩa cho động từ <em>spoke</em> phải song song cùng đuôi trạng từ.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">The plan focuses on cutting costs and <s>to expand</s> regional sales.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">The plan focuses on <b>cutting</b> costs and <b>expanding</b> regional sales.</div></div><p class=\"muted\">Sau giới từ <em>on</em>, cả hai vế nối bằng <em>and</em> đều phải ở dạng V-ing.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">He is not only <s>skilled in finance</s> but also <s>in logistics</s>.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">He is skilled <b>not only in finance</b> <b>but also in logistics</b>.</div></div><p class=\"muted\">Thành phần ngay sau <em>not only</em> và <em>but also</em> phải cùng cấu trúc (cụm giới từ <em>in + N</em>).</p></div></section><section id=\"tips\"><h2><span class=\"num\">5</span>Mẹo nhận diện trong 3 giây</h2><div class=\"tip\"><p>Thấy <strong>A, B, and ____</strong> hoặc <strong>both A and ____</strong> trong Part 5: xác định ngay dạng ngữ pháp của A và B (Noun / Adj / Adv / V-ing / V2/ed / V0) → chọn đáp án có <strong>cùng dạng y hệt</strong> mà không cần tốn thời gian dịch dài dòng.</p></div></section>",
+    "quizzes": [
+      {
+        "index": 1,
+        "questionHtml": "The regional warehouse operates safely, cleanly, and <span class=\"blank\"> </span>.",
+        "options": [
+          "efficient",
+          "efficiency",
+          "efficiently",
+          "efficiencies"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Chuỗi song song <em>safely, cleanly, and ____</em> gồm các trạng từ bổ nghĩa cho <em>operates</em> → chọn trạng từ <strong>efficiently</strong>."
+      },
+      {
+        "index": 2,
+        "questionHtml": "The assistant is responsible for welcoming visitors, answering inquiries, and <span class=\"blank\"> </span> weekly logs.",
+        "options": [
+          "maintain",
+          "maintained",
+          "maintaining",
+          "to maintain"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Sau giới từ <em>for</em> là chuỗi V-ing song song (<em>welcoming, answering, and ____</em>) → chọn <strong>maintaining</strong>."
+      },
+      {
+        "index": 3,
+        "questionHtml": "Our newly redesigned packaging is both durable and <span class=\"blank\"> </span> to open.",
+        "options": [
+          "convenience",
+          "convenient",
+          "conveniently",
+          "conveniences"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Cấu trúc song song <em>both + Adj + and + Adj</em> (<em>durable and convenient</em>) → chọn tính từ <strong>convenient</strong>."
+      },
+      {
+        "index": 4,
+        "questionHtml": "The committee reviewed the proposal, debated its budget, and <span class=\"blank\"> </span> the final schedule.",
+        "options": [
+          "approving",
+          "approval",
+          "approved",
+          "to approve"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Chuỗi 3 động từ quá khứ đơn song song: <em>reviewed, debated, and approved</em> → chọn <strong>approved</strong>."
+      },
+      {
+        "index": 5,
+        "questionHtml": "The seminar will help managers identify bottlenecks and <span class=\"blank\"> </span> workflow delays.",
+        "options": [
+          "eliminating",
+          "elimination",
+          "eliminated",
+          "eliminate"
+        ],
+        "correctIndex": 3,
+        "explanationHtml": "Sau <em>help managers + V0</em> là hai động từ nguyên mẫu song song: <em>identify ... and eliminate ...</em> → chọn <strong>eliminate</strong>."
+      },
+      {
+        "index": 6,
+        "questionHtml": "Customers value the store for its reasonable prices and <span class=\"blank\"> </span> service.",
+        "options": [
+          "depend",
+          "dependable",
+          "dependably",
+          "dependence"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Song song hai cụm danh từ <em>Adj + N</em>: <em>reasonable prices and dependable service</em> → chọn tính từ <strong>dependable</strong>."
+      }
+    ],
+    "lessonOrder": 38,
+    "globalOrder": 117
+  },
+  {
+    "slug": "so-sanh-nang-cao-that-of-boi-so-so-sanh-kep",
+    "categorySlug": "advanced",
+    "categoryTitle": "Ngữ pháp nâng cao",
+    "categoryOrder": 3,
+    "cefrLevel": "B2",
+    "titleVi": "So sánh nâng cao (that of / those of, bội số, so sánh kép & từ nhấn mạnh)",
+    "titleEn": "Advanced Comparisons (that of / those of, Multiples & Double Comparatives)",
+    "summary": "Nắm chắc 5 cấu trúc so sánh band 750–900 thường ra ở cuối Part 5: so sánh tương đương với that of / those of, so sánh bội số (twice as...as), so sánh kép (The more...the more), so sánh 2 đối tượng (the + so sánh hơn + of the two) và từ nhấn mạnh.",
+    "sections": [
+      {
+        "id": "overview",
+        "num": "1",
+        "title": "Tổng quan"
+      },
+      {
+        "id": "form",
+        "num": "2",
+        "title": "5 công thức so sánh nâng cao"
+      },
+      {
+        "id": "usage",
+        "num": "3",
+        "title": "Chi tiết cách dùng chuẩn ETS"
+      },
+      {
+        "id": "mistakes",
+        "num": "4",
+        "title": "Lỗi thường gặp"
+      },
+      {
+        "id": "tips",
+        "num": "5",
+        "title": "Mẹo nhận diện trong 5 giây"
+      }
+    ],
+    "contentHtml": "<section id=\"overview\"><h2><span class=\"num\">1</span>Tổng quan</h2><p class=\"lead\">Ngoài so sánh hơn (<em>-er/more...than</em>) và so sánh nhất (<em>the -est/most</em>), đề TOEIC nhắm mức 750+ liên tục kiểm tra <strong>so sánh cân xứng (that of / those of)</strong>, <strong>từ nhấn mạnh (much/far/by far)</strong>, <strong>so sánh bội số</strong> và <strong>so sánh kép</strong>.</p><ul class=\"keys\"><li><strong>that of</strong> thay cho danh từ <strong>số ít / không đếm được</strong>; <strong>those of</strong> thay cho danh từ <strong>số nhiều</strong> trong phép so sánh.</li><li><strong>Nhấn mạnh so sánh hơn:</strong> <em>much, far, even, significantly, a lot</em> (KHÔNG dùng <em>very</em> trước so sánh hơn!).</li><li><strong>Nhấn mạnh so sánh nhất:</strong> <em>by far, easily</em> (<em>by far the most efficient</em>).</li><li><strong>So sánh bội số:</strong> <em>half / twice / three times + as + adj/adv/much/many + as</em> (KHÔNG dùng <em>twice more than</em>).</li><li><strong>So sánh kép:</strong> <em>The + so sánh hơn + S + V, the + so sánh hơn + S + V</em> (càng... càng...).</li></ul></section><section id=\"form\"><h2><span class=\"num\">2</span>5 công thức so sánh nâng cao</h2><div class=\"formula\">\n<div class=\"f-row\"><div class=\"f-label\">So sánh tương đương</div><div class=\"f-pattern\">N1 (ít/nhiều) + be + so sánh hơn + than + that of / those of + N2</div><div class=\"ex compact\"><div class=\"ex-en\">The battery life of Model X is longer than <mark>that of</mark> Model Y.</div><div class=\"ex-tr\">Thời lượng pin của mẫu X dài hơn thời lượng pin của mẫu Y.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">So sánh bội số</div><div class=\"f-pattern\">twice / three times / half + as + adj/much/many + as</div><div class=\"ex compact\"><div class=\"ex-en\">The new factory produces <mark>twice as many</mark> units <mark>as</mark> the old plant.</div><div class=\"ex-tr\">Nhà máy mới sản xuất gấp đôi số sản phẩm so với nhà máy cũ.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">So sánh kép (Càng... càng...)</div><div class=\"f-pattern\">The + comp + S + V, the + comp + S + V</div><div class=\"ex compact\"><div class=\"ex-en\"><mark>The earlier</mark> you book your flight, <mark>the lower</mark> the fare will be.</div><div class=\"ex-tr\">Bạn đặt vé càng sớm, giá vé sẽ càng thấp.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">So sánh giữa ĐÚNG 2 đối tượng</div><div class=\"f-pattern\">the + so sánh hơn + of the two + Ns</div><div class=\"ex compact\"><div class=\"ex-en\">Of the two proposals, the regional plan is <mark>the more practical</mark>.</div><div class=\"ex-tr\">Trong hai đề xuất, kế hoạch khu vực thực tế hơn.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Từ nhấn mạnh so sánh</div><div class=\"f-pattern\">much / far / even + comp  |  by far + the + superlative</div><div class=\"ex compact\"><div class=\"ex-en\">This vendor is <mark>by far the most reliable</mark> partner we have worked with.</div><div class=\"ex-tr\">Nhà cung cấp này là đối tác đáng tin cậy nhất bỏ xa các bên khác mà ta từng hợp tác.</div></div></div>\n</div></section><section id=\"usage\"><h2><span class=\"num\">3</span>Chi tiết cách dùng chuẩn ETS</h2><div class=\"card usage\"><h3><span class=\"u-idx\">1</span>Tránh phép so sánh khập khiễng bằng 'that of' / 'those of'</h3><p>Phải so sánh <em>doanh thu</em> với <em>doanh thu</em>, <em>chi phí</em> với <em>chi phí</em> — không so sánh doanh thu với một công ty.</p><div class=\"ex\"><div class=\"ex-en\">Our shipping <mark>rates</mark> are noticeably lower than <mark>those of</mark> our competitors.</div><div class=\"ex-tr\">Mức cước vận chuyển của chúng ta thấp hơn rõ rệt so với mức cước của đối thủ.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">2</span>Cặp 'much / far / considerably' vs. 'very'</h3><p><em>Very</em> chỉ đứng trước tính từ/trạng từ nguyên bản (<em>very fast</em>), tuyệt đối không đứng trước so sánh hơn — phải đổi sang <em>much / far / even / significantly</em>.</p><div class=\"ex\"><div class=\"ex-en\">Automated invoicing is <mark>much faster</mark> than manual entry.</div><div class=\"ex-tr\">Lập hóa đơn tự động nhanh hơn nhiều so với nhập thủ công.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">3</span>Phân biệt 'farther' vs. 'further'</h3><p><em>Farther</em> dùng cho khoảng cách địa lý; <em>further</em> dùng cho thông tin, mức độ hoặc bước tiếp theo (cực phổ biến trong TOEIC: <em>further information, further notice, further details</em>).</p><div class=\"ex\"><div class=\"ex-en\">Please contact the help desk if you require <mark>further</mark> assistance.</div><div class=\"ex-tr\">Vui lòng liên hệ bộ phận hỗ trợ nếu bạn cần trợ giúp thêm.</div></div></div></section><section id=\"mistakes\"><h2><span class=\"num\">4</span>Lỗi thường gặp</h2><div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">The new printer is <s>very faster</s> than our old model.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">The new printer is <b>much / far faster</b> than our old model.</div></div><p class=\"muted\">Không bao giờ đặt <em>very</em> trước dạng so sánh hơn (-er / more).</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">Q4 revenue was <s>twice higher than</s> Q1 revenue.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">Q4 revenue was <b>twice as high as</b> Q1 revenue.</div></div><p class=\"muted\">So sánh bội số chuẩn văn viết dùng <em>twice / three times + as ... as</em>.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">The warranty terms of this laptop are better than <s>that of</s> competing brands.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">The warranty terms of this laptop are better than <b>those of</b> competing brands.</div></div><p class=\"muted\">Danh từ đang so sánh là <em>terms</em> (số nhiều) → bắt buộc dùng <em>those of</em>.</p></div></section><section id=\"tips\"><h2><span class=\"num\">5</span>Mẹo nhận diện trong 5 giây</h2><div class=\"tip\"><p>Thấy <strong>than ____ of</strong> → quay ngược tìm danh từ chính trước <em>of</em> ở đầu câu: số ít/không đếm được chọn <strong>that</strong>, số nhiều chọn <strong>those</strong>. Thấy <strong>____ + more/better/-er</strong> → loại <em>very</em>, chọn ngay <strong>much / far / even / significantly</strong>.</p></div></section>",
+    "quizzes": [
+      {
+        "index": 1,
+        "questionHtml": "The operating costs of the downtown office are substantially higher than <span class=\"blank\"> </span> of the suburban branch.",
+        "options": [
+          "it",
+          "that",
+          "those",
+          "them"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Danh từ chính đem so sánh là <em>operating costs</em> (số nhiều) → thay thế bằng <strong>those</strong> (<em>those of</em>)."
+      },
+      {
+        "index": 2,
+        "questionHtml": "Thanks to the new conveyor line, the plant now processes <span class=\"blank\"> </span> as many orders as it did last year.",
+        "options": [
+          "double",
+          "twice",
+          "two",
+          "second"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Cấu trúc so sánh bội số chuẩn: <strong>twice as many + N số nhiều + as</strong> → chọn <strong>twice</strong>."
+      },
+      {
+        "index": 3,
+        "questionHtml": "The <span class=\"blank\"> </span> feedback we collect from beta testers, the sooner we can finalize the release.",
+        "options": [
+          "many",
+          "most",
+          "more",
+          "much"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "So sánh kép <em>The + so sánh hơn ..., the + so sánh hơn ...</em> (vế sau có <em>the sooner</em>) → chọn <strong>more</strong>."
+      },
+      {
+        "index": 4,
+        "questionHtml": "The revised contract is <span class=\"blank\"> </span> more favorable to our suppliers than the initial draft.",
+        "options": [
+          "very",
+          "far",
+          "too",
+          "so"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Nhấn mạnh trước tính từ so sánh hơn <em>more favorable</em> không dùng <em>very</em>, chọn <strong>far</strong> (hoặc <em>much/even</em>)."
+      },
+      {
+        "index": 5,
+        "questionHtml": "Of the two architectural designs submitted, the minimalist layout is the <span class=\"blank\"> </span> suitable for our lobby.",
+        "options": [
+          "most",
+          "more",
+          "much",
+          "many"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "So sánh giữa đúng <strong>hai</strong> đối tượng (<em>Of the two ...</em>) dùng <strong>the + so sánh hơn</strong> → chọn <strong>more</strong>."
+      },
+      {
+        "index": 6,
+        "questionHtml": "Ms. Lin's proposal was by far <span class=\"blank\"> </span> comprehensive plan presented at the annual summit.",
+        "options": [
+          "more",
+          "most",
+          "the most",
+          "the more"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Cụm nhấn mạnh so sánh nhất: <strong>by far + the most + Adj</strong> → chọn <strong>the most</strong>."
+      }
+    ],
+    "lessonOrder": 39,
+    "globalOrder": 118
+  },
+  {
+    "slug": "loi-lap-tu-va-chuyen-doi-tan-ngu",
+    "categorySlug": "advanced",
+    "categoryTitle": "Ngữ pháp nâng cao",
+    "categoryOrder": 3,
+    "cefrLevel": "B2",
+    "titleVi": "Lỗi lặp nghĩa (Redundancy) & Tân ngữ trực tiếp – gián tiếp",
+    "titleEn": "Avoiding Redundancy & Direct / Indirect Object Order",
+    "summary": "Hai điểm ngữ pháp tinh tế giúp đạt 850+ và tránh bẫy giới từ/từ thừa: không ghép các cụm lặp nghĩa (như return back, reason...because) và biết động từ nào bắt buộc giữ giới từ 'to' trước tân ngữ chỉ người (explain, mention, introduce, suggest).",
+    "sections": [
+      {
+        "id": "overview",
+        "num": "1",
+        "title": "Tổng quan"
+      },
+      {
+        "id": "form",
+        "num": "2",
+        "title": "Bảng các cụm lặp nghĩa cần tránh"
+      },
+      {
+        "id": "usage",
+        "num": "3",
+        "title": "Tân ngữ trực tiếp & gián tiếp (give vs. explain/suggest)"
+      },
+      {
+        "id": "mistakes",
+        "num": "4",
+        "title": "Lỗi người Việt hay mắc nhất"
+      },
+      {
+        "id": "tips",
+        "num": "5",
+        "title": "Mẹo loại trừ nhanh"
+      }
+    ],
+    "contentHtml": "<section id=\"overview\"><h2><span class=\"num\">1</span>Tổng quan</h2><p class=\"lead\">Hai lỗi người học tiếng Anh rất hay mắc khi viết email và làm bài đọc/ngữ pháp chuẩn là <strong>dùng thừa từ lặp nghĩa (Redundancy)</strong> và <strong>nhầm cấu trúc 2 tân ngữ</strong> của các động từ công sở như <em>explain, suggest, recommend, introduce, mention</em>.</p><ul class=\"keys\"><li>Không ghép thừa phó từ/tính từ đã nằm sẵn trong nghĩa gốc của từ (<em>return back, repeat again, cooperate together, reason...because</em>).</li><li>Nhóm <strong>give / send / offer / show / lend</strong> được phép đảo 2 tân ngữ: <em>send them the file = send the file to them</em>.</li><li>Nhóm bẫy <strong>explain / suggest / recommend / introduce / mention / announce / describe</strong> <strong>KHÔNG</strong> được đặt người ngay sau động từ — bắt buộc dùng <strong>to + người</strong> (<em>explain the rule to us</em>).</li></ul></section><section id=\"form\"><h2><span class=\"num\">2</span>Bảng các cụm lặp nghĩa cần tránh</h2><div class=\"tbl-wrap\"><table><thead><tr><th>Cụm lặp nghĩa (SAI)</th><th>Cách viết chuẩn gọn</th><th>Lý do</th></tr></thead><tbody><tr><td><s>return back / revert back</s></td><td><strong>return / revert</strong></td><td>Bản thân động từ đã mang nghĩa 'quay lại / gửi trả lại'</td></tr><tr><td><s>repeat again</s></td><td><strong>repeat</strong></td><td><em>repeat</em> đã nghĩa là 'nói/làm lại'</td></tr><tr><td><s>advance forward / proceed forward</s></td><td><strong>advance / proceed</strong></td><td>Đã bao hàm hướng 'tiến về phía trước'</td></tr><tr><td><s>collaborate together / merge together</s></td><td><strong>collaborate / merge</strong></td><td>Đã mang nghĩa 'cùng nhau / hợp nhất lại'</td></tr><tr><td><s>The reason is because...</s></td><td><strong>The reason is that...</strong></td><td><em>reason</em> và <em>because</em> lặp ý nguyên nhân</td></tr><tr><td><s>new innovation / free gift / past history</s></td><td><strong>innovation / gift / history</strong></td><td>Tính từ đứng trước thừa nghĩa</td></tr><tr><td><s>sufficient enough</s></td><td><strong>sufficient</strong> hoặc <strong>enough</strong></td><td>Hai từ đồng nghĩa, chỉ chọn một</td></tr></tbody></table></div></section><section id=\"usage\"><h2><span class=\"num\">3</span>Tân ngữ trực tiếp & gián tiếp (give vs. explain/suggest)</h2><div class=\"formula\">\n<div class=\"f-row\"><div class=\"f-label\">Động từ cho phép đảo (give, send, offer, show, pay, hand, tell)</div><div class=\"f-pattern\">V + người + vật  =  V + vật + to/for + người</div><div class=\"ex compact\"><div class=\"ex-en\">Accounting <mark>sent the vendor a check</mark> (= sent a check to the vendor).</div><div class=\"ex-tr\">Phòng kế toán đã gửi tấm séc cho nhà cung cấp.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Động từ KHÔNG đảo (explain, suggest, recommend, introduce, mention, announce)</div><div class=\"f-pattern\">V + vật + to + người  (KHÔNG: V + người + vật)</div><div class=\"ex compact\"><div class=\"ex-en\">Please <mark>explain the revised policy to</mark> new hires.</div><div class=\"ex-tr\">Vui lòng giải thích chính sách sửa đổi cho nhân viên mới.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Khi cả 2 tân ngữ đều là đại từ</div><div class=\"f-pattern\">Chỉ dùng: V + vật (it/them) + to/for + người</div><div class=\"ex compact\"><div class=\"ex-en\">She <mark>handed it to him</mark> before the meeting. (KHÔNG: <s>handed him it</s>)</div><div class=\"ex-tr\">Cô ấy đã trao nó cho anh ấy trước cuộc họp.</div></div></div>\n</div></section><section id=\"mistakes\"><h2><span class=\"num\">4</span>Lỗi người Việt hay mắc nhất</h2><div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">Could you please <s>explain me</s> the billing procedure?</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">Could you please <b>explain the billing procedure to me</b>?</div></div><p class=\"muted\"><em>Explain</em> không đi trực tiếp với tân ngữ chỉ người; bắt buộc dùng <em>explain sth to sb</em>.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">The manager <s>suggested us</s> a more reliable vendor.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">The manager <b>suggested a more reliable vendor to us</b>.</div></div><p class=\"muted\">Tương tự, <em>suggest / recommend / introduce / mention</em> luôn cần giới từ <em>to</em> trước người nhận.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">The main reason for the delay was <s>because</s> of severe storms.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">The main reason for the delay was <b>that</b> severe storms hit the port. (hoặc <b>was severe storms</b>)</div></div><p class=\"muted\">Không dùng <em>reason ... because</em> trong văn viết chuẩn.</p></div></section><section id=\"tips\"><h2><span class=\"num\">5</span>Mẹo loại trừ nhanh</h2><div class=\"tip\"><p>Nhớ nhóm 6 động từ công sở hay bẫy giới từ <strong>to</strong>: <strong>E-S-R-I-M-A</strong> (<em>Explain, Suggest, Recommend, Introduce, Mention, Announce</em>) → luôn cần <strong>to + người</strong>. Và trong Part 5/6, nếu hai đáp án gần giống nhau mà một đáp án có từ lặp nghĩa (<em>return back, repeat again</em>), hãy ưu tiên đáp án ngắn gọn chuẩn xác.</p></div></section>",
+    "quizzes": [
+      {
+        "index": 1,
+        "questionHtml": "The project lead took ten minutes to explain the new workflow <span class=\"blank\"> </span> the interns.",
+        "options": [
+          "for",
+          "at",
+          "to",
+          "with"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Động từ <em>explain</em> bắt buộc dùng cấu trúc <strong>explain + sth + to + sb</strong> → chọn <strong>to</strong>."
+      },
+      {
+        "index": 2,
+        "questionHtml": "Customers may <span class=\"blank\"> </span> any defective merchandise within thirty days for a full refund.",
+        "options": [
+          "return back",
+          "return",
+          "returning back",
+          "returned back"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Bản thân <em>return</em> đã mang nghĩa 'trả lại' nên không thêm <em>back</em> thừa nghĩa → chọn <strong>return</strong>."
+      },
+      {
+        "index": 3,
+        "questionHtml": "Ms. Grant <span class=\"blank\"> </span> the visiting auditor to the accounting team before the tour began.",
+        "options": [
+          "introduced",
+          "told",
+          "gave",
+          "handed"
+        ],
+        "correctIndex": 0,
+        "explanationHtml": "Cấu trúc <strong>introduce sb to sb</strong> (giới thiệu ai với ai) hợp nghĩa và ngữ pháp nhất → chọn <strong>introduced</strong>."
+      },
+      {
+        "index": 4,
+        "questionHtml": "The primary reason for postponing the product launch was <span class=\"blank\"> </span> the packaging failed testing.",
+        "options": [
+          "because",
+          "that",
+          "due to",
+          "since"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Tránh lặp nghĩa <em>reason ... because</em>; mẫu chuẩn văn viết là <strong>The reason ... is/was that + S + V</strong> → chọn <strong>that</strong>."
+      },
+      {
+        "index": 5,
+        "questionHtml": "The director asked accounting to send <span class=\"blank\"> </span> the updated budget before noon.",
+        "options": [
+          "to them",
+          "them",
+          "for them",
+          "at them"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Với <em>send</em>, khi tân ngữ chỉ người đứng <strong>trước</strong> tân ngữ chỉ vật thì <strong>không dùng giới từ</strong> (<em>send them the updated budget</em>) → chọn <strong>them</strong>."
+      },
+      {
+        "index": 6,
+        "questionHtml": "Two rival logistics firms agreed to <span class=\"blank\"> </span> on a shared regional distribution hub.",
+        "options": [
+          "collaborate together",
+          "collaborate",
+          "collaborating together",
+          "collaboration together"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "<em>Collaborate</em> đã bao hàm nghĩa 'hợp tác cùng nhau' nên không ghép thêm <em>together</em> → chọn <strong>collaborate</strong>."
+      }
+    ],
+    "lessonOrder": 40,
+    "globalOrder": 119
+  },
+  {
     "slug": "phan-biet-learn-va-study",
     "categorySlug": "confused-words",
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 1,
-    "globalOrder": 113,
+    "globalOrder": 120,
     "titleVi": "Phân biệt Learn và Study",
     "titleEn": "Learn vs Study",
     "cefrLevel": "A2",
@@ -11795,7 +12593,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 2,
-    "globalOrder": 114,
+    "globalOrder": 121,
     "titleVi": "Phân biệt Fit và Match",
     "titleEn": "Fit vs Match",
     "cefrLevel": "B1",
@@ -11897,7 +12695,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 3,
-    "globalOrder": 115,
+    "globalOrder": 122,
     "titleVi": "Phân biệt Historic và Historical",
     "titleEn": "Historic vs Historical",
     "cefrLevel": "B2",
@@ -11999,7 +12797,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 4,
-    "globalOrder": 116,
+    "globalOrder": 123,
     "titleVi": "Sự khác nhau giữa Expensive và Costly",
     "titleEn": "Expensive vs Costly",
     "cefrLevel": "B1",
@@ -12101,7 +12899,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 5,
-    "globalOrder": 117,
+    "globalOrder": 124,
     "titleVi": "Phân biệt Continuous và Continual",
     "titleEn": "Continuous vs Continual",
     "cefrLevel": "B2",
@@ -12204,7 +13002,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 6,
-    "globalOrder": 118,
+    "globalOrder": 125,
     "titleVi": "Phân biệt Bring và Take",
     "titleEn": "Bring vs Take",
     "cefrLevel": "A2",
@@ -12306,7 +13104,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 7,
-    "globalOrder": 119,
+    "globalOrder": 126,
     "titleVi": "Sự khác nhau giữa Join và Attend",
     "titleEn": "Attend vs Join",
     "cefrLevel": "B1",
@@ -12408,7 +13206,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 8,
-    "globalOrder": 120,
+    "globalOrder": 127,
     "titleVi": "Phân biệt dead or died",
     "titleEn": "Died vs Dead",
     "cefrLevel": "A2",
@@ -12515,7 +13313,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 9,
-    "globalOrder": 121,
+    "globalOrder": 128,
     "titleVi": "Phân biệt Affect và Effect",
     "titleEn": "Affect vs Effect",
     "cefrLevel": "B1",
@@ -12618,7 +13416,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 10,
-    "globalOrder": 122,
+    "globalOrder": 129,
     "titleVi": "Borrow và Lend: mượn và cho mượn",
     "titleEn": "Borrow vs Lend",
     "cefrLevel": "A2",
@@ -12720,7 +13518,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 11,
-    "globalOrder": 123,
+    "globalOrder": 130,
     "titleVi": "Lie và Lay: nằm và đặt",
     "titleEn": "Lie vs Lay",
     "cefrLevel": "B1",
@@ -12822,7 +13620,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 12,
-    "globalOrder": 124,
+    "globalOrder": 131,
     "titleVi": "Fewer và Less: phân biệt \"ít hơn\"",
     "titleEn": "Fewer vs Less",
     "cefrLevel": "B1",
@@ -12924,7 +13722,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 13,
-    "globalOrder": 125,
+    "globalOrder": 132,
     "titleVi": "Its vs It's / Their vs There vs They're",
     "titleEn": "",
     "cefrLevel": "A2",
@@ -13026,7 +13824,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 14,
-    "globalOrder": 126,
+    "globalOrder": 133,
     "titleVi": "Raise và Rise",
     "titleEn": "Raise vs Rise",
     "cefrLevel": "B1",
@@ -13128,7 +13926,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 15,
-    "globalOrder": 127,
+    "globalOrder": 134,
     "titleVi": "Lose và Loose",
     "titleEn": "Lose vs Loose",
     "cefrLevel": "A2",
@@ -13233,7 +14031,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 16,
-    "globalOrder": 128,
+    "globalOrder": 135,
     "titleVi": "Advice và Advise: lời khuyên và khuyên bảo",
     "titleEn": "Advice vs Advise",
     "cefrLevel": "A2",
@@ -13335,7 +14133,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 17,
-    "globalOrder": 129,
+    "globalOrder": 136,
     "titleVi": "Practice vs Practise / Principal vs Principle",
     "titleEn": "",
     "cefrLevel": "B2",
@@ -13437,7 +14235,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 18,
-    "globalOrder": 130,
+    "globalOrder": 137,
     "titleVi": "Phân biệt Economic và Economical",
     "titleEn": "Economic vs Economical",
     "cefrLevel": "B2",
@@ -13541,7 +14339,7 @@
     "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
     "categoryOrder": 4,
     "lessonOrder": 19,
-    "globalOrder": 131,
+    "globalOrder": 138,
     "titleVi": "Sensible vs Sensitive: khôn ngoan và nhạy cảm",
     "titleEn": "Sensible vs Sensitive",
     "cefrLevel": "B1",
@@ -13636,5 +14434,119 @@
         "explanationHtml": "Ta cần một trạng từ mang nghĩa \"một cách thực tế\", nên <strong>sensibly</strong> là đáp án đúng."
       }
     ]
+  },
+  {
+    "slug": "phan-biet-another-other-the-other-others",
+    "categorySlug": "confused-words",
+    "categoryTitle": "Những từ tiếng Anh hay bị nhầm lẫn",
+    "categoryOrder": 4,
+    "cefrLevel": "B1",
+    "titleVi": "Phân biệt Another, Other, The other, Others và The others",
+    "titleEn": "Another, Other, The Other, Others & The Others",
+    "summary": "Nhóm từ chỉ 'cái khác / người khác' là bẫy kinh điển trong TOEIC Part 5–6. Chỉ cần phân biệt hai tiêu chí: (1) sau chỗ trống có danh từ hay không và (2) đối tượng đã xác định hết nhóm chưa.",
+    "sections": [
+      {
+        "id": "overview",
+        "num": "1",
+        "title": "Tổng quan"
+      },
+      {
+        "id": "form",
+        "num": "2",
+        "title": "Bảng công thức cốt lõi"
+      },
+      {
+        "id": "usage",
+        "num": "3",
+        "title": "Cách dùng thực tế trong TOEIC"
+      },
+      {
+        "id": "mistakes",
+        "num": "4",
+        "title": "Lỗi thường gặp"
+      },
+      {
+        "id": "tips",
+        "num": "5",
+        "title": "Mẹo chọn nhanh trong 5 giây"
+      }
+    ],
+    "contentHtml": "<section id=\"overview\"><h2><span class=\"num\">1</span>Tổng quan</h2><p class=\"lead\">Cả 5 từ <strong>another, other, the other, others, the others</strong> đều mang nghĩa \"khác / còn lại\", nhưng khác nhau hoàn toàn về <strong>danh từ đi sau</strong> và <strong>tính xác định</strong>.</p><ul class=\"keys\"><li><strong>another</strong> = an + other → luôn đi với <strong>danh từ đếm được số ít</strong> (hoặc đứng một mình thay cho 1 cái khác bất kỳ).</li><li><strong>other</strong> đứng trước <strong>danh từ số nhiều</strong> hoặc <strong>danh từ không đếm được</strong> (không có \"s\" ở từ <em>other</em>!).</li><li><strong>others</strong> = other + N số nhiều (đại từ đứng một mình, <strong>tuyệt đối không có danh từ phía sau</strong>).</li><li><strong>the other / the others</strong> dùng khi nhóm đối tượng đã giới hạn rõ (cái cuối cùng còn lại hoặc tất cả những cái còn lại trong bộ).</li><li>Bẫy TOEIC hay gặp: <strong>another + số đếm + danh từ số nhiều</strong> (<em>another three days</em> = thêm 3 ngày nữa).</li></ul></section><section id=\"form\"><h2><span class=\"num\">2</span>Bảng công thức cốt lõi</h2><div class=\"tbl-wrap\"><table><thead><tr><th>Từ</th><th>Đi với danh từ sau?</th><th>Nghĩa chính</th><th>Ví dụ công sở TOEIC</th></tr></thead><tbody><tr><td><strong>another</strong></td><td>+ N đếm được số ít (hoặc đứng 1 mình)</td><td>Một cái/người khác bất kỳ; thêm một cái nữa</td><td>We need <mark>another</mark> supplier for this component.</td></tr><tr><td><strong>other</strong></td><td>+ N số nhiều / N không đếm được</td><td>Những cái/người khác (chưa xác định hết)</td><td>Please inform <mark>other</mark> departments about the outage.</td></tr><tr><td><strong>others</strong></td><td>KHÔNG có N theo sau</td><td>Những người/vật khác (= other + Ns)</td><td>Some applicants submitted resumes online; <mark>others</mark> sent them by mail.</td></tr><tr><td><strong>the other</strong></td><td>+ N số ít (hoặc N số nhiều) / đứng 1 mình</td><td>Cái/người còn lại duy nhất (trong 2 cái)</td><td>One branch is in Busan, and <mark>the other</mark> is in Daegu.</td></tr><tr><td><strong>the others</strong></td><td>KHÔNG có N theo sau</td><td>Tất cả những người/vật còn lại trong nhóm</td><td>Two interns arrived early, while <mark>the others</mark> were delayed by traffic.</td></tr></tbody></table></div><div class=\"formula\">\n<div class=\"f-row\"><div class=\"f-label\">Thêm khoảng thời gian / số lượng</div><div class=\"f-pattern\">another + số đếm + N số nhiều</div><div class=\"ex compact\"><div class=\"ex-en\">The audit will require <mark>another two weeks</mark> to finish.</div><div class=\"ex-tr\">Cuộc kiểm toán sẽ cần thêm hai tuần nữa để hoàn tất.</div></div></div>\n<div class=\"f-row\"><div class=\"f-label\">Lẫn nhau (2 hay nhiều đối tượng)</div><div class=\"f-pattern\">each other / one another</div><div class=\"ex compact\"><div class=\"ex-en\">Team members regularly review <mark>each other's</mark> drafts.</div><div class=\"ex-tr\">Các thành viên nhóm thường xuyên rà soát bản nháp của nhau.</div></div></div>\n</div></section><section id=\"usage\"><h2><span class=\"num\">3</span>Cách dùng thực tế trong TOEIC</h2><div class=\"card usage\"><h3><span class=\"u-idx\">1</span>Từ hạn định đứng trước danh từ (another / other / the other)</h3><p>Khi sau chỗ trống CÓ danh từ, hãy loại ngay <em>others</em> và <em>the others</em>. Sau đó xét danh từ đó là số ít hay số nhiều.</p><div class=\"ex\"><div class=\"ex-en\">Could you schedule <mark>another meeting</mark> before Friday?</div><div class=\"ex-tr\">Bạn có thể xếp thêm một cuộc họp khác trước thứ Sáu không?</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">2</span>Đại từ đứng độc lập (others / the others / another / the other)</h3><p>Khi sau chỗ trống là động từ, giới từ hoặc dấu chấm câu (không có danh từ), hãy chọn đại từ phù hợp theo ngữ cảnh xác định hay chưa xác định.</p><div class=\"ex\"><div class=\"ex-en\">Several products sold out quickly, whereas <mark>others</mark> remained on the shelves.</div><div class=\"ex-tr\">Một vài sản phẩm bán hết rất nhanh, trong khi những sản phẩm khác vẫn còn trên kệ.</div></div></div>\n<div class=\"card usage\"><h3><span class=\"u-idx\">3</span>Phân biệt 'other than' (ngoại trừ)</h3><p>Cụm cố định <strong>other than + N/V-ing</strong> mang nghĩa 'ngoài... ra / ngoại trừ', xuất hiện rất đều ở Part 5.</p><div class=\"ex\"><div class=\"ex-en\">No one <mark>other than</mark> authorized technicians may enter the server room.</div><div class=\"ex-tr\">Không ai ngoài các kỹ thuật viên được ủy quyền mới được vào phòng máy chủ.</div></div></div></section><section id=\"mistakes\"><h2><span class=\"num\">4</span>Lỗi thường gặp</h2><div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">Please check <s>others documents</s> before signing.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">Please check <b>other documents</b> before signing.</div></div><p class=\"muted\">Khi đứng trước danh từ, tính từ hạn định <em>other</em> không bao giờ thêm -s.</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">We hired <s>another engineers</s> for the mobile project.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">We hired <b>other engineers</b> / <b>another engineer</b> for the mobile project.</div></div><p class=\"muted\"><em>Another</em> chỉ đi với danh từ đếm được số ít (trừ cụm 'another + số đếm + Ns').</p></div>\n<div class=\"card mistake\"><div class=\"m-row bad\"><span class=\"tag\">Sai</span><div class=\"m-txt\">Some clients prefer email, while <s>other</s> prefer phone calls.</div></div><div class=\"m-row good\"><span class=\"tag\">Đúng</span><div class=\"m-txt\">Some clients prefer email, while <b>others</b> prefer phone calls.</div></div><p class=\"muted\">Đứng một mình làm chủ ngữ số nhiều phải dùng đại từ <em>others</em>.</p></div></section><section id=\"tips\"><h2><span class=\"num\">5</span>Mẹo chọn nhanh trong 5 giây</h2><div class=\"tip\"><p><strong>Bước 1:</strong> Nhìn ngay sau chỗ trống — nếu <strong>có danh từ</strong> thì gạch ngay <em>others / the others</em>. <strong>Bước 2:</strong> Nếu danh từ đó <strong>số ít đếm được</strong> (chưa giới hạn trong cặp 2 vật) → chọn <em>another</em>; nếu là <strong>số nhiều / không đếm được</strong> → chọn <em>other</em>. <strong>Bước 3:</strong> Thấy mẫu <em>One ..., and ____ ...</em> (có đúng 2 đối tượng) → chọn ngay <em>the other</em>.</p></div></section>",
+    "quizzes": [
+      {
+        "index": 1,
+        "questionHtml": "The procurement office is evaluating <span class=\"blank\"> </span> vendor because the current supplier raised prices.",
+        "options": [
+          "another",
+          "other",
+          "others",
+          "the others"
+        ],
+        "correctIndex": 0,
+        "explanationHtml": "Sau chỗ trống là danh từ đếm được số ít <em>vendor</em> (một nhà cung cấp khác bất kỳ) → chọn <strong>another</strong>."
+      },
+      {
+        "index": 2,
+        "questionHtml": "Employees may submit expense claims online or through <span class=\"blank\"> </span> approved channels.",
+        "options": [
+          "another",
+          "other",
+          "others",
+          "the other"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Sau chỗ trống là danh từ số nhiều <em>approved channels</em> (chưa xác định hết tập hợp) → chọn <strong>other</strong>."
+      },
+      {
+        "index": 3,
+        "questionHtml": "Some conference sessions focus on marketing analytics, while <span class=\"blank\"> </span> cover supply chain resilience.",
+        "options": [
+          "other",
+          "another",
+          "others",
+          "the other"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Sau chỗ trống là động từ <em>cover</em> (không có danh từ) và mang nghĩa 'những phiên khác nói chung' → chọn đại từ số nhiều <strong>others</strong>."
+      },
+      {
+        "index": 4,
+        "questionHtml": "Our firm operates two warehouses: one is near the port, and <span class=\"blank\"> </span> is located downtown.",
+        "options": [
+          "another",
+          "other",
+          "others",
+          "the other"
+        ],
+        "correctIndex": 3,
+        "explanationHtml": "Có đúng hai nhà kho (<em>two warehouses</em>): một cái đã nêu (<em>one</em>), cái còn lại duy nhất → dùng <strong>the other</strong>."
+      },
+      {
+        "index": 5,
+        "questionHtml": "Due to heavy rain, construction on the new wing will require <span class=\"blank\"> </span> three weeks.",
+        "options": [
+          "other",
+          "others",
+          "another",
+          "the others"
+        ],
+        "correctIndex": 2,
+        "explanationHtml": "Cụm cố định chỉ khoảng thời gian/số lượng thêm vào: <strong>another + số đếm + danh từ số nhiều</strong> (<em>another three weeks</em>)."
+      },
+      {
+        "index": 6,
+        "questionHtml": "No employee <span class=\"blank\"> </span> than the finance director is permitted to approve wire transfers over $50,000.",
+        "options": [
+          "another",
+          "other",
+          "others",
+          "the other"
+        ],
+        "correctIndex": 1,
+        "explanationHtml": "Cụm cố định <strong>other than</strong> = ngoại trừ / ngoài... ra."
+      }
+    ],
+    "lessonOrder": 20,
+    "globalOrder": 139
   }
 ]

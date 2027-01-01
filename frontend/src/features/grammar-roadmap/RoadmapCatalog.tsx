@@ -53,10 +53,12 @@ export function ToeicGrammarRoadmapCatalog() {
             </strong>
           </span>
         </div>
-        <span className="text-[#6e7687]">3 chặng mục tiêu: 450+ · 650+ · 800+</span>
+        <span className="text-[#6e7687]">
+          {data.stages.length} chặng mục tiêu: {data.stages.map((s) => s.targetBand).join(' · ')}
+        </span>
       </div>
 
-      {/* 3 Stages */}
+      {/* Stages */}
       {data.stages.map((stage) => (
         <section key={stage.stageKey} className="space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -118,7 +120,7 @@ export function ToeicGrammarRoadmapCatalog() {
 
                       <div className="pt-3 border-t border-[#f0f1f4] flex items-center justify-between text-xs">
                         <span className="text-[#6e7687] tabular-nums">
-                          {lesson.rulesCount} quy tắc · Part 5 &amp; 6
+                          {lesson.rulesCount} quy tắc · {lesson.practiceCount} câu luyện
                         </span>
                         <span className="inline-flex items-center gap-1 font-semibold text-[#1849a9]">
                           <span>Học bài</span>
@@ -134,9 +136,19 @@ export function ToeicGrammarRoadmapCatalog() {
 
           {/* Stage Checkpoint Banner */}
           {stage.checkpoint && (
-            <div className="bg-white border border-[#c7d7fe] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-[#eef4ff]/60 to-white">
+            <div
+              className={`bg-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r to-white border ${
+                stage.checkpoint.totalQuestions >= 30
+                  ? 'border-[#fde68a] from-[#fef7e6]/70'
+                  : 'border-[#c7d7fe] from-[#eef4ff]/60'
+              }`}
+            >
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#1849a9] text-white flex items-center justify-center shrink-0">
+                <div
+                  className={`w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0 ${
+                    stage.checkpoint.totalQuestions >= 30 ? 'bg-[#b45309]' : 'bg-[#1849a9]'
+                  }`}
+                >
                   <Award className="w-5 h-5" />
                 </div>
                 <div>
@@ -166,7 +178,13 @@ export function ToeicGrammarRoadmapCatalog() {
                 variant={stage.checkpoint.passed ? 'secondary' : 'primary'}
                 onClick={() => navigate(`/grammar/checkpoint/${stage.checkpoint!.stageKey}`)}
               >
-                <span>{stage.checkpoint.passed ? 'Làm lại Checkpoint' : 'Làm Checkpoint'}</span>
+                <span>
+                  {stage.checkpoint.passed
+                    ? 'Làm lại Checkpoint'
+                    : stage.checkpoint.totalQuestions >= 30
+                      ? 'Làm Đề Tốt Nghiệp'
+                      : 'Làm Checkpoint'}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </PhationButton>
             </div>

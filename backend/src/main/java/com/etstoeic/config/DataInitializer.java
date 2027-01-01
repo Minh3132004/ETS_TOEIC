@@ -166,10 +166,6 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedGrammarLessons() {
-        // Skip parsing the 2.26MB JSON file on normal restarts once seeded
-        if (grammarLessonRepository.count() > 0) {
-            return;
-        }
         Path jsonFile = seedsDir.resolve("toeic-grammar-lessons.json");
         if (!Files.exists(jsonFile)) {
             log.warn("Grammar lessons file not found at {}", jsonFile);
@@ -178,20 +174,29 @@ public class DataInitializer implements CommandLineRunner {
         try {
             JsonNode arr = objectMapper.readTree(Files.readString(jsonFile));
             if (!arr.isArray() || arr.isEmpty()) return;
-            List<GrammarLesson> batch = new ArrayList<>(arr.size());
+            long existingCount = grammarLessonRepository.count();
+            if (existingCount == arr.size()) {
+                return;
+            }
+            Map<String, GrammarLesson> existingBySlug = new HashMap<>();
+            for (GrammarLesson gl : grammarLessonRepository.findAll()) {
+                existingBySlug.put(gl.getSlug(), gl);
+            }
+            List<GrammarLesson> batch = new ArrayList<>();
+            int inserted = 0;
+            int updated = 0;
             for (JsonNode n : arr) {
                 String slug = n.path("slug").asText();
-                GrammarLesson lesson = grammarLessonRepository.findBySlug(slug).orElseGet(GrammarLesson::new);
-                lesson.setSlug(slug);
-                lesson.setCategorySlug(n.path("categorySlug").asText("basic"));
-                lesson.setCategoryTitle(n.path("categoryTitle").asText("Ngữ pháp cơ bản"));
-                lesson.setCategoryOrder(n.path("categoryOrder").asInt(1));
-                lesson.setLessonOrder(n.path("lessonOrder").asInt(1));
-                lesson.setGlobalOrder(n.path("globalOrder").asInt(1));
-                lesson.setTitleVi(n.path("titleVi").asText(slug));
-                lesson.setTitleEn(n.path("titleEn").asText(""));
-                lesson.setCefrLevel(n.path("cefrLevel").asText("B1"));
-                lesson.setSummary(n.path("summary").asText(""));
+                GrammarLesson existing = existingBySlug.get(slug);
+                String categorySlug = n.path("categorySlug").asText("basic");
+                String categoryTitle = n.path("categoryTitle").asText("Ngữ pháp cơ bản");
+                int categoryOrder = n.path("categoryOrder").asInt(1);
+                int lessonOrder = n.path("lessonOrder").asInt(1);
+                int globalOrder = n.path("globalOrder").asInt(1);
+                String titleVi = n.path("titleVi").asText(slug);
+                String titleEn = n.path("titleEn").asText("");
+                String cefrLevel = n.path("cefrLevel").asText("B1");
+                String summary = n.path("summary").asText("");
                 List<Map<String, String>> sections = objectMapper.convertValue(
                         n.path("sections"),
                         new TypeReference<List<Map<String, String>>>() {}
@@ -200,14 +205,46 @@ public class DataInitializer implements CommandLineRunner {
                         n.path("quizzes"),
                         new TypeReference<List<Map<String, Object>>>() {}
                 );
-                lesson.setSections(sections != null ? sections : List.of());
-                lesson.setContentHtml(n.path("contentHtml").asText(""));
-                lesson.setQuizzes(quizzes != null ? quizzes : List.of());
-                lesson.setQuizCount(lesson.getQuizzes().size());
+                List<Map<String, String>> safeSections = sections != null ? sections : List.of();
+                List<Map<String, Object>> safeQuizzes = quizzes != null ? quizzes : List.of();
+                String contentHtml = n.path("contentHtml").asText("");
+
+                boolean changed = existing == null
+                        || !Objects.equals(existing.getCategorySlug(), categorySlug)
+                        || !Objects.equals(existing.getCategoryTitle(), categoryTitle)
+                        || existing.getCategoryOrder() != categoryOrder
+                        || existing.getLessonOrder() != lessonOrder
+                        || existing.getGlobalOrder() != globalOrder
+                        || !Objects.equals(existing.getTitleVi(), titleVi)
+                        || !Objects.equals(existing.getTitleEn(), titleEn)
+                        || !Objects.equals(existing.getCefrLevel(), cefrLevel)
+                        || !Objects.equals(existing.getSummary(), summary)
+                        || existing.getQuizCount() != safeQuizzes.size();
+                if (!changed) continue;
+
+                GrammarLesson lesson = existing != null ? existing : new GrammarLesson();
+                if (existing == null) inserted++;
+                else updated++;
+                lesson.setSlug(slug);
+                lesson.setCategorySlug(categorySlug);
+                lesson.setCategoryTitle(categoryTitle);
+                lesson.setCategoryOrder(categoryOrder);
+                lesson.setLessonOrder(lessonOrder);
+                lesson.setGlobalOrder(globalOrder);
+                lesson.setTitleVi(titleVi);
+                lesson.setTitleEn(titleEn);
+                lesson.setCefrLevel(cefrLevel);
+                lesson.setSummary(summary);
+                lesson.setSections(safeSections);
+                lesson.setContentHtml(contentHtml);
+                lesson.setQuizzes(safeQuizzes);
+                lesson.setQuizCount(safeQuizzes.size());
                 batch.add(lesson);
             }
-            grammarLessonRepository.saveAll(batch);
-            log.info("Seeded {} TOEIC grammar lessons into PostgreSQL.", batch.size());
+            if (!batch.isEmpty()) {
+                grammarLessonRepository.saveAll(batch);
+                log.info("Synced TOEIC grammar reference lessons in-place ({} inserted, {} updated).", inserted, updated);
+            }
         } catch (Exception e) {
             log.error("Failed to seed TOEIC grammar lessons", e);
         }
@@ -268,38 +305,90 @@ public class DataInitializer implements CommandLineRunner {
         try {
             JsonNode root = objectMapper.readTree(Files.readString(jsonFile));
             JsonNode lessonsArr = root.path("lessons");
-            if (lessonsArr.isArray() && !lessonsArr.isEmpty() && toeicGrammarLessonRepository.count() < lessonsArr.size()) {
-                List<ToeicGrammarLesson> batch = new ArrayList<>(lessonsArr.size());
+            if (lessonsArr.isArray() && !lessonsArr.isEmpty()) {
+                Map<String, ToeicGrammarLesson> existingBySlug = new HashMap<>();
+                for (ToeicGrammarLesson existing : toeicGrammarLessonRepository.findAll()) {
+                    existingBySlug.put(existing.getSlug(), existing);
+                }
+                List<ToeicGrammarLesson> batch = new ArrayList<>();
+                int inserted = 0;
+                int updated = 0;
                 for (JsonNode n : lessonsArr) {
                     String slug = n.path("slug").asText();
-                    ToeicGrammarLesson l = toeicGrammarLessonRepository.findBySlug(slug).orElseGet(ToeicGrammarLesson::new);
-                    l.setSlug(slug);
-                    l.setStageKey(n.path("stageKey").asText("foundation"));
-                    l.setStageOrder(n.path("stageOrder").asInt(1));
-                    l.setStageTitle(n.path("stageTitle").asText(""));
-                    l.setTargetBand(n.path("targetBand").asText("450+"));
-                    l.setLessonOrder(n.path("lessonOrder").asInt(1));
-                    l.setGlobalOrder(n.path("globalOrder").asInt(1));
-                    l.setTitle(n.path("title").asText(slug));
-                    l.setTagline(n.path("tagline").asText(""));
-                    l.setMinutes(n.path("minutes").asInt(10));
-                    l.setPerTestP5(n.path("perTestP5").asDouble(0.0));
-                    l.setPerTestP6(n.path("perTestP6").asDouble(0.0));
-                    l.setRuleFormula(n.path("ruleFormula").asText(""));
-                    l.setRulesCount(n.path("rulesCount").asInt(0));
-                    l.setPracticeCount(n.path("practiceCount").asInt(0));
+                    String stageKey = n.path("stageKey").asText("foundation");
+                    int stageOrder = n.path("stageOrder").asInt(1);
+                    String stageTitle = n.path("stageTitle").asText("");
+                    String targetBand = n.path("targetBand").asText("450+");
+                    int lessonOrder = n.path("lessonOrder").asInt(1);
+                    int globalOrder = n.path("globalOrder").asInt(1);
+                    String title = n.path("title").asText(slug);
+                    String tagline = n.path("tagline").asText("");
+                    int minutes = n.path("minutes").asInt(10);
+                    double perTestP5 = n.path("perTestP5").asDouble(0.0);
+                    double perTestP6 = n.path("perTestP6").asDouble(0.0);
+                    String ruleFormula = n.path("ruleFormula").asText("");
+                    int rulesCount = n.path("rulesCount").asInt(0);
+                    int practiceCount = n.path("practiceCount").asInt(0);
                     Map<String, Object> sheet = objectMapper.convertValue(n.path("sheet"), new TypeReference<Map<String, Object>>() {});
                     Map<String, Object> pedagogy = objectMapper.convertValue(n.path("pedagogy"), new TypeReference<Map<String, Object>>() {});
                     List<Map<String, Object>> practice = objectMapper.convertValue(n.path("practice"), new TypeReference<List<Map<String, Object>>>() {});
                     List<Map<String, Object>> tips = objectMapper.convertValue(n.path("tips"), new TypeReference<List<Map<String, Object>>>() {});
-                    l.setSheet(sheet != null ? sheet : Map.of());
-                    l.setPedagogy(pedagogy != null ? pedagogy : Map.of());
-                    l.setPractice(practice != null ? practice : List.of());
-                    l.setTips(tips != null ? tips : List.of());
+                    Map<String, Object> safeSheet = sheet != null ? sheet : Map.of();
+                    Map<String, Object> safePed = pedagogy != null ? pedagogy : Map.of();
+                    List<Map<String, Object>> safePractice = practice != null ? practice : List.of();
+                    List<Map<String, Object>> safeTips = tips != null ? tips : List.of();
+
+                    ToeicGrammarLesson l = existingBySlug.get(slug);
+                    boolean changed = l == null
+                            || !Objects.equals(l.getStageKey(), stageKey)
+                            || !Objects.equals(l.getStageOrder(), stageOrder)
+                            || !Objects.equals(l.getStageTitle(), stageTitle)
+                            || !Objects.equals(l.getTargetBand(), targetBand)
+                            || !Objects.equals(l.getLessonOrder(), lessonOrder)
+                            || !Objects.equals(l.getGlobalOrder(), globalOrder)
+                            || !Objects.equals(l.getTitle(), title)
+                            || !Objects.equals(l.getTagline(), tagline)
+                            || !Objects.equals(l.getMinutes(), minutes)
+                            || !Objects.equals(l.getRuleFormula(), ruleFormula)
+                            || !Objects.equals(l.getRulesCount(), rulesCount)
+                            || !Objects.equals(l.getPracticeCount(), practiceCount)
+                            || !Objects.equals(l.getPractice(), safePractice)
+                            || !Objects.equals(l.getSheet(), safeSheet)
+                            || !Objects.equals(l.getPedagogy(), safePed)
+                            || !Objects.equals(l.getTips(), safeTips);
+                    if (!changed) continue;
+
+                    if (l == null) {
+                        l = new ToeicGrammarLesson();
+                        l.setSlug(slug);
+                        inserted++;
+                    } else {
+                        updated++;
+                    }
+                    l.setStageKey(stageKey);
+                    l.setStageOrder(stageOrder);
+                    l.setStageTitle(stageTitle);
+                    l.setTargetBand(targetBand);
+                    l.setLessonOrder(lessonOrder);
+                    l.setGlobalOrder(globalOrder);
+                    l.setTitle(title);
+                    l.setTagline(tagline);
+                    l.setMinutes(minutes);
+                    l.setPerTestP5(perTestP5);
+                    l.setPerTestP6(perTestP6);
+                    l.setRuleFormula(ruleFormula);
+                    l.setRulesCount(rulesCount);
+                    l.setPracticeCount(practiceCount);
+                    l.setSheet(safeSheet);
+                    l.setPedagogy(safePed);
+                    l.setPractice(safePractice);
+                    l.setTips(safeTips);
                     batch.add(l);
                 }
-                toeicGrammarLessonRepository.saveAll(batch);
-                log.info("Seeded {} TOEIC grammar roadmap lessons into PostgreSQL.", batch.size());
+                if (!batch.isEmpty()) {
+                    toeicGrammarLessonRepository.saveAll(batch);
+                    log.info("Synced TOEIC grammar roadmap lessons in-place ({} inserted, {} updated).", inserted, updated);
+                }
             }
 
             JsonNode cpArr = root.path("checkpoints");
