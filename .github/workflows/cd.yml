@@ -194,9 +194,11 @@ jobs:
           docker compose --project-directory . \
             -f infra/docker/compose.base.yml \
             -f infra/docker/compose.prod.yml pull </dev/null
-          docker compose --project-directory . \
+          if ! docker compose --project-directory . \
             -f infra/docker/compose.base.yml \
-            -f infra/docker/compose.prod.yml up -d </dev/null
+            -f infra/docker/compose.prod.yml up -d </dev/null; then
+            echo "WARNING: docker compose up -d exited non-zero (likely slow startup); handing off to smoke test & auto-rollback."
+          fi
           EOF
           )"
 

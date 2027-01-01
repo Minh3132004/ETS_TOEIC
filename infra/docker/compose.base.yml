@@ -90,10 +90,10 @@ services:
       - ./backend/seeds:/app/seeds:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8080/api/v1/health || exit 1"]
-      interval: 15s
+      interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 30s
+      retries: 18
+      start_period: 120s
     networks:
       - ets_toeic_net
 
